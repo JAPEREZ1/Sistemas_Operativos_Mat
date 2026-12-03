@@ -10,6 +10,9 @@
 
 ## Ingreso al servidor
 
-Primero cambié la configuración de red porque no me aparecía la dirección que necesitaba. Después de ponerla en modo puente, apareció la IP `192.168.21.133`. Luego abrí PowerShell en mi computadora y pude entrar al servidor con mi usuario `luis`. Para comprobar que había ingresado correctamente, escribí `pwd` y me apareció la carpeta `/home/luis`.
+Primero cambié la red a modo puente y apareció la IP  `192.168.21.133` con el comando hostname -I. Después abrí PowerShell en Windows y pude ingresar al servidor con mi usuario. Así comprobé que la conexión funcionaba.
+![Captura ca](imagenes/ca.png)
 
-![Ingreso a Ubuntu desde PowerShell](imagenes/conexion-ubuntu.png)
+![Captura ca1](imagenes/ca1.png)
+
+![Captura ca2](imagenes/ca2.png)
