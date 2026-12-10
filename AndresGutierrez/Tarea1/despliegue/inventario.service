@@ -1,0 +1,22 @@
+[Unit]
+Description=Inventario de laboratorio (Flask y Gunicorn)
+After=network.target
+
+[Service]
+User=inventario
+Group=inventario
+WorkingDirectory=/opt/inventario
+EnvironmentFile=/etc/inventario.env
+Environment=PYTHONDONTWRITEBYTECODE=1
+ExecStart=/opt/inventario/venv/bin/gunicorn --workers 2 --bind 127.0.0.1:8000 --access-logfile - --error-logfile - app:app
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/inventario
+PrivateTmp=true
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

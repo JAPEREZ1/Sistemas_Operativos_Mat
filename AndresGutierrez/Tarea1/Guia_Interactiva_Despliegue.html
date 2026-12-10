@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Del navegador a SQLite · Guía de despliegue</title>
+  <style>
+    :root { color-scheme: light; font-family: system-ui, sans-serif; color: #163434; background: #f3f6f3; }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    header { background: #113938; color: #fff; padding: 3rem max(1.25rem, calc((100vw - 64rem)/2)); }
+    header p { color: #bfeadd; max-width: 50ch; margin-bottom: 0; }
+    h1 { font-size: clamp(2.5rem, 7vw, 4.9rem); max-width: 12ch; line-height: .98; letter-spacing: -.055em; margin: 1rem 0; }
+    h2, h3 { margin-top: 0; }
+    a { color: inherit; }
+    nav { display: flex; flex-wrap: wrap; gap: 1rem; font-size: .95rem; }
+    main { width: min(calc(100% - 2.5rem), 64rem); margin: 2rem auto 4rem; display: grid; gap: 1.25rem; }
+    section { background: #fff; padding: clamp(1rem, 3vw, 1.8rem); border: 1px solid #c9ded5; border-radius: 1rem; }
+    p { line-height: 1.55; }
+    .path { display: grid; grid-template-columns: repeat(4, 1fr); gap: .65rem; list-style: none; padding: 0; }
+    .path li { background: #e7f4ef; padding: .9rem; border-radius: .55rem; }
+    .path strong { display: block; margin-bottom: .25rem; }
+    .path span { font-size: .91rem; }
+    code { background: #e9f1ee; border-radius: .2rem; padding: .08rem .22rem; overflow-wrap: anywhere; }
+    details { padding: .8rem 0; border-top: 1px solid #deebe6; }
+    details p { margin: .45rem 0 .15rem; }
+    summary { cursor: pointer; font-weight: 700; }
+    .buttons { display: flex; flex-wrap: wrap; gap: .55rem; }
+    button { font: inherit; font-weight: 650; border: 1px solid #719d8e; background: #f5fbf8; padding: .55rem .8rem; border-radius: .5rem; color: #193c36; cursor: pointer; }
+    button:hover:not(:disabled) { background: #daefe5; }
+    button:disabled { opacity: .55; cursor: default; }
+    :focus-visible { outline: 3px solid #088c80; outline-offset: 3px; }
+    .feedback { min-height: 1.6rem; margin-bottom: .25rem; font-weight: 650; }
+    .success { color: #0c613f; }
+    .error { color: #912f36; }
+    .chosen { padding-left: 1.5rem; min-height: 1.6rem; }
+    @media (max-width: 46rem) { .path { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 26rem) { .path { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header>
+    <nav aria-label="Contenido"><a href="#despliegue">Despliegue</a><a href="#orden">Ordena los pasos</a><a href="#diagnostico">Diagnostica</a></nav>
+    <h1>Del navegador a SQLite</h1>
+    <p>Guía interactiva del inventario de laboratorio desplegado en Ubuntu Server por Andrés Gutiérrez.</p>
+  </header>
+  <main>
+    <section id="despliegue">
+      <h2>Cómo llega una petición a los datos</h2>
+      <ol class="path">
+        <li><strong>Navegador</strong><span>Envía HTTP al puerto 80 de la VM.</span></li>
+        <li><strong>nginx</strong><span>Recibe la petición y hace de proxy inverso.</span></li>
+        <li><strong>Gunicorn + Flask</strong><span>Atienden la petición en <code>127.0.0.1:8000</code>.</span></li>
+        <li><strong>SQLite</strong><span>Guarda los equipos y sus categorías en el disco de la VM.</span></li>
+      </ol>
+      <details><summary>Prepara la VM y el usuario del servicio</summary><p>Toma una instantánea y usa red puente. Instala Python, nginx, SQLite, UFW y cron. Crea <code>inventario</code> con <code>nologin</code> y reserva <code>/var/lib/inventario</code> para sus datos con permisos <code>700</code>.</p></details>
+      <details><summary>Instala la aplicación y activa systemd</summary><p>Descomprime el proyecto en <code>/opt/inventario</code>, instala dependencias en su entorno virtual y configura <code>DATA_DIR</code>, <code>ADMIN_USER</code>, <code>ADMIN_PASSWORD</code> y <code>SECRET_KEY</code> en <code>/etc/inventario.env</code>. Activa el servicio y comprueba <code>/api/health</code> en el puerto interno.</p></details>
+      <details><summary>Conecta nginx y activa el firewall</summary><p>Configura el proxy hacia <code>127.0.0.1:8000</code>. Ejecuta <code>nginx -t</code> antes de aplicar los cambios. Permite <code>22/tcp</code> y <code>80/tcp</code> en UFW. Abre la IP de la VM desde un navegador.</p></details>
+      <details><summary>Haz un respaldo y comprueba el reinicio</summary><p>Usa <code>sqlite3 .backup</code> y valida la copia en <code>/var/backups/inventario</code>. Programa la copia con cron. Crea un equipo, reinicia la VM y verifica que el equipo y los servicios sigan disponibles.</p></details>
+    </section>
+    <section id="orden">
+      <h2>Juego 1 · Ordena el despliegue</h2>
+      <p>Selecciona las acciones en el orden en que las harías.</p>
+      <div id="steps" class="buttons">
+        <button data-step="2">Validar y configurar nginx</button><button data-step="0">Preparar VM, permisos y dependencias</button>
+        <button data-step="3">Comprobar el respaldo y el reinicio</button><button data-step="1">Instalar la app y activar systemd</button>
+      </div>
+      <ol id="chosen" class="chosen"></ol>
+      <p id="order-feedback" role="status" class="feedback"></p>
+      <button id="restart-order" type="button">Reiniciar orden</button>
+    </section>
+    <section id="diagnostico">
+      <h2>Juego 2 · Diagnostica la falla</h2>
+      <p id="case-progress"></p>
+      <h3 id="case-title"></h3>
+      <div id="answers" class="buttons"></div>
+      <p id="case-feedback" role="status" class="feedback"></p>
+      <button id="next-case" type="button" hidden>Siguiente caso</button>
+    </section>
+  </main>
+  <script>
+    const buttons = [...document.querySelectorAll('#steps button')];
+    const chosen = document.querySelector('#chosen');
+    const orderFeedback = document.querySelector('#order-feedback');
+    let stepIndex = 0;
+    buttons.forEach(button => button.addEventListener('click', () => {
+      if (Number(button.dataset.step) !== stepIndex) {
+        orderFeedback.textContent = 'Ese paso depende de uno anterior. Prueba con otra acción.';
+        orderFeedback.className = 'feedback error';
+        return;
+      }
+      const item = document.createElement('li');
+      item.textContent = button.textContent;
+      chosen.append(item);
+      button.disabled = true;
+      stepIndex += 1;
+      orderFeedback.className = 'feedback success';
+      orderFeedback.textContent = stepIndex === buttons.length ? 'Completaste el despliegue en orden.' : 'Paso correcto.';
+    }));
+    document.querySelector('#restart-order').addEventListener('click', () => {
+      stepIndex = 0;
+      chosen.replaceChildren();
+      orderFeedback.textContent = '';
+      buttons.forEach(button => button.disabled = false);
+      buttons[0].focus();
+    });
+
+    const cases = [
+      { title: 'El navegador muestra HTTP 502 después de detener Flask.',
+        options: ['Revisar systemctl y journalctl del inventario', 'Cambiar la base de datos de carpeta', 'Abrir el puerto 8000 en UFW'], correct: 0,
+        why: 'nginx puede responder aunque Gunicorn no esté disponible. Revisa el servicio y su registro.' },
+      { title: 'Gunicorn arranca y falla al abrir data.db.',
+        options: ['Borrar el respaldo', 'Cambiar el puerto de nginx', 'Revisar dueño y permisos de /var/lib/inventario'], correct: 2,
+        why: 'SQLite necesita acceso al archivo y a su directorio. El dueño debe ser inventario.' },
+      { title: 'Editaste el sitio de nginx y podrías haber omitido un punto y coma.',
+        options: ['Reiniciar la VM', 'Ejecutar nginx -t', 'Cambiar la contraseña del administrador'], correct: 1,
+        why: 'nginx -t valida la configuración y señala el archivo y la línea del error antes de recargar.' },
+      { title: 'El health interno responde, pero la IP deja de cargar en otro equipo.',
+        options: ['Borrar data.db', 'Instalar Flask otra vez', 'Revisar si UFW permite 80/tcp'], correct: 2,
+        why: 'La VM puede llegar al servicio internamente aunque el firewall bloquee el acceso externo al puerto 80.' }
+    ];
+    const title = document.querySelector('#case-title');
+    const progress = document.querySelector('#case-progress');
+    const feedback = document.querySelector('#case-feedback');
+    const answers = document.querySelector('#answers');
+    const next = document.querySelector('#next-case');
+    let caseIndex = 0;
+    let score = 0;
+
+    function displayCase() {
+      const scenario = cases[caseIndex];
+      title.textContent = scenario.title;
+      progress.textContent = `Caso ${caseIndex + 1} de ${cases.length}`;
+      feedback.textContent = '';
+      next.hidden = true;
+      answers.replaceChildren();
+      scenario.options.forEach((option, index) => {
+        const button = document.createElement('button');
+        button.textContent = option;
+        button.addEventListener('click', () => {
+          const correct = index === scenario.correct;
+          if (correct) score += 1;
+          feedback.textContent = `${correct ? 'Correcto.' : 'Revisa el diagnóstico.'} ${scenario.why}`;
+          feedback.className = `feedback ${correct ? 'success' : 'error'}`;
+          [...answers.children].forEach(answer => answer.disabled = true);
+          next.textContent = caseIndex === cases.length - 1 ? 'Ver resultado' : 'Siguiente caso';
+          next.hidden = false;
+          next.focus();
+        });
+        answers.append(button);
+      });
+    }
+    next.addEventListener('click', () => {
+      if (caseIndex === cases.length) {
+        caseIndex = 0;
+        score = 0;
+      } else {
+        caseIndex += 1;
+      }
+      if (caseIndex < cases.length) {
+        displayCase();
+        answers.firstElementChild.focus();
+      } else {
+        progress.textContent = 'Resultado';
+        title.textContent = `${score} de ${cases.length} diagnósticos correctos`;
+        feedback.textContent = '';
+        answers.replaceChildren();
+        next.textContent = 'Jugar otra vez';
+      }
+    });
+    displayCase();
+  </script>
+</body>
+</html>

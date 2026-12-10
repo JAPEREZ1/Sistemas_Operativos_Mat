@@ -1,0 +1,1 @@
+30 2 * * * inventario /usr/local/bin/inventario-backup 2>&1 | logger -t inventario-backup

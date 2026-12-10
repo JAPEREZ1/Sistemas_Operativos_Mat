@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="heading">
+  <div><h1>Equipos</h1><p>Consulta el estado y la ubicación de los equipos del laboratorio.</p></div>
+  {% if session.get('admin') %}<a class="button" href="{{ url_for('equipment_form') }}">Agregar equipo</a>{% endif %}
+</section>
+<section class="panel" aria-label="Inventario">
+  <div class="table-bar">
+    <h2>{{ equipment|length }} {{ 'equipo' if equipment|length == 1 else 'equipos' }}</h2>
+    <form class="filter" method="get">
+      <label for="estado">Estado</label>
+      <select id="estado" name="estado">
+        <option value="">Todos</option>
+        {% for state in states %}<option {{ 'selected' if selected == state }}>{{ state }}</option>{% endfor %}
+      </select>
+      <button class="secondary">Filtrar</button>
+    </form>
+  </div>
+  {% if equipment %}
+    <div class="table-scroll"><table>
+      <thead><tr><th scope="col">Equipo</th><th scope="col">Categoría</th><th scope="col">Estado</th><th scope="col">Ubicación</th>{% if session.get('admin') %}<th scope="col">Acciones</th>{% endif %}</tr></thead>
+      <tbody>
+      {% for item in equipment %}
+        <tr>
+          <th scope="row">{{ item.nombre }}</th><td>{{ item.categoria }}</td>
+          <td><span class="pill state-{{ item.estado|lower|replace(' ', '-') }}">{{ item.estado }}</span></td>
+          <td>{{ item.ubicacion }}</td>
+          {% if session.get('admin') %}
+          <td class="actions">
+            <a href="{{ url_for('equipment_form', equipment_id=item.id) }}">Editar</a>
+            <form method="post" action="{{ url_for('delete_equipment', equipment_id=item.id) }}" onsubmit="return confirm('¿Eliminar este equipo?');">
+              <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+              <button class="danger" aria-label="Eliminar {{ item.nombre }}">Eliminar</button>
+            </form>
+          </td>
+          {% endif %}
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table></div>
+  {% else %}<p class="empty">No hay equipos para mostrar.</p>{% endif %}
+</section>
+{% endblock %}

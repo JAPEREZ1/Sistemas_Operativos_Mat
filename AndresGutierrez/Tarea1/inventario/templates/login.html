@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% block title %}Ingresar · Inventario{% endblock %}
+{% block content %}
+<section class="heading"><div><h1>Acceso de administrador</h1><p>Ingresa para agregar, editar o eliminar equipos.</p></div></section>
+<form class="panel form-panel" method="post">
+  <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+  <label>Usuario <input name="usuario" autocomplete="username" value="{{ username }}" required></label>
+  <label>Contraseña <input name="contrasena" type="password" autocomplete="current-password" required></label>
+  <div class="form-actions"><button class="button">Ingresar</button><a href="{{ url_for('index') }}">Volver</a></div>
+</form>
+{% endblock %}

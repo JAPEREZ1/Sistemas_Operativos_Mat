@@ -1,0 +1,14 @@
+#!/bin/bash
+set -euo pipefail
+umask 077
+
+db=/var/lib/inventario/data.db
+dest=/var/backups/inventario
+cd "$dest"
+temp=$(mktemp "$dest/.backup.XXXXXXXX")
+trap 'rm -f -- "$temp"' EXIT
+
+sqlite3 -readonly -cmd '.timeout 5000' "$db" ".backup '$temp'"
+test "$(sqlite3 -readonly "$temp" 'PRAGMA quick_check;')" = ok
+mv -- "$temp" "$dest/data-$(date +%F_%H%M%S)-${temp##*.}.db"
+find "$dest" -maxdepth 1 -type f -name 'data-*.db' -mtime +7 -delete

@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block title %}{{ 'Editar equipo' if editing else 'Agregar equipo' }} · Inventario{% endblock %}
+{% block content %}
+<section class="heading"><h1>{{ 'Editar equipo' if editing else 'Agregar equipo' }}</h1></section>
+<form class="panel form-panel" method="post">
+  <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+  <label>Nombre <input name="nombre" value="{{ row.get('nombre', '') }}" maxlength="80" required></label>
+  <label>Categoría <select name="categoria_id" required>
+    <option value="">Selecciona una categoría</option>
+    {% for category in categories %}<option value="{{ category.id }}" {{ 'selected' if row.get('categoria_id') == category.id }}>{{ category.nombre }}</option>{% endfor %}
+  </select></label>
+  <label>Estado <select name="estado" required>
+    {% for state in states %}<option {{ 'selected' if row.get('estado') == state }}>{{ state }}</option>{% endfor %}
+  </select></label>
+  <label>Ubicación <input name="ubicacion" value="{{ row.get('ubicacion', '') }}" maxlength="80" required></label>
+  <div class="form-actions"><button class="button">Guardar</button><a href="{{ url_for('index') }}">Cancelar</a></div>
+</form>
+{% endblock %}
