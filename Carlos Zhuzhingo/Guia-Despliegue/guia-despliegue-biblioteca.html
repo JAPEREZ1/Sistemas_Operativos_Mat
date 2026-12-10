@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Biblioteca Aula · Guía de despliegue</title>
+<meta name="description" content="Guía interactiva del despliegue de Biblioteca Aula en Ubuntu Server.">
+<style>
+  :root{color-scheme:light;--ink:#102721;--forest:#153b31;--deep:#0c2c24;--cream:#f7f6ef;--paper:#fffefa;--line:#d8e1d7;--mint:#d8efb7;--moss:#476a57;--muted:#435c51;--red:#932a20;--white:#fff;font:16px/1.6 "Segoe UI",system-ui,sans-serif}
+  *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--cream);color:var(--ink)}a{color:inherit}a,button,summary{-webkit-tap-highlight-color:transparent}button{font:inherit;cursor:pointer}button:disabled{cursor:default}a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #3b784e;outline-offset:4px}.hero a:focus-visible,.top a:focus-visible{outline-color:var(--mint)}
+  .wrap{width:min(68rem,calc(100% - 2.5rem));margin-inline:auto}.top{background:var(--deep);color:var(--white);border-bottom:1px solid #34544b}.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding-block:.9rem}.brand{font-weight:750;text-decoration:none;white-space:nowrap}.brand-mark{display:inline-grid;place-items:center;width:2rem;height:2rem;background:var(--mint);color:var(--deep);border-radius:.4rem;margin-right:.35rem;font-family:Georgia,serif}.nav{display:flex;gap:.6rem 1.4rem;flex-wrap:wrap}.nav a{font-size:.93rem;color:#e3eee6;text-underline-offset:.25em}
+  .hero{background:var(--deep);color:#f5f9ef;padding:clamp(3rem,8vw,6rem) 0}.hero-grid{display:grid;grid-template-columns:1.4fr 1fr;align-items:center;gap:clamp(1.5rem,7vw,6rem)}h1,h2{font-family:Georgia,serif;font-weight:600;line-height:1.07;letter-spacing:-.035em;margin:0}h1{font-size:clamp(2.7rem,7vw,5.5rem);max-width:10ch}h1 span{color:var(--mint)}h2{font-size:clamp(2rem,4vw,3.1rem)}p{margin:.65rem 0 0}.hero p{max-width:52ch;color:#d1e4d7;font-size:1.12rem}.cta-row{display:flex;flex-wrap:wrap;gap:.75rem;margin-top:1.55rem}.cta,.button{display:inline-flex;align-items:center;justify-content:center;min-height:2.75rem;padding:.52rem 1rem;border:1px solid var(--forest);border-radius:.45rem;font-weight:700;text-decoration:none}.cta{background:var(--mint);color:var(--deep);border-color:var(--mint)}.cta.alt{background:transparent;border-color:#92ae9a;color:var(--white)}.button{background:var(--forest);color:var(--white)}.button.secondary{background:var(--paper);color:var(--forest)}.button:disabled{opacity:.6}
+  .flow{margin:0;padding:1.1rem;border:1px solid #638276;border-radius:.75rem;background:#183f34}.flow figcaption{font-size:.91rem;color:#d9eadf;margin:0 .25rem .65rem;font-weight:650}.flow ol{list-style:none;margin:0;padding:0;display:grid;gap:.45rem}.flow li{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.15rem .75rem;border:1px solid #57786b;border-radius:.38rem;padding:.45rem .65rem}.flow li b{color:#fff}.flow small{color:#dbe9df;font-size:.86rem;overflow-wrap:anywhere}.flow li:last-child{background:var(--mint);border-color:var(--mint)}.flow li:last-child b,.flow li:last-child small{color:var(--deep)}
+  main{padding:3rem 0 4rem}section+section{margin-top:3.2rem}.intro{max-width:64ch;color:var(--muted);margin-bottom:1.4rem}.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:.85rem;margin:1.5rem 0 2rem}.fact{padding:1rem;background:var(--paper);border:1px solid var(--line);border-top:3px solid var(--moss);border-radius:.45rem}.fact dt{font-size:.9rem;color:var(--muted)}.fact dd{margin:.18rem 0 0;font-weight:750;overflow-wrap:anywhere}.steps{background:var(--paper);border:1px solid var(--line);border-radius:.65rem;overflow:hidden}.steps details+details{border-top:1px solid var(--line)}summary{font-size:1.03rem;font-weight:750;cursor:pointer;padding:1rem 1.2rem;color:var(--forest)}details div{padding:0 1.2rem 1.15rem;color:var(--muted)}pre{margin:.7rem 0 0;overflow:auto;border-radius:.4rem;padding:.8rem;background:#e7efe6;color:#193d2f;font-size:.87rem;line-height:1.55}code{font-family:Consolas,monospace;overflow-wrap:anywhere}
+  .games{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;align-items:start}.game{background:var(--paper);border:1px solid var(--line);border-radius:.65rem;padding:clamp(1rem,3vw,1.55rem)}h3{margin:0;font-size:1.35rem;line-height:1.2}.game p{color:var(--muted)}.choices{display:grid;gap:.5rem;margin-top:.9rem}.choice{color:var(--ink);background:#f0f4ec;border:1px solid #b9c9ba;border-radius:.4rem;padding:.48rem .72rem;min-height:2.65rem;text-align:left;font-weight:600}.choice:not(:disabled):hover{background:#e2eddd}.choice.correct{background:#dceec9;border-color:#698754}.choice.wrong{background:#f9e6df;border-color:#b56353}.choice:disabled{color:var(--ink)}.buttons{display:flex;flex-wrap:wrap;gap:.55rem;margin-top:.7rem}.order-list{margin:.7rem 0 0;padding-left:1.6rem;min-height:1.7rem}.order-list li{padding:.15rem 0}.feedback{padding:.5rem .65rem;background:#edf3e8;border-left:3px solid #8aa481;min-height:2.65rem;margin-top:.8rem!important}.feedback.error{background:#fff0eb;border-color:var(--red);color:var(--red)}.game .progress{font-size:.92rem;font-weight:700;color:var(--forest);margin-top:.8rem}.sources a{text-underline-offset:.22em}.sources p{max-width:65ch}.foot{border-top:1px solid var(--line);padding:1.25rem 0;color:var(--muted);font-size:.92rem}
+  [hidden]{display:none!important}
+  @media(max-width:760px){.hero-grid,.games{grid-template-columns:1fr}.hero-grid{gap:1.7rem}.facts{grid-template-columns:1fr}.top .wrap{align-items:flex-start;flex-direction:column;gap:.7rem}}
+  @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header class="top" id="inicio"><div class="wrap">
+  <a class="brand" href="#inicio"><span class="brand-mark" aria-hidden="true">B</span> Biblioteca Aula</a>
+  <nav class="nav" aria-label="Navegación de la guía"><a href="#despliegue">Despliegue</a><a href="#juegos">Juegos</a><a href="#evidencia">Evidencia</a></nav>
+</div></header>
+<div class="hero"><div class="wrap hero-grid">
+  <div>
+    <h1>Del código al <span>servidor</span></h1>
+    <p>Cómo publiqué Biblioteca Aula en Ubuntu y comprobé que su catálogo siguiera ahí después de reiniciar.</p>
+    <div class="cta-row"><a class="cta" href="#despliegue">Ver el despliegue</a><a class="cta alt" href="#juegos">Practicar con juegos</a></div>
+  </div>
+  <figure class="flow">
+    <figcaption>Recorrido de una petición</figcaption>
+    <ol>
+      <li><b>Navegador</b><small>Red local y UFW</small></li>
+      <li><b>nginx</b><small>TCP 80</small></li>
+      <li><b>Gunicorn y Flask</b><small>127.0.0.1:8000</small></li>
+      <li><b>SQLite</b><small>/var/lib/biblioteca/data.db</small></li>
+    </ol>
+  </figure>
+</div></div>
+<main class="wrap">
+  <section id="despliegue" aria-labelledby="deployment-title">
+    <h2 id="deployment-title">Cómo quedó desplegado</h2>
+    <p class="intro">Biblioteca Aula permite consultar libros y categorías. La cuenta administradora puede crear, editar y eliminar registros. La base de datos permanece en la VM.</p>
+    <dl class="facts">
+      <div class="fact"><dt>Servidor verificado</dt><dd>192.168.21.151</dd></div>
+      <div class="fact"><dt>Prueba de salud</dt><dd><code>/api/health</code> · <code>{"ok":true}</code></dd></div>
+      <div class="fact"><dt>Registro conservado</dt><dd>El principito</dd></div>
+    </dl>
+    <div class="steps">
+      <details open><summary>Preparar Ubuntu y copiar el proyecto</summary><div><p>La VM de VirtualBox usa un adaptador puente y tiene la instantánea <code>antes-de-practica</code>. El ZIP del PR #20 lleva la aplicación Flask, sus dependencias y el instalador. Al descomprimirlo, pasa a la carpeta <code>biblioteca</code>.</p><pre><code>unzip biblioteca.zip
+cd biblioteca
+sudo bash deploy/install.sh</code></pre></div></details>
+      <details><summary>Separar el servicio, la configuración y los datos</summary><div><p>El código vive en <code>/opt/biblioteca</code>. El usuario de servicio <code>biblioteca</code> usa <code>nologin</code> y es dueño de <code>/var/lib/biblioteca</code>, con modo <code>700</code>. El servicio lee <code>ADMIN_USER</code>, <code>ADMIN_PASSWORD</code> y <code>DATA_DIR</code> desde <code>/etc/biblioteca.env</code>, con permisos <code>640</code>. La contraseña se configura en Ubuntu.</p><pre><code>ls -ld /var/lib/biblioteca
+systemctl status biblioteca --no-pager</code></pre></div></details>
+      <details><summary>Servir el catálogo y limitar los puertos</summary><div><p>systemd inicia Gunicorn y lo reinicia si el proceso falla. nginx atiende HTTP en el puerto 80 y pasa las peticiones a Gunicorn por la interfaz local. UFW admite entrada en 22/TCP para SSH y en 80/TCP para HTTP.</p><pre><code>sudo nginx -t
+sudo ufw status verbose
+curl -fsS http://127.0.0.1/api/health</code></pre></div></details>
+      <details><summary>Respaldar y verificar la persistencia</summary><div><p>El script usa <code>.backup</code> de SQLite y guarda las copias en <code>/var/backups/biblioteca</code>. Cron lo ejecuta a las 02:30 UTC. En la práctica se comprobó la integridad de una copia y se verificó que el catálogo conservaba el libro después del reinicio.</p><pre><code>sudo ls -lh /var/backups/biblioteca
+systemctl is-active biblioteca nginx
+journalctl -u biblioteca -n 20 --no-pager</code></pre></div></details>
+    </div>
+  </section>
+  <section id="juegos" aria-labelledby="games-title">
+    <h2 id="games-title">Pon a prueba el despliegue</h2>
+    <p class="intro">Los juegos simulan decisiones de la práctica. Puedes jugarlos sin conexión.</p>
+    <div class="games">
+      <article class="game" aria-labelledby="order-title">
+        <h3 id="order-title">Ordena el despliegue</h3>
+        <p>Selecciona las cuatro acciones en el orden en que las ejecutarías.</p>
+        <div class="choices" id="order-options" aria-label="Acciones disponibles"></div>
+        <ol class="order-list" id="order-selected" aria-label="Tu orden"></ol>
+        <div class="buttons"><button class="button" id="order-check" type="button" disabled>Comprobar orden</button><button class="button secondary" id="order-reset" type="button">Reiniciar</button></div>
+        <p class="feedback" id="order-status" role="status" aria-live="polite">Elige la primera acción.</p>
+      </article>
+      <article class="game" aria-labelledby="quiz-title">
+        <h3 id="quiz-title">Diagnostica la falla</h3>
+        <p>Elige qué revisar o hacer ante cada síntoma.</p>
+        <p class="progress" id="quiz-progress"></p>
+        <p><strong id="quiz-symptom" tabindex="-1"></strong></p>
+        <div class="choices" id="quiz-options" aria-label="Respuestas posibles"></div>
+        <p class="feedback" id="quiz-status" role="status" aria-live="polite">Selecciona una respuesta.</p>
+        <div class="buttons"><button class="button" id="quiz-next" type="button" hidden>Siguiente</button><button class="button secondary" id="quiz-reset" type="button">Reiniciar</button></div>
+      </article>
+    </div>
+    <noscript><p>Activa JavaScript para jugar. La guía de despliegue sigue disponible sin JavaScript.</p></noscript>
+  </section>
+  <section id="evidencia" class="sources" aria-labelledby="sources-title">
+    <h2 id="sources-title">Evidencia del proyecto</h2>
+    <p>La aplicación usa Flask y SQLite. Esta guía se abre como un archivo HTML y explica el despliegue verificado en la VM de la práctica.</p>
+    <p><a href="http://192.168.21.151/">Abrir Biblioteca Aula desde la red local</a></p>
+    <p><a href="https://github.com/JAPEREZ1/Sistemas_Operativos_Mat/pull/20">Consultar el código y las evidencias originales en el PR #20</a></p>
+  </section>
+</main>
+<footer class="foot"><div class="wrap">Carlos Zhuzhingo · Sistemas Operativos</div></footer>
+<script>
+const byId = (id) => document.getElementById(id);
+const deployment = [
+  "Preparar Ubuntu y extraer el ZIP",
+  "Configurar los datos, las credenciales y el servicio",
+  "Activar nginx y permitir los puertos 22 y 80",
+  "Crear un respaldo y comprobar después de reiniciar"
+];
+const initialOrder = [2, 0, 3, 1];
+const chosen = [];
+const orderOptions = byId("order-options");
+const orderStatus = byId("order-status");
+const orderCheck = byId("order-check");
+const setFeedback = (target, message, error = false) => {
+  target.textContent = message;
+  target.classList.toggle("error", error);
+};
+const newChoice = (label) => {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "choice";
+  button.textContent = label;
+  return button;
+};
+function renderOrder() {
+  orderOptions.replaceChildren();
+  for (const index of initialOrder) {
+    const button = newChoice(deployment[index]);
+    button.disabled = chosen.includes(index);
+    button.addEventListener("click", () => {
+      chosen.push(index);
+      renderOrder();
+      setFeedback(orderStatus, chosen.length === deployment.length ? "Ya puedes comprobar tu orden." : "Selecciona la siguiente acción.");
+      (orderOptions.querySelector("button:not(:disabled)") || orderCheck).focus();
+    });
+    orderOptions.append(button);
+  }
+  const selected = byId("order-selected");
+  selected.replaceChildren();
+  for (const index of chosen) {
+    const item = document.createElement("li");
+    item.textContent = deployment[index];
+    selected.append(item);
+  }
+  orderCheck.disabled = chosen.length !== deployment.length;
+}
+orderCheck.addEventListener("click", () => {
+  const mismatch = chosen.findIndex((value, index) => value !== index);
+  if (mismatch === -1) {
+    setFeedback(orderStatus, "Orden correcto. La última prueba confirma que el despliegue y los datos sobreviven al arranque.");
+  } else {
+    setFeedback(orderStatus, "Revisa el paso " + (mismatch + 1) + ". En esa posición va «" + deployment[mismatch] + "». Reinicia para intentarlo de nuevo.", true);
+  }
+});
+byId("order-reset").addEventListener("click", () => {
+  chosen.length = 0;
+  renderOrder();
+  setFeedback(orderStatus, "Elige la primera acción.");
+  orderOptions.querySelector("button").focus();
+});
+const questions = [
+  {symptom:"Desde el navegador aparece HTTP 502.",options:["Revisar el estado de biblioteca y el diario de Gunicorn","Cambiar el nombre del archivo SQLite","Abrir el puerto 8000 a toda la red"],answer:0,why:"nginx responde, pero no consigue comunicarse con Gunicorn. Empieza con systemctl status biblioteca y journalctl -u biblioteca."},
+  {symptom:"SQLite informa «unable to open database file» tras un cambio de permisos.",options:["Cambiar el puerto de nginx","Comprobar dueño y modo de /var/lib/biblioteca","Reinstalar Brave"],answer:1,why:"El usuario biblioteca necesita acceso a ese directorio. En esta práctica su modo esperado es 700 y su dueño es biblioteca."},
+  {symptom:"La VM responde por SSH, pero HTTP deja de responder al retirar una regla de UFW.",options:["Borrar la base de datos","Habilitar acceso externo a Gunicorn","Revisar y restaurar la regla de entrada 80/TCP"],answer:2,why:"La petición del navegador entra por el puerto 80. En la prueba volvió a responder cuando se restauró esa regla."}
+];
+let currentQuestion = 0;
+let score = 0;
+let answered = false;
+const quizProgress = byId("quiz-progress");
+const quizSymptom = byId("quiz-symptom");
+const quizOptions = byId("quiz-options");
+const quizStatus = byId("quiz-status");
+const quizNext = byId("quiz-next");
+function showQuestion() {
+  answered = false;
+  const entry = questions[currentQuestion];
+  quizProgress.textContent = "Caso " + (currentQuestion + 1) + " de " + questions.length;
+  quizSymptom.textContent = entry.symptom;
+  quizNext.hidden = true;
+  quizOptions.replaceChildren();
+  setFeedback(quizStatus, "Selecciona una respuesta.");
+  for (const [index, option] of entry.options.entries()) {
+    const button = newChoice(option);
+    button.addEventListener("click", () => {
+      if (answered) return;
+      answered = true;
+      const correct = index === entry.answer;
+      if (correct) score += 1;
+      Array.from(quizOptions.children).forEach((choice, position) => {
+        choice.disabled = true;
+        if (position === entry.answer) choice.classList.add("correct");
+      });
+      if (!correct) button.classList.add("wrong");
+      setFeedback(quizStatus, (correct ? "Correcto. " : "Revisa el resultado. ") + entry.why, !correct);
+      quizNext.textContent = currentQuestion === questions.length - 1 ? "Ver resultado" : "Siguiente";
+      quizNext.hidden = false;
+      quizNext.focus();
+    });
+    quizOptions.append(button);
+  }
+}
+quizNext.addEventListener("click", () => {
+  if (!answered) return;
+  currentQuestion += 1;
+  if (currentQuestion < questions.length) {
+    showQuestion();
+    quizSymptom.focus();
+    return;
+  }
+  quizProgress.textContent = "Juego terminado";
+  quizSymptom.textContent = "Tu diagnóstico";
+  quizOptions.replaceChildren();
+  quizNext.hidden = true;
+  setFeedback(quizStatus, "Acertaste " + score + " de " + questions.length + " casos.");
+  byId("quiz-reset").focus();
+});
+byId("quiz-reset").addEventListener("click", () => {
+  currentQuestion = 0;
+  score = 0;
+  showQuestion();
+  quizSymptom.focus();
+});
+renderOrder();
+showQuestion();
+</script>
+</body>
+</html>
