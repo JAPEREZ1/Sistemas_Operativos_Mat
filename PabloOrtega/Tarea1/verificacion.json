@@ -1,0 +1,187 @@
+{
+  "fecha": "2026-12-10",
+  "estudiante": "Pablo Mateo Ortega Loja",
+  "pruebas_unitarias": {
+    "ejecutadas": 10,
+    "aprobadas": 10
+  },
+  "navegador_local": [
+    {
+      "prueba": "El catálogo local se muestra sin iniciar sesión",
+      "correcta": true
+    },
+    {
+      "prueba": "Inicio de sesión con el nombre completo del administrador",
+      "correcta": true
+    },
+    {
+      "prueba": "Crear un libro desde el formulario",
+      "correcta": true
+    },
+    {
+      "prueba": "Editar y guardar los cambios",
+      "correcta": true
+    },
+    {
+      "prueba": "Eliminar con confirmación y comprobar el resultado",
+      "correcta": true
+    },
+    {
+      "prueba": "Ruta de salud devuelve exactamente ok verdadero",
+      "correcta": true
+    },
+    {
+      "prueba": "Interfaz móvil sin desplazamiento horizontal",
+      "correcta": true
+    }
+  ],
+  "navegador_ubuntu": [
+    {
+      "prueba": "Catálogo servido por la IP de Ubuntu y Nginx",
+      "correcta": true
+    },
+    {
+      "prueba": "Crear requiere iniciar sesión también en producción",
+      "correcta": true
+    },
+    {
+      "prueba": "Inicio de sesión con el nombre completo",
+      "correcta": true
+    },
+    {
+      "prueba": "Alta de un libro guardado en SQLite del servidor",
+      "correcta": true
+    },
+    {
+      "prueba": "Edición del título y estado desde el navegador",
+      "correcta": true
+    },
+    {
+      "prueba": "Borrado real con confirmación y sin registro residual",
+      "correcta": true
+    },
+    {
+      "prueba": "Categorías relacionadas y cantidades de libros visibles",
+      "correcta": true
+    },
+    {
+      "prueba": "Nginx entrega HTTP 200 y JSON de salud exacto",
+      "correcta": true
+    },
+    {
+      "prueba": "Diseño móvil sin desbordamiento horizontal",
+      "correcta": true
+    }
+  ],
+  "retos": {
+    "reinicio_automatico": {
+      "pid_anterior": 30613,
+      "pid_nuevo": 31150,
+      "recuperado": true,
+      "politica": "always"
+    },
+    "servicio_detenido": {
+      "http": 502,
+      "diagnostico": "Connection refused al conectar Nginx con 127.0.0.1:8000"
+    },
+    "permisos": {
+      "modo_temporal": "000",
+      "fallo_comprobado": true,
+      "correccion": "chmod 700 y reiniciar biblioteca"
+    },
+    "nginx_sintaxis": {
+      "validacion_rechazada": true,
+      "detalle": "2026/12/10 09:36:21 [emerg] 30787#30787: unknown directive \"directiva_invalida_para_practica\" in /etc/nginx/sites-enabled/biblioteca:19\nnginx: configuration file /etc/nginx/nginx.conf test failed",
+      "configuracion_invalida_no_recargada": true
+    },
+    "firewall": {
+      "conexion_externa_bloqueada": true,
+      "codigo_curl": 28,
+      "salida": "curl: (28) Connection timed out after 3000 milliseconds",
+      "ssh_conservado": true
+    },
+    "backup_con_registro_testigo": {
+      "integridad": "ok",
+      "registro_presente": true
+    }
+  },
+  "reinicio": {
+    "reinicio_real": true,
+    "boot_id_anterior": "f079100a-5507-4c3b-94a4-4fb6c93e6f31",
+    "boot_id_nuevo": "a958d0ab-ab4a-4d2f-82f2-3a9d68b81eb2",
+    "servicios": {
+      "biblioteca": "active",
+      "nginx": "active"
+    },
+    "registro_antes": [
+      {
+        "codigo": "PERSIST-20261210",
+        "titulo": "Datos persistentes de Pablo Ortega",
+        "autor": "Pablo Mateo Ortega Loja",
+        "categoria_id": 2,
+        "anio": 2026,
+        "estado": "reservado",
+        "notas": "Registro creado desde el navegador para comprobar la persistencia del servidor."
+      }
+    ],
+    "registro_despues": [
+      {
+        "codigo": "PERSIST-20261210",
+        "titulo": "Datos persistentes de Pablo Ortega",
+        "autor": "Pablo Mateo Ortega Loja",
+        "categoria_id": 2,
+        "anio": 2026,
+        "estado": "reservado",
+        "notas": "Registro creado desde el navegador para comprobar la persistencia del servidor."
+      }
+    ],
+    "datos_identicos": true,
+    "health": {
+      "ok": true
+    },
+    "ip": "192.168.21.188"
+  },
+  "estado_final_servidor": {
+    "servicios": {
+      "biblioteca": "active",
+      "nginx": "active",
+      "cron": "active",
+      "ssh": "active"
+    },
+    "habilitados": {
+      "biblioteca": "enabled",
+      "nginx": "enabled",
+      "cron": "enabled"
+    },
+    "datos": {
+      "propietario": "biblioteca",
+      "grupo": "biblioteca",
+      "modo": "700"
+    },
+    "archivo_entorno": {
+      "propietario": "root",
+      "grupo": "biblioteca",
+      "modo": "640"
+    },
+    "usuario_servicio_shell": "/usr/sbin/nologin",
+    "firewall": "Status: active\nLogging: on (low)\nDefault: deny (incoming), allow (outgoing), disabled (routed)\nNew profiles: skip\n\nTo                         Action      From\n--                         ------      ----\n22/tcp                     ALLOW IN    Anywhere                  \n80/tcp                     ALLOW IN    Anywhere                  \n22/tcp (v6)                ALLOW IN    Anywhere (v6)             \n80/tcp (v6)                ALLOW IN    Anywhere (v6)",
+    "gunicorn_solo_loopback": true,
+    "desarrollo_5000_detenido": true,
+    "nginx_configuracion_valida": true,
+    "libros": 7,
+    "categorias": 4,
+    "integridad_sqlite": "ok",
+    "claves_foraneas": "sin errores",
+    "copias_existentes": 4,
+    "ultima_copia": "data-2026-12-10_093759.db",
+    "integridad_copia": "ok",
+    "cron": "# Copia diaria a las 02:30, según la zona horaria configurada en Ubuntu.\n30 2 * * * biblioteca /usr/local/bin/biblioteca-backup 2>&1 | /usr/bin/logger -t biblioteca-backup",
+    "zona_horaria": "America/Guayaquil",
+    "health": {
+      "ok": true
+    },
+    "apache": "inactive",
+    "zip_sha256_servidor": "0008e08353da7441aada1528cf0c6302bb8a8aeacf5c4a116863531f912837e5"
+  },
+  "zip_sha256": "0008e08353da7441aada1528cf0c6302bb8a8aeacf5c4a116863531f912837e5"
+}

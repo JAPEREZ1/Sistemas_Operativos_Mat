@@ -1,0 +1,47 @@
+{% from 'macros.html' import icon %}
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#284b3c">
+  <meta name="description" content="Estante: una biblioteca organizada, un libro a la vez.">
+  <title>{% block title %}Catálogo{% endblock %} · Estante</title>
+  <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script defer src="{{ url_for('static', filename='app.js') }}"></script>
+</head>
+<body>
+  <a class="skip-link" href="#contenido">Ir al contenido</a>
+  <aside class="sidebar" id="sidebar">
+    <a class="brand" href="{{ url_for('catalogo') }}"><span class="brand-mark">{{ icon('book') }}</span>estante<span class="brand-dot">.</span></a>
+    <div class="workspace-label"><span class="tiny-dot"></span> MI BIBLIOTECA</div>
+    <p class="nav-caption">ESPACIO DE TRABAJO</p>
+    <nav aria-label="Navegación principal">
+      <a class="nav-item {{ 'active' if section == 'catalogo' else '' }}" href="{{ url_for('catalogo') }}">{{ icon('book') }}<span>Catálogo de libros</span></a>
+      {% if is_admin %}<a class="nav-item {{ 'active' if section == 'categorias' else '' }}" href="{{ url_for('categorias') }}">{{ icon('tag') }}<span>Categorías</span></a>{% endif %}
+    </nav>
+    <div class="sidebar-note"><span class="note-star">✳</span><h2>Un lugar para<br>cada historia.</h2><p>Organiza tus libros y encuentra tu próxima lectura.</p><div class="book-spines" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div></div>
+    <div class="sidebar-bottom">{{ icon('lock') }}<span>{{ 'Administración de la biblioteca' if is_admin else 'Catálogo público de lectura' }}</span></div>
+  </aside>
+
+  <div class="main-shell">
+    <header class="topbar">
+      <div class="topbar-left"><button class="menu-button icon-button" id="menu-toggle" aria-label="Abrir menú" aria-controls="sidebar" aria-expanded="false">{{ icon('menu') }}</button><span class="breadcrumb">Biblioteca <span>/</span> <strong>{{ 'Categorías' if section == 'categorias' else 'Acceso' if section == 'login' else 'Catálogo' }}</strong></span></div>
+      {% if is_admin %}
+      <div class="account"><span class="avatar">{{ admin_name[0] }}</span><div><strong>{{ admin_name }}</strong><small>Administrador</small></div><form action="{{ url_for('logout') }}" method="post"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="icon-button" aria-label="Cerrar sesión" title="Cerrar sesión">{{ icon('logout') }}</button></form></div>
+      {% else %}<a href="{{ url_for('login') }}" class="button button-small button-outline">{{ icon('lock') }} Iniciar sesión</a>{% endif %}
+    </header>
+
+    <main id="contenido" class="content">
+      {% with messages = get_flashed_messages(with_categories=true) %}{% if messages %}<div class="flash-list">{% for category, message in messages %}<div class="flash flash-{{ category }}" role="{{ 'alert' if category == 'error' else 'status' }}">{{ icon('check' if category == 'success' else 'info') }}<span>{{ message }}</span></div>{% endfor %}</div>{% endif %}{% endwith %}
+      {% block content %}{% endblock %}
+      <footer class="page-footer"><span>Estante · Una biblioteca, muchas historias.</span><span>Proyecto de Pablo Ortega <span class="footer-dot">·</span> {{ current_year }}</span></footer>
+    </main>
+  </div>
+
+  <dialog id="confirm-dialog" aria-labelledby="confirm-title">
+    <div class="dialog-icon">{{ icon('trash') }}</div><h2 id="confirm-title">¿Eliminar este registro?</h2><p id="confirm-message">Esta acción no se puede deshacer.</p><div class="dialog-actions"><button class="button button-outline" id="cancel-delete" type="button">Cancelar</button><button class="button button-danger" id="confirm-delete" type="button">Sí, eliminar</button></div>
+  </dialog>
+</body>
+</html>

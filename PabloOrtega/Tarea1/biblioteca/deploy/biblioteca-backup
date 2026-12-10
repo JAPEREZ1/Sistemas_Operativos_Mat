@@ -1,0 +1,15 @@
+#!/bin/bash
+set -euo pipefail
+umask 077
+DB=/var/lib/biblioteca/data.db
+DEST=/var/backups/biblioteca
+trap 'logger -t biblioteca-backup "ERROR: el respaldo de la biblioteca no se completo"' ERR
+test -r "$DB"
+test "$(realpath -e "$DEST")" = /var/backups/biblioteca
+cd "$DEST"
+FILE="$DEST/data-$(date +%F_%H%M%S).db"
+sqlite3 -cmd '.timeout 5000' "$DB" ".backup '$FILE'"
+test "$(sqlite3 "$FILE" 'PRAGMA quick_check;')" = ok
+find "$DEST" -maxdepth 1 -type f -name 'data-*.db' -mtime +7 -delete
+logger -t biblioteca-backup "Respaldo verificado: $FILE"
+printf 'Respaldo verificado: %s\n' "$FILE"
