@@ -1,0 +1,648 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Misión Servidor · Desplegando Stockly</title>
+<style>
+:root{--gris:#d4d0c8;--azul1:#0a246a;--azul2:#a6caf0;--tinta:#1b1b1b;--papel:#fff8e7;--rojo:#e4572e;--amarillo:#ffd23f;--verde:#3bb273;--celeste:#7bdff2;--rosa:#ff8fab}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-bottom:60px}
+body{font:15px/1.55 Tahoma,Verdana,sans-serif;color:var(--tinta);min-height:100vh;padding-bottom:60px;
+  background-color:#3a7d8c;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E")}
+h1,h2,h3{line-height:1.2}
+code,pre{font-family:"Courier New",monospace}
+.hidden{display:none!important}
+.muted{color:#4a4a4a}
+
+/* botones Windows 2000 */
+button{font:inherit;cursor:pointer;color:var(--tinta);background:var(--gris);border:2px solid;border-color:#fff #404040 #404040 #fff;box-shadow:inset -1px -1px #808080;padding:7px 14px}
+button:hover:not(:disabled){background:#e4e1da}
+button:active:not(:disabled){border-color:#404040 #fff #fff #404040;box-shadow:inset 1px 1px #808080;transform:translate(1px,1px)}
+button:disabled{cursor:default}
+button:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible{outline:2px dotted #000;outline-offset:2px}
+.primary{font-weight:700;outline:1px solid #000}
+
+/* ventanas */
+.win{background:var(--gris);border:2px solid;border-color:#fff #404040 #404040 #fff;box-shadow:inset -1px -1px #808080,8px 10px 0 #0004;padding:3px}
+.bar{display:flex;align-items:center;gap:6px;padding:3px 4px 3px 8px;color:#fff;font-weight:700;font-size:13px;background:linear-gradient(90deg,var(--azul1),var(--azul2))}
+.bar span{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.bar i{width:17px;height:15px;display:grid;place-items:center;font:700 11px/1 Tahoma;font-style:normal;color:#000;background:var(--gris);border:1px solid;border-color:#fff #404040 #404040 #fff}
+
+/* acceso */
+#lock{min-height:calc(100vh - 60px);display:grid;place-items:center;padding:20px}
+.term{width:min(440px,100%);position:relative}
+.term-bar{display:none}
+.term-body{padding:20px}
+.term-body p{margin-bottom:8px}
+.term-body input{width:100%;margin:6px 0 14px;padding:8px;background:#fff;border:2px solid;border-color:#404040 #fff #fff #404040;font:16px "Courier New",monospace}
+#lock-msg{color:#b00020;font-weight:700;min-height:22px;margin-top:8px}
+.shake{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-10px) rotate(-2deg)}75%{transform:translateX(10px) rotate(2deg)}}
+
+main{max-width:940px;margin:0 auto;padding:0 16px 40px}
+section{margin-top:44px}
+.win>.win-body{padding:20px}
+
+/* portada: letras recortadas */
+.hero{text-align:center;padding-top:6px}
+.hero h1{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 22px;margin:16px 0 22px}
+.word{display:flex;gap:3px;flex-wrap:nowrap}
+.ransom{display:inline-block;padding:2px 8px;font:900 clamp(24px,5.4vw,52px)/1.15 Impact,"Arial Black",sans-serif;background:var(--papel);transform:rotate(var(--r));filter:drop-shadow(3px 4px 0 #0005);clip-path:polygon(4% 3%,52% 0,97% 5%,100% 52%,95% 97%,48% 94%,2% 100%,0 46%)}
+.nota{display:inline-block;max-width:640px;background:var(--papel);padding:18px 26px;margin-bottom:6px;transform:rotate(-1deg);position:relative;filter:drop-shadow(4px 6px 0 #0004)}
+.nota p+p{margin-top:8px;font-weight:700}
+.nota::before,.win.tape::before{content:"";position:absolute;width:96px;height:26px;top:-13px;left:50%;margin-left:-48px;background:#f6e7a8cc;transform:rotate(-4deg);box-shadow:0 1px 2px #0003;z-index:2}
+.win{position:relative}
+section>.win:nth-of-type(odd){rotate:-.35deg}
+
+/* títulos como recortes */
+.titulo{display:inline-block;background:var(--amarillo);padding:8px 22px;margin:0 0 -6px 14px;font:900 26px/1.2 Impact,"Arial Black",sans-serif;letter-spacing:.5px;position:relative;z-index:3;transform:rotate(-2deg);filter:drop-shadow(3px 4px 0 #0005);clip-path:polygon(0 8%,18% 0,41% 7%,66% 1%,100% 6%,97% 55%,100% 95%,72% 100%,44% 93%,20% 99%,1% 92%,3% 48%)}
+#recorrido .titulo{background:var(--celeste)}#etapas .titulo{background:var(--rosa)}#juego1 .titulo{background:#b8f2a0}#juego3 .titulo{background:#ffb347}#juego4 .titulo{background:var(--celeste)}
+
+.card{background:var(--papel);padding:18px;margin-top:14px;border:1px solid #0002;box-shadow:3px 4px 0 #0003}
+
+/* recorrido */
+.flow{display:flex;flex-wrap:wrap;gap:12px;margin-top:14px}
+.node{flex:1 1 110px;text-align:center;background:var(--papel);border:3px solid #fff;box-shadow:3px 5px 0 #0004;padding:12px 6px;rotate:-2deg}
+.node:nth-child(even){rotate:2deg;background:#e3f6ff}
+.node b{display:block;font-size:30px}
+.node small{display:block;color:#555}
+.node.on,.node.on:hover:not(:disabled){background:var(--amarillo);scale:1.08;rotate:0deg}
+#flow-text{min-height:62px}
+
+/* etapas como carpetas */
+details{background:var(--papel);margin-top:10px;box-shadow:3px 4px 0 #0003}
+summary{cursor:pointer;padding:10px 14px;font-weight:700;display:flex;gap:12px;align-items:center;list-style:none}
+summary::before{content:"📁";font-size:20px}
+details[open] summary::before{content:"📂"}
+details[open] summary{border-bottom:2px dashed #0003}
+summary .n{background:var(--rojo);color:#fff;width:28px;height:28px;display:grid;place-items:center;flex:none;rotate:-8deg;box-shadow:2px 2px 0 #0004}
+.body{padding:14px}
+.codebox{position:relative;margin:10px 0}
+pre{background:#000;color:#c0c0c0;border:2px solid;border-color:#404040 #fff #fff #404040;padding:30px 12px 12px;overflow-x:auto;font-size:13px}
+.copy{position:absolute;top:4px;right:6px;padding:1px 10px;font-size:12px}
+.check{border-left:6px solid var(--verde);padding-left:10px}
+
+/* notas adhesivas */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:20px;margin-top:8px}
+.grid .card{background:var(--amarillo);rotate:-1.6deg;border:0;box-shadow:4px 7px 0 #0003}
+.grid .card:nth-child(3n+2){background:var(--celeste);rotate:1.4deg}
+.grid .card:nth-child(3n){background:var(--rosa);rotate:-.6deg}
+.grid h3{margin-bottom:6px}
+
+/* juegos */
+.chips{display:flex;flex-wrap:wrap;gap:14px;margin:6px 0 12px}
+.chips button{background:var(--papel);border:3px solid #fff;box-shadow:3px 4px 0 #0004;font-weight:700;rotate:-2deg}
+.chips button:nth-child(even){rotate:2.5deg;background:#e3f6ff}
+.chips button:nth-child(3n){background:#ffe3ec}
+.chips button:hover:not(:disabled){background:var(--amarillo);rotate:0deg}
+ol#picked{margin:10px 0 0;min-height:30px;list-style-position:inside}
+ol#picked li{background:#b8f2a0;padding:5px 12px;margin-top:6px;box-shadow:2px 3px 0 #0003;font-weight:700}
+.opt{display:block;width:100%;text-align:left;margin-top:10px;padding:10px 14px;background:#fff}
+.opt.ok{background:#b8f2a0!important;font-weight:700}
+.opt.bad{background:#ffb3a7!important;text-decoration:line-through}
+.feedback{margin:12px 0;min-height:24px;font-weight:700}
+.bits{display:grid;grid-template-columns:70px repeat(3,1fr);gap:10px;align-items:center;margin:14px 0}
+.bit{font:700 20px "Courier New",monospace;padding:10px 0}
+.bit.on,.bit.on:hover:not(:disabled){background:var(--verde);border-color:#404040 #fff #fff #404040}
+.big{font:700 38px "Courier New",monospace;background:#000;color:#39ff14;padding:0 12px}
+
+/* barra de tareas */
+nav{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;gap:5px;align-items:center;padding:5px;background:var(--gris);border-top:2px solid #fff;overflow-x:auto;white-space:nowrap}
+nav a{color:#000;text-decoration:none;font-size:13px;padding:5px 10px;border:2px solid;border-color:#fff #404040 #404040 #fff}
+nav a:first-child{font-weight:700}
+nav a:first-child::before{content:"🪟 "}
+nav a:active{border-color:#404040 #fff #fff #404040}
+#score{margin-left:auto;font-weight:700;font-size:13px;padding:5px 14px;border:2px solid;border-color:#808080 #fff #fff #808080}
+
+footer{text-align:center;color:#fff;padding:24px;font-size:13px}
+.papelito{position:fixed;top:-20px;z-index:30;pointer-events:none;animation:caer 1.5s ease-in forwards}
+@keyframes caer{to{transform:translate(var(--x),105vh) rotate(720deg)}}
+@media (max-width:560px){.win>.win-body{padding:12px}.titulo{font-size:21px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto!important}}
+
+/* Clippy */
+#clippy{position:fixed;right:14px;bottom:54px;z-index:25;display:flex;flex-direction:column;align-items:flex-end;gap:10px;pointer-events:none}
+#clippy>*{pointer-events:auto}
+#globo{width:min(250px,70vw);background:#ffffe1;border:1px solid #000;border-radius:10px;padding:12px;font-size:13px;box-shadow:4px 5px 0 #0004;position:relative}
+#globo::after{content:"";position:absolute;right:34px;bottom:-8px;width:14px;height:14px;background:#ffffe1;border:solid #000;border-width:0 1px 1px 0;rotate:45deg}
+#globo .acciones{display:flex;gap:6px;margin-top:10px}
+#globo button{font-size:12px;padding:3px 10px}
+#clip{background:none!important;border:0!important;box-shadow:none!important;padding:0;width:82px;animation:flotar 2.6s ease-in-out infinite;filter:drop-shadow(3px 4px 0 #0005)}
+#clip svg{display:block;width:100%;height:auto}
+#clip .ojo{transform-box:fill-box;transform-origin:center;animation:parpadeo 4s infinite}
+#clip.salta{animation:salto .6s}
+@keyframes flotar{50%{translate:0 -7px}}
+@keyframes parpadeo{0%,92%,100%{scale:1}95%{scale:1 .1}}
+@keyframes salto{30%{translate:0 -24px;rotate:-14deg}60%{translate:0 0;rotate:12deg}}
+@media (max-width:560px){#clip{width:56px}#globo{width:min(210px,70vw);font-size:12px}}
+
+/* ===== Escritorio: una ventana a la vez ===== */
+main>section{display:none;margin-top:30px}
+main>section.abierta{display:block;animation:abrir .22s ease-out}
+@keyframes abrir{from{opacity:0;scale:.85}}
+#app footer{display:none}
+.iconos{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:18px;max-width:640px;margin:6px auto 26px}
+.icono,.icono:hover:not(:disabled),.icono:active:not(:disabled){background:none;border:1px dotted transparent;box-shadow:none;color:#fff;font-weight:700;font-size:13px;padding:8px 4px;text-shadow:1px 1px 2px #000}
+.icono b{display:block;width:62px;height:62px;margin:0 auto 8px;display:grid;place-items:center;font-size:34px;background:var(--papel);text-shadow:none;box-shadow:3px 5px 0 #0004;rotate:-4deg}
+.icono:nth-child(even) b{background:var(--amarillo);rotate:4deg}
+.icono:nth-child(3n) b{background:var(--celeste)}
+.icono:hover:not(:disabled),.icono:focus-visible{border-color:#fff;background:#0a246a66}
+.icono:hover b{rotate:0deg;scale:1.1}
+.bar i.cerrar{cursor:pointer}
+.bar i.cerrar:hover{background:#e4572e;color:#fff}
+nav a.activa{border-color:#404040 #fff #fff #404040;background:#fff;font-weight:700}
+</style>
+</head>
+<body>
+
+<div id="lock">
+  <form class="term" id="lock-form">
+    <div class="term-bar"><i></i><i></i><i></i></div>
+    <div class="term-body">
+      <p>alexander@server-Alexander:~$ ./mision-servidor</p>
+      <p class="muted">Acceso restringido. Escribe la clave para entrar.</p>
+      <label for="key" class="muted">Clave:</label>
+      <input id="key" type="password" autocomplete="off" autofocus>
+      <button class="primary" type="submit">Entrar →</button>
+      <p id="lock-msg" role="alert"></p>
+    </div>
+  </form>
+</div>
+
+<div id="app" class="hidden">
+<nav>
+  <a href="#inicio">Inicio</a><a href="#recorrido">Recorrido</a><a href="#etapas">10 etapas</a><a href="#clave">Info clave</a><a href="#juego1">Ordena</a><a href="#juego2">Quiz</a><a href="#juego3">Rompe y arregla</a><a href="#juego4">chmod</a>
+  <span id="score">★ 0 / 0</span>
+</nav>
+<main>
+
+<section id="inicio" class="hero">
+  <h1>Misión Servidor:<br>poner <span>Stockly</span> en línea</h1>
+  <p class="muted">Stockly es un gestor de inventario hecho con Flask y SQLite. Aquí aprendes cómo pasó de mi computador a un Ubuntu Server, y luego lo demuestras jugando.</p>
+  <p class="muted">Wilmer Alexander Ruilova Merchan · Sistemas Operativos</p>
+</section>
+
+<section id="recorrido">
+  <h2>El viaje de una visita</h2>
+  <p class="muted">Toca cada estación o deja que el paquete viaje solo.</p>
+  <div class="flow" id="flow"></div>
+  <div class="card" id="flow-text" aria-live="polite"></div>
+  <p style="margin-top:10px"><button class="primary" id="send">▶ Enviar una visita</button></p>
+</section>
+
+<section id="etapas">
+  <h2>Las 10 etapas del despliegue</h2>
+  <p class="muted">Abre cada una: qué se hace, el comando y cómo comprobarlo.</p>
+  <div id="steps"></div>
+</section>
+
+<section id="clave">
+  <h2>Info clave que no debes olvidar</h2>
+  <div class="grid">
+    <div class="card"><h3>📁 Cada cosa en su lugar</h3><p><code>/opt/stockly</code> el programa<br><code>/var/lib/stockly</code> los datos<br><code>/var/backups/stockly</code> las copias<br><code>/etc/stockly.env</code> las contraseñas</p></div>
+    <div class="card"><h3>🚫 ¿Por qué nologin?</h3><p>El usuario <code>stockly</code> solo existe para ejecutar la app. Si alguien la ataca, no puede abrir una terminal con esa cuenta.</p></div>
+    <div class="card"><h3>🔒 ¿Qué es chmod 700?</h3><p>El dueño puede leer, escribir y entrar (7). El grupo (0) y los demás (0) no pueden hacer nada.</p></div>
+    <div class="card"><h3>♻️ ¿Y si matan el proceso?</h3><p><code>Restart=always</code> hace que systemd lo levante de nuevo a los 3 segundos, con un PID nuevo.</p></div>
+    <div class="card"><h3>🔑 Contraseña fuera del código</h3><p>Se lee de <code>ADMIN_PASSWORD</code>. El archivo es <code>root:stockly</code> con permisos <code>640</code>.</p></div>
+    <div class="card"><h3>🧱 Firewall</h3><p>Solo 22 (SSH) y 80 (web). Primero se permite el 22; si no, te quedas fuera.</p></div>
+  </div>
+</section>
+
+<section id="juego1">
+  <h2>🧩 Juego 1: ordena el despliegue</h2>
+  <p class="muted">Toca las tareas en el orden correcto.</p>
+  <div class="card"><div class="chips" id="chips"></div><ol id="picked"></ol><p class="feedback" id="order-msg" aria-live="polite"></p><button id="order-reset">Reiniciar</button></div>
+</section>
+
+<section id="juego2">
+  <h2>❓ Juego 2: quiz relámpago</h2>
+  <div class="card" id="quiz"></div>
+</section>
+
+<section id="juego3">
+  <h2>🔧 Juego 3: rompe y arregla</h2>
+  <p class="muted">Algo falló en el servidor. Elige cómo lo diagnosticas y arreglas.</p>
+  <div class="card" id="fix"></div>
+</section>
+
+<section id="juego4">
+  <h2>🔐 Juego 4: arma el permiso</h2>
+  <div class="card">
+    <p id="perm-goal"></p>
+    <div class="bits" id="bits"></div>
+    <p>Tu permiso: <span class="big" id="perm-val">000</span></p>
+    <p class="feedback" id="perm-msg" aria-live="polite"></p>
+    <button class="primary" id="perm-check">Comprobar</button>
+  </div>
+</section>
+
+<section>
+  <div class="card" id="final" aria-live="polite"><h2>🏁 Tu resultado</h2><p id="final-text">Completa los cuatro juegos para ver tu rango.</p></div>
+</section>
+</main>
+<footer>Hecho para la práctica «Publica tu propio sistema en un servidor Ubuntu».</footer>
+</div>
+
+<script>
+const $ = s => document.querySelector(s);
+const el = (tag, props = {}) => Object.assign(document.createElement(tag), props);
+const shuffle = a => a.map(v => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map(x => x[1]);
+
+/* Candado: es un reto de acceso para la guía, no una medida de seguridad real. */
+$('#lock-form').addEventListener('submit', e => {
+  e.preventDefault();
+  if ($('#key').value === 'suda123') {
+    $('#lock').classList.add('hidden');
+    $('#app').classList.remove('hidden');
+    scrollTo(0, 0);
+  } else {
+    $('#lock-msg').textContent = 'Permiso denegado. Inténtalo otra vez.';
+    const t = $('.term'); t.classList.remove('shake'); void t.offsetWidth; t.classList.add('shake');
+  }
+});
+
+/* Puntaje: cada juego guarda su mejor resultado */
+const MAX = {order: 6, quiz: 8, fix: 4, perm: 3};
+const got = {}, done = {};
+const total = Object.values(MAX).reduce((a, b) => a + b);
+function setScore(game, points) {
+  got[game] = Math.max(got[game] || 0, points);
+  done[game] = true;
+  const sum = Object.values(got).reduce((a, b) => a + b, 0);
+  $('#score').textContent = `★ ${sum} / ${total}`;
+  if (Object.keys(done).length === 4) {
+    const rank = sum >= 19 ? '👑 Administrador del servidor' : sum >= 14 ? '🛠️ Técnico de despliegue' : '🌱 Aprendiz: repasa las etapas y vuelve a intentarlo';
+    $('#final-text').textContent = `Sumaste ${sum} de ${total}. Rango: ${rank}`;
+  }
+}
+$('#score').textContent = `★ 0 / ${total}`;
+
+/* Recorrido */
+const nodes = [
+  ['💻', 'Navegador', 'tu PC', 'Escribes http://192.168.20.29 y sale una petición hacia el servidor.'],
+  ['🧱', 'ufw', 'puerto 80', 'El firewall solo deja pasar el puerto 22 (SSH) y el 80 (web). Lo demás se bloquea.'],
+  ['🚪', 'nginx', 'proxy inverso', 'nginx recibe la visita en el puerto 80 y la reenvía a la app en 127.0.0.1:8000.'],
+  ['⚙️', 'gunicorn', 'puerto 8000', 'Servidor de producción con 2 trabajadores. systemd lo mantiene vivo.'],
+  ['🐍', 'Flask', 'app.py', 'Tu código revisa la sesión, ejecuta la acción y arma la página.'],
+  ['🗄️', 'SQLite', 'data.db', 'Los productos y movimientos se guardan en /var/lib/stockly/data.db y sobreviven al reinicio.']
+];
+const flow = $('#flow');
+function showNode(i) {
+  [...flow.children].forEach((c, j) => c.classList.toggle('on', i === j));
+  $('#flow-text').textContent = `${i + 1}. ${nodes[i][1]}: ${nodes[i][3]}`;
+}
+nodes.forEach((n, i) => {
+  const b = el('button', {className: 'node', innerHTML: `<b>${n[0]}</b>${n[1]}<small>${n[2]}</small>`});
+  b.onclick = () => { clearInterval(timer); showNode(i); };
+  flow.append(b);
+});
+let timer;
+showNode(0);
+$('#send').onclick = () => {
+  clearInterval(timer);
+  let i = 0; showNode(0);
+  timer = setInterval(() => { if (++i >= nodes.length) return clearInterval(timer); showNode(i); }, 1400);
+};
+
+/* Etapas */
+const steps = [
+  ['Instalar los programas', 'Python, nginx, SQLite, ufw y utilidades.', 'sudo apt update\nsudo apt install -y python3 python3-venv nginx sqlite3 ufw curl unzip', 'Al abrir la IP sale "Welcome to nginx!".'],
+  ['Usuario, carpetas y permisos', 'Un usuario propio para el servicio, con lo mínimo necesario.', 'sudo useradd --system --home-dir /opt/stockly --shell /usr/sbin/nologin stockly\nsudo mkdir -p /opt/stockly /var/lib/stockly /var/backups/stockly\nsudo chown -R stockly:stockly /var/lib/stockly /var/backups/stockly\nsudo chmod 700 /var/lib/stockly', 'ls -ld /var/lib/stockly muestra drwx------ stockly stockly.'],
+  ['Llevar el proyecto a la VM', 'Se copia el zip por SSH y se descomprime.', 'scp stockly.zip alexander@192.168.20.29:~/\nunzip stockly.zip\nsudo cp -r stockly/* /opt/stockly/', 'app.py, requirements.txt, templates/ y static/ quedan en /opt/stockly.'],
+  ['Entorno virtual', 'Aísla las librerías de la app del resto del sistema.', 'cd /opt/stockly\nsudo python3 -m venv venv\nsudo ./venv/bin/pip install -r requirements.txt\nsudo chown -R root:stockly /opt/stockly\nsudo chmod -R u=rwX,g=rX,o= /opt/stockly', 'La app arranca a mano como el usuario stockly.'],
+  ['Servicio systemd', 'La app arranca sola, se reinicia si falla y deja registros. Ojo: con ProtectSystem=strict hay que añadir PrivateTmp=true, o gunicorn no arranca por falta de carpeta temporal.', 'sudo nano /etc/stockly.env\nsudo nano /etc/systemd/system/stockly.service\nsudo systemctl daemon-reload\nsudo systemctl enable --now stockly\ncurl http://127.0.0.1:8000/api/health', 'El curl responde {"ok":true}.'],
+  ['nginx como puerta de entrada', 'Recibe en el puerto 80 y reenvía al 8000.', 'sudo nano /etc/nginx/sites-available/stockly\nsudo ln -s /etc/nginx/sites-available/stockly /etc/nginx/sites-enabled/stockly\nsudo rm /etc/nginx/sites-enabled/default\nsudo nginx -t\nsudo systemctl reload nginx', 'La IP ya muestra el login de Stockly.'],
+  ['Firewall', 'Solo se abren los puertos necesarios, SSH primero.', 'sudo ufw allow 22/tcp\nsudo ufw allow 80/tcp\nsudo ufw enable\nsudo ufw status verbose', 'Estado activo con 22 y 80 permitidos.'],
+  ['Registros y monitoreo', 'Para ver qué pasa en el servidor.', 'sudo tail -f /var/log/nginx/access.log\njournalctl -u stockly -f\ntop', 'Cada visita aparece en el registro.'],
+  ['Copias de seguridad', 'Un script con sqlite3 .backup, programado con cron a las 02:30.', "sudo chmod +x /usr/local/bin/stockly-backup\nsudo -u stockly /usr/local/bin/stockly-backup\necho '30 2 * * * stockly /usr/local/bin/stockly-backup 2>&1 | logger -t stockly-backup' | sudo tee /etc/cron.d/stockly-backup", 'ls -lh /var/backups/stockly muestra un archivo data-FECHA.db.'],
+  ['La prueba final', 'Reiniciar y comprobar que todo vuelve solo.', 'sudo reboot\nsystemctl is-active stockly nginx', 'Responde active active y los datos siguen ahí.']
+];
+steps.forEach(([title, what, cmd, check], i) => {
+  const d = el('details');
+  d.innerHTML = `<summary><span class="n">${i + 1}</span>${title}</summary><div class="body"><p></p><div class="codebox"><pre></pre><button class="copy" type="button">Copiar</button></div><p class="check">✅ </p></div>`;
+  d.querySelector('p').textContent = what;
+  d.querySelector('pre').textContent = cmd;
+  d.querySelector('.check').append(check);
+  const c = d.querySelector('.copy');
+  c.onclick = () => navigator.clipboard.writeText(cmd).then(() => c.textContent = 'Copiado', () => c.textContent = 'Copia a mano');
+  $('#steps').append(d);
+});
+
+/* Juego 1 */
+const order = ['Instalar programas', 'Crear usuario y carpetas', 'Copiar el proyecto', 'Crear el servicio systemd', 'Configurar nginx', 'Activar el firewall'];
+let next, errors;
+function startOrder() {
+  next = 0; errors = 0;
+  $('#chips').innerHTML = ''; $('#picked').innerHTML = ''; $('#order-msg').textContent = '';
+  shuffle([...order]).forEach(t => {
+    const b = el('button', {textContent: t});
+    b.onclick = () => {
+      if (t !== order[next]) { errors++; $('#order-msg').textContent = '❌ Todavía no toca ese paso.'; return; }
+      next++; b.remove(); $('#picked').append(el('li', {textContent: t}));
+      $('#order-msg').textContent = '✅ Correcto.';
+      if (next === order.length) {
+        const pts = Math.max(0, order.length - errors);
+        $('#order-msg').textContent = `🎉 Despliegue en orden. ${pts} de ${order.length} puntos (${errors} errores).`;
+        setScore('order', pts);
+      }
+    };
+    $('#chips').append(b);
+  });
+}
+$('#order-reset').onclick = startOrder;
+startOrder();
+
+/* Juegos 2 y 3: la primera opción de cada pregunta es la correcta y se mezclan al mostrar */
+function quizGame(box, items, key) {
+  let i = 0, points = 0;
+  function render() {
+    box.innerHTML = '';
+    if (i === items.length) {
+      box.append(el('h3', {textContent: `Terminaste: ${points} de ${items.length}.`}));
+      const again = el('button', {textContent: 'Jugar otra vez'});
+      again.onclick = () => { i = 0; points = 0; render(); };
+      box.append(again); setScore(key, points); return;
+    }
+    const [q, options, why] = items[i];
+    box.append(el('p', {className: 'muted', textContent: `${i + 1} de ${items.length}`}), el('h3', {textContent: q}));
+    const msg = el('p', {className: 'feedback'});
+    const buttons = shuffle(options.map((t, j) => ({t, ok: j === 0}))).map(o => {
+      const b = el('button', {className: 'opt', textContent: o.t});
+      b.dataset.ok = o.ok;
+      b.onclick = () => {
+        buttons.forEach(x => { x.disabled = true; if (x.dataset.ok === 'true') x.classList.add('ok'); });
+        if (o.ok) points++; else b.classList.add('bad');
+        msg.textContent = (o.ok ? '✅ ' : '❌ ') + why;
+        const n = el('button', {className: 'primary', textContent: 'Siguiente →'});
+        n.onclick = () => { i++; render(); };
+        box.append(n);
+      };
+      return b;
+    });
+    box.append(...buttons, msg);
+  }
+  render();
+}
+
+quizGame($('#quiz'), [
+  ['¿Qué ruta confirma que el servicio está vivo?', ['/api/health', '/login', '/status.html'], 'Responde {"ok":true} sin iniciar sesión.'],
+  ['¿Dónde se guarda la base de datos en el servidor?', ['/var/lib/stockly', '/opt/stockly', '/tmp'], 'DATA_DIR apunta a /var/lib/stockly.'],
+  ['¿Para qué sirve el entorno virtual?', ['Aislar las librerías de la app', 'Crear otra máquina virtual', 'Cifrar la base de datos'], 'Así no se mezclan con las del sistema.'],
+  ['¿En qué puerto escucha gunicorn?', ['8000, solo en 127.0.0.1', '80, para todo el mundo', '22'], 'Desde fuera se entra por nginx.'],
+  ['¿Qué hace "systemctl enable"?', ['Que arranque solo al encender', 'Que se reinstale', 'Que abra el firewall'], 'Con --now además lo inicia en ese momento.'],
+  ['Antes de "ufw enable" siempre hay que…', ['Permitir el puerto 22', 'Borrar nginx', 'Reiniciar'], 'Si no, pierdes el acceso por SSH.'],
+  ['¿Qué significa "30 2 * * *" en cron?', ['Todos los días a las 02:30', 'Cada 30 minutos', 'El 30 de febrero'], 'El orden es minuto, hora, día, mes y día de la semana.'],
+  ['¿Dónde miras por qué falló el servicio?', ['journalctl -u stockly', 'ls /opt', 'ping'], 'Ahí quedan los errores de la app.']
+], 'quiz');
+
+quizGame($('#fix'), [
+  ['El navegador muestra "502 Bad Gateway".', ['Revisar systemctl status stockly y arrancar el servicio', 'Reinstalar Ubuntu', 'Borrar la base de datos'], 'nginx funciona, pero no hay nadie en el puerto 8000.'],
+  ['El log dice "unable to open database file".', ['Devolver la carpeta a stockly: chown stockly:stockly y chmod 700', 'Poner chmod 777 a todo el disco', 'Cambiar el puerto de nginx'], 'El usuario del servicio perdió el permiso sobre sus datos.'],
+  ['Editaste nginx y no sabes si está bien escrito.', ['Ejecutar sudo nginx -t antes de recargar', 'Reiniciar la VM y ver qué pasa', 'Desactivar el firewall'], 'nginx -t indica el archivo y la línea del error.'],
+  ['La página abre dentro del servidor, pero no desde tu PC.', ['Revisar ufw status y permitir 80/tcp', 'Cambiar la contraseña del admin', 'Reinstalar Flask'], 'Sin la regla del 80, el firewall bloquea la visita.']
+], 'fix');
+
+/* Juego 4 */
+const goals = [['La carpeta de datos: solo el dueño puede todo.', '700'], ['El archivo con la contraseña: dueño lee y escribe, grupo solo lee, otros nada.', '640'], ['El script de respaldo: dueño todo, los demás leen y ejecutan.', '755']];
+let g = 0, permPoints = 0, tries = 0;
+const value = [0, 0, 0];
+const bits = $('#bits');
+bits.append(el('span'), ...['leer (4)', 'escribir (2)', 'ejecutar (1)'].map(t => el('small', {textContent: t})));
+['Dueño', 'Grupo', 'Otros'].forEach((who, row) => {
+  bits.append(el('b', {textContent: who}));
+  [[4, 'r'], [2, 'w'], [1, 'x']].forEach(([n, letter]) => {
+    const b = el('button', {className: 'bit', textContent: letter});
+    b.setAttribute('aria-label', `${who} ${letter}`);
+    b.setAttribute('aria-pressed', 'false');
+    b.onclick = () => {
+      value[row] ^= n;
+      const on = b.classList.toggle('on');
+      b.setAttribute('aria-pressed', on);
+      $('#perm-val').textContent = value.join('');
+    };
+    bits.append(b);
+  });
+});
+function showGoal() { $('#perm-goal').textContent = `Reto ${g + 1} de ${goals.length}. ${goals[g][0]}`; }
+$('#perm-check').onclick = () => {
+  if (g === goals.length) return;
+  if (value.join('') !== goals[g][1]) { tries++; $('#perm-msg').textContent = '❌ Casi. Suma 4, 2 y 1 por cada grupo.'; return; }
+  if (!tries) permPoints++;
+  $('#perm-msg').textContent = `✅ chmod ${goals[g][1]}`;
+  tries = 0; g++;
+  if (g < goals.length) showGoal();
+  else { $('#perm-goal').textContent = `Completado: ${permPoints} de ${goals.length} al primer intento.`; setScore('perm', permPoints); }
+};
+showGoal();
+
+/* ===== Estilo retro: ventanas, letras recortadas y confeti de papel ===== */
+function ventana(titulo, contenido) {
+  const w = el('div', {className: 'win'});
+  w.innerHTML = '<div class="bar"><span></span><i>_</i><i>□</i><i>×</i></div><div class="win-body"></div>';
+  w.querySelector('span').textContent = titulo;
+  w.querySelector('.win-body').append(...contenido);
+  return w;
+}
+const archivos = {recorrido: 'C:\\Stockly\\recorrido.exe', etapas: 'C:\\Stockly\\10_etapas', clave: 'Bloc de notas - info_clave.txt', juego1: 'ordena.exe', juego2: 'quiz.exe', juego3: 'rompe_y_arregla.exe', juego4: 'chmod.exe'};
+document.querySelectorAll('main > section:not(#inicio)').forEach(s => {
+  const h2 = s.querySelector(':scope > h2');
+  if (!h2) return;
+  h2.className = 'titulo';
+  const resto = [...s.children].filter(c => c !== h2);
+  s.append(ventana(archivos[s.id] || 'Stockly', resto));
+});
+
+const portada = $('#inicio h1');
+const colores = ['#fff8e7', '#ffd23f', '#7bdff2', '#ff8fab', '#b8f2a0'];
+let n = 0;
+portada.innerHTML = '';
+'Misión Servidor'.split(' ').forEach(palabra => {
+  const w = el('span', {className: 'word'});
+  [...palabra].forEach(letra => {
+    const s = el('span', {className: 'ransom', textContent: letra});
+    s.style.setProperty('--r', ((n % 2 ? 1 : -1) * (2 + (n * 7) % 6)) + 'deg');
+    s.style.background = colores[n++ % colores.length];
+    w.append(s);
+  });
+  portada.append(w);
+});
+portada.setAttribute('aria-label', 'Misión Servidor');
+const nota = el('div', {className: 'nota'});
+nota.append(...document.querySelectorAll('#inicio p'));
+$('#inicio').append(nota);
+
+const acceso = $('.term');
+acceso.classList.add('win', 'tape');
+acceso.insertAdjacentHTML('afterbegin', '<div class="bar"><span>Iniciar sesión en Stockly 2000</span><i>×</i></div>');
+$('.term-body p').textContent = '🔑 Misión Servidor';
+
+function confeti() {
+  for (let i = 0; i < 40; i++) {
+    const p = el('div', {className: 'papelito'});
+    p.style.cssText = `left:${Math.random() * 100}vw;width:${8 + Math.random() * 10}px;height:${8 + Math.random() * 14}px;background:${colores[i % colores.length]};animation-delay:${Math.random() * .4}s;--x:${Math.random() * 160 - 80}px`;
+    document.body.append(p);
+    setTimeout(() => p.remove(), 2200);
+  }
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  const enOrden = !!b.closest('#juego1') && b.id !== 'order-reset';
+  setTimeout(() => {
+    const acierto = b.classList.contains('ok') ||
+      (b.id === 'perm-check' && $('#perm-msg').textContent.startsWith('✅')) ||
+      (enOrden && $('#order-msg').textContent.startsWith('🎉'));
+    if (acierto) confeti();
+  });
+}, true);
+
+/* ===== Clippy, el asistente ===== */
+document.body.insertAdjacentHTML('beforeend', `
+<aside id="clippy">
+  <div id="globo" role="status">
+    <p id="dice"></p>
+    <div class="acciones"><button type="button" id="pista">💡 Dame una pista</button><button type="button" id="callar">Cerrar</button></div>
+  </div>
+  <button type="button" id="clip" aria-label="Asistente Clippy">
+    <svg viewBox="0 0 90 130" aria-hidden="true">
+      <path d="M30 48V98a16 16 0 0 0 32 0V30a22 22 0 0 0-44 0V100a28 28 0 0 0 56 0V52" fill="none" stroke="#5d6b7a" stroke-width="11" stroke-linecap="round"/>
+      <path d="M30 48V98a16 16 0 0 0 32 0V30a22 22 0 0 0-44 0V100a28 28 0 0 0 56 0V52" fill="none" stroke="#c9d6e3" stroke-width="5" stroke-linecap="round"/>
+      <g class="ojo"><ellipse cx="25" cy="44" rx="12" ry="14" fill="#fff" stroke="#000" stroke-width="2"/><circle cx="28" cy="47" r="5"/></g>
+      <g class="ojo"><ellipse cx="60" cy="44" rx="12" ry="14" fill="#fff" stroke="#000" stroke-width="2"/><circle cx="58" cy="47" r="5"/></g>
+      <path d="M13 25q11-11 23-3M49 21q13-7 23 5" fill="none" stroke="#000" stroke-width="4" stroke-linecap="round"/>
+    </svg>
+  </button>
+</aside>`);
+
+const saludos = {
+  lock: 'Parece que quieres entrar a la misión. Escribe la clave y presiona Entrar.',
+  inicio: '¡Hola! Soy Clippy. Parece que quieres aprender a desplegar un servidor. ¿Te ayudo?',
+  recorrido: 'Presiona «Enviar una visita» y mira por dónde viaja.',
+  etapas: 'Abre cada carpeta: adentro están los comandos y cómo comprobarlos.',
+  clave: 'Estas notas son oro. ¡Las preguntan en los juegos!',
+  juego1: 'Toca los pasos en orden. Si te trabas, pídeme una pista.',
+  juego2: 'Elige una respuesta. Con una pista te tacho una incorrecta.',
+  juego3: 'Algo se rompió en el servidor. ¿Cómo lo arreglas?',
+  juego4: 'Enciende los botones: r vale 4, w vale 2 y x vale 1.'
+};
+function decir(texto, mostrar = true) {
+  $('#dice').textContent = texto;
+  if (mostrar) $('#globo').classList.remove('hidden');
+  const c = $('#clip'); c.classList.remove('salta'); void c.offsetWidth; c.classList.add('salta');
+}
+function dondeEstoy() {
+  if (!$('#lock').classList.contains('hidden')) return 'lock';
+  const medio = innerHeight / 2;
+  const s = [...document.querySelectorAll('main > section[id]')].find(x => {
+    const r = x.getBoundingClientRect();
+    return r.top <= medio && r.bottom >= medio;
+  });
+  return s ? s.id : 'inicio';
+}
+let zona = 'lock', callado = false;
+decir(saludos.lock);
+addEventListener('scroll', () => {
+  const z = dondeEstoy();
+  if (z !== zona) { zona = z; decir(saludos[z], !callado); }
+}, {passive: true});
+$('#lock-form').addEventListener('submit', () => {
+  if ($('#lock').classList.contains('hidden')) { zona = 'inicio'; decir(saludos.inicio); }
+  else decir('Esa no es la clave. Revisa el informe.');
+});
+
+function darPista() {
+  const z = dondeEstoy();
+  if (z === 'juego1') {
+    decir(next < order.length ? `El siguiente paso es: «${order[next]}».` : '¡Ya lo ordenaste todo!');
+  } else if (z === 'juego2' || z === 'juego3') {
+    const caja = $(z === 'juego2' ? '#quiz' : '#fix');
+    const mala = [...caja.querySelectorAll('.opt[data-ok="false"]')].find(b => !b.disabled);
+    if (!mala) return decir('Ya respondiste. Dale a «Siguiente».');
+    mala.disabled = true; mala.classList.add('bad');
+    decir('Te taché una respuesta que no es.');
+  } else if (z === 'juego4') {
+    if (g >= goals.length) return decir('¡Ya armaste todos los permisos!');
+    const partes = [...goals[g][1]].map((d, i) => `${['Dueño', 'Grupo', 'Otros'][i]}: ${[[4, 'r'], [2, 'w'], [1, 'x']].filter(([v]) => d & v).map(x => x[1]).join('+') || 'nada'}`);
+    decir(partes.join(' · '));
+  } else if (z === 'lock') {
+    decir('La clave está escrita en el informe de la práctica.');
+  } else {
+    decir('Las pistas funcionan en los juegos. Abre «Ordena» desde el escritorio.');
+  }
+}
+$('#pista').onclick = darPista;
+$('#callar').onclick = () => { callado = true; $('#globo').classList.add('hidden'); };
+$('#clip').onclick = () => { callado = false; decir(saludos[dondeEstoy()]); };
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b || b.closest('#clippy')) return;
+  const enOrden = !!b.closest('#juego1') && b.id !== 'order-reset';
+  setTimeout(() => {
+    if (b.classList.contains('ok')) decir('¡Correcto! Así se hace.', !callado);
+    else if (b.classList.contains('bad')) decir('Uy, esa no era. Lee la explicación.', !callado);
+    else if (enOrden) {
+      const m = $('#order-msg').textContent;
+      decir(m.startsWith('❌') ? 'Todavía no toca ese paso.' : m.startsWith('🎉') ? '¡Despliegue perfecto!' : '¡Bien! ¿Cuál sigue?', !callado);
+    } else if (b.id === 'perm-check') {
+      decir($('#perm-msg').textContent.startsWith('✅') ? '¡Ese permiso está perfecto!' : 'Casi. ¿Te doy una pista?', !callado);
+    }
+  });
+}, true);
+
+/* ===== Escritorio con ventanas ===== */
+const resultado = document.querySelector('main > section:not([id])');
+resultado.id = 'resultado';
+resultado.querySelector('#final').classList.add('win');
+const programas = [
+  ['recorrido', '🌐', 'Recorrido'], ['etapas', '📁', '10 etapas'], ['clave', '📝', 'Info clave'],
+  ['juego1', '🧩', 'Ordena'], ['juego2', '❓', 'Quiz'], ['juego3', '🔧', 'Rompe y arregla'],
+  ['juego4', '🔐', 'chmod'], ['resultado', '🏆', 'Mi resultado']
+];
+const iconos = el('div', {className: 'iconos'});
+programas.forEach(([id, dibujo, nombre]) => {
+  const b = el('button', {type: 'button', className: 'icono', innerHTML: `<b>${dibujo}</b>${nombre}`});
+  b.dataset.abre = id;
+  b.onclick = () => abrir(id);
+  iconos.append(b);
+});
+$('#inicio h1').after(iconos);
+
+let actual = 'inicio';
+function abrir(id) {
+  actual = zona = id;
+  document.querySelectorAll('main > section').forEach(s => s.classList.toggle('abierta', s.id === id));
+  document.querySelectorAll('nav a').forEach(a => a.classList.toggle('activa', a.hash === '#' + id));
+  scrollTo({top: 0, behavior: 'instant'});
+  decir(saludos[id], !callado);
+}
+dondeEstoy = () => $('#lock').classList.contains('hidden') ? actual : 'lock';
+saludos.inicio = '¡Hola! Soy Clippy. Toca un icono del escritorio para abrirlo.';
+saludos.resultado = 'Aquí verás tu rango cuando termines los cuatro juegos.';
+
+document.querySelectorAll('main .bar').forEach(barra => {
+  const x = barra.querySelector('i:last-child');
+  barra.querySelectorAll('i:not(:last-child)').forEach(i => i.remove());
+  x.className = 'cerrar';
+  x.tabIndex = 0;
+  x.setAttribute('role', 'button');
+  x.setAttribute('aria-label', 'Cerrar ventana');
+  x.onclick = () => abrir('inicio');
+  x.onkeydown = e => { if (e.key === 'Enter') abrir('inicio'); };
+});
+const marco = $('#final');
+marco.insertAdjacentHTML('afterbegin', '<div class="bar"><span>resultado.exe</span><i class="cerrar" role="button" tabindex="0" aria-label="Cerrar ventana">×</i></div>');
+marco.querySelector('.cerrar').onclick = () => abrir('inicio');
+
+document.querySelectorAll('nav a').forEach(a => a.addEventListener('click', e => {
+  e.preventDefault();
+  abrir(a.hash.slice(1));
+}));
+addEventListener('keydown', e => { if (e.key === 'Escape' && actual !== 'inicio') abrir('inicio'); });
+$('#inicio').classList.add('abierta');
+$('#lock-form').addEventListener('submit', () => { if ($('#lock').classList.contains('hidden')) abrir('inicio'); });
+</script>
+</body>
+</html>
