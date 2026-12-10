@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block title %}Catálogo de libros{% endblock %}
+{% block content %}
+<section class="page-heading"><div><p class="eyebrow">TU COLECCIÓN, EN UN SOLO LUGAR</p><h1>Cada libro,<br><em>en su lugar.</em></h1><p class="heading-description">Un espacio sencillo para cuidar tus libros<br class="desktop-only"> y las historias que guardan.</p></div><div class="heading-action">{% if is_admin %}<a href="{{ url_for('nuevo_libro') }}" class="button button-primary">{{ icon('plus') }} Añadir libro</a>{% else %}<span class="reading-label"><span class="tiny-dot"></span> Estás explorando el catálogo</span>{% endif %}<span class="heading-caption">BIBLIOTECA PERSONAL</span></div></section>
+
+<section class="stats" aria-label="Resumen de la biblioteca">
+  <div class="stat-card"><span class="stat-icon icon-green">{{ icon('book') }}</span><div><p>Libros en catálogo</p><strong data-testid="total-libros">{{ stats.total }}</strong></div><span class="stat-caption">Tu colección completa</span></div>
+  <div class="stat-card"><span class="stat-icon icon-sage">{{ icon('check') }}</span><div><p>Disponibles</p><strong>{{ stats.disponibles }}</strong></div><span class="stat-caption">Listos para otra lectura</span></div>
+  <div class="stat-card"><span class="stat-icon icon-sand">{{ icon('clock') }}</span><div><p>En préstamo</p><strong>{{ stats.prestados }}</strong></div><span class="stat-caption">Historias compartidas</span></div>
+</section>
+
+<section class="catalog-panel" aria-labelledby="catalog-title">
+  <div class="panel-heading"><div><h2 id="catalog-title">El estante de hoy<span class="count-badge">{{ books|length }}</span></h2><p>Consulta tu colección y encuentra lo que buscas.</p></div><span class="view-label">{{ icon('grid') }} Vista de catálogo</span></div>
+  <form class="filters" method="get" action="{{ url_for('catalogo') }}" role="search">
+    <label class="search-input"><span class="sr-only">Buscar libros</span>{{ icon('search') }}<input type="search" name="q" placeholder="Buscar por título, autor o código…" value="{{ filters.q }}" maxlength="120"></label>
+    <label><span class="sr-only">Filtrar por categoría</span><select name="categoria"><option value="">Todas las categorías</option>{% for category in categories %}<option value="{{ category.id }}" {{ 'selected' if filters.categoria == category.id|string else '' }}>{{ category.nombre }}</option>{% endfor %}</select></label>
+    <label><span class="sr-only">Filtrar por estado</span><select name="estado"><option value="">Todos los estados</option>{% for key, label in estados.items() %}<option value="{{ key }}" {{ 'selected' if filters.estado == key else '' }}>{{ label }}</option>{% endfor %}</select></label>
+    <button class="button button-filter" type="submit">Buscar</button>
+    {% if filters.q or filters.categoria or filters.estado %}<a class="clear-filters" href="{{ url_for('catalogo') }}">Limpiar</a>{% endif %}
+  </form>
+
+  {% if books %}<div class="table-wrap"><table><thead><tr><th>LIBRO</th><th>AUTOR</th><th>CATEGORÍA</th><th>ESTADO</th>{% if is_admin %}<th class="actions-heading">ACCIONES</th>{% endif %}</tr></thead><tbody>
+  {% for book in books %}<tr data-book-id="{{ book.id }}"><td><div class="book-cell"><span class="book-cover cover-{{ book.categoria_id % 4 }}" aria-hidden="true">{{ icon('book') }}</span><div><strong>{{ book.titulo }}</strong><span>{{ book.codigo }}{% if book.anio %} <span class="book-dot">·</span> {{ book.anio }}{% endif %}</span></div></div></td><td class="author-cell">{{ book.autor }}</td><td><span class="category-label">{{ book.categoria }}</span></td><td><span class="status-pill status-{{ book.estado }}"><span></span>{{ estados[book.estado] }}</span></td>{% if is_admin %}<td><div class="row-actions"><a class="icon-button" href="{{ url_for('editar_libro', book_id=book.id) }}" aria-label="Editar {{ book.titulo }}" title="Editar libro">{{ icon('edit') }}</a><form action="{{ url_for('eliminar_libro', book_id=book.id) }}" method="post" data-confirm="Se eliminará «{{ book.titulo }}» de la biblioteca."><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="icon-button delete-button" aria-label="Eliminar {{ book.titulo }}" title="Eliminar libro">{{ icon('trash') }}</button></form></div></td>{% endif %}</tr>{% endfor %}
+  </tbody></table></div><div class="table-footer"><span>{{ books|length }} {{ 'libro encontrado' if books|length == 1 else 'libros encontrados' }}</span><span>Un libro a la vez.</span></div>
+  {% else %}<div class="empty-state"><div class="empty-icon">{{ icon('book') }}</div><h3>{{ 'No encontramos coincidencias' if filters.q or filters.categoria or filters.estado else 'Tu próxima historia empieza aquí' }}</h3><p>{{ 'Prueba con otro título, autor o filtro.' if filters.q or filters.categoria or filters.estado else 'Añade el primer libro y empieza a dar forma a tu colección.' }}</p>{% if is_admin and not filters.q %}<a class="button button-primary" href="{{ url_for('nuevo_libro') }}">{{ icon('plus') }} Añadir libro</a>{% endif %}</div>{% endif %}
+</section>
+{% endblock %}

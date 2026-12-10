@@ -1,0 +1,2 @@
+# Copia diaria a las 02:30, según la zona horaria configurada en Ubuntu.
+30 2 * * * biblioteca /usr/local/bin/biblioteca-backup 2>&1 | /usr/bin/logger -t biblioteca-backup

@@ -1,0 +1,23 @@
+[Unit]
+Description=Estante - Biblioteca de Pablo Ortega
+After=network.target
+
+[Service]
+User=biblioteca
+Group=biblioteca
+WorkingDirectory=/opt/biblioteca
+EnvironmentFile=/etc/biblioteca.env
+Environment=PYTHONDONTWRITEBYTECODE=1
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/opt/biblioteca/venv/bin/gunicorn --workers 2 --bind 127.0.0.1:8000 --access-logfile - --error-logfile - app:app
+Restart=always
+RestartSec=3
+UMask=0077
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/var/lib/biblioteca
+
+[Install]
+WantedBy=multi-user.target
