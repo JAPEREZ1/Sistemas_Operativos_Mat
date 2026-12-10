@@ -1,0 +1,874 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#153754">
+<title>Tuxito Cyber · Batallas y Laberinto</title>
+<style>:root{--ink:#152e43;--muted:#355563;--mint:#aafdd5;--yellow:#ffdf73;--navy:#102d44;--light:#edf4f5;--silver:#c7d5d8;--edge:#627a88;--shadow:#0d2338;--background:#006e76}
+*{box-sizing:border-box}
+html{min-height:100%;background:#006972}
+body{margin:0;color:var(--ink);font:1rem/1.45 Verdana,Tahoma,sans-serif;background:radial-gradient(ellipse at 25% 12%,#15a79d 0,transparent 48%),repeating-linear-gradient(0deg,transparent 0 6px,#103f5a12 6px 7px),repeating-linear-gradient(90deg,transparent 0 6px,#103f5a12 6px 7px),linear-gradient(135deg,#00817e,#034a70);min-height:100vh}
+[hidden]{display:none!important} a{color:inherit} p,h1,h2{margin:0}
+button,a{-webkit-tap-highlight-color:transparent}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #a33c00;outline-offset:3px}
+button{font:inherit;cursor:pointer}
+.shell{width:min(900px,calc(100% - 28px));margin:0 auto;padding:clamp(1rem,5vw,3rem) 0 1.5rem}
+.mast{display:flex;align-items:center;gap:.64rem;background:linear-gradient(90deg,#112b6c,#164a8a 65%,#107c9d);color:white;border:2px solid;border-color:#b8d6ed #183966 #183966 #b8d6ed;padding:.4rem .65rem;font-size:.88rem;font-weight:900;letter-spacing:.05em}
+.online{width:10px;height:10px;background:#88ffba;border:1px solid #cbffdc;box-shadow:0 0 8px #5dfcaa;display:inline-block}
+.mode-label{margin-left:auto;color:#d7f5ff;font-weight:600;letter-spacing:0;font-size:.76rem}
+.window{background:var(--light);border:3px solid;border-color:#f7ffff #4a6270 #4a6270 #f7ffff;box-shadow:0 10px 0 #002d4c72}
+.toolbar{display:flex;align-items:center;flex-wrap:wrap;gap:.48rem;padding:.45rem;background:#c4d3d7;border-bottom:2px solid #8095a2}
+.tab,.action{display:inline-flex;align-items:center;justify-content:center;gap:.35rem;min-height:40px;padding:.32rem .7rem;border:2px solid;border-color:#fff #657b88 #657b88 #fff;background:#e7eef0;color:#17344b;font-weight:750;text-decoration:none;font-size:.88rem}
+.tab:not([aria-current]):hover,.action:hover{background:#fff}
+.tab[aria-current=page],.tab[aria-pressed=true]{background:#a9fad3;border-color:#477e73 #f6ffff #f6ffff #477e73}
+.sound{margin-left:auto}
+.launch{min-height:375px;padding:clamp(1.1rem,4vw,2.8rem);display:grid;grid-template-columns:1.03fr .97fr;gap:1.7rem;align-items:center}
+.launch-tag{font-size:.8rem;font-weight:850;color:#285674;margin-bottom:.62rem}
+h1{font:950 clamp(2.5rem,7.3vw,4.8rem)/.95 Tahoma,Verdana,sans-serif;letter-spacing:-.065em;color:#172f5b;margin-bottom:.8rem}
+h1 em{font-style:normal;color:#117f6d;text-shadow:2px 2px #b9f6ae}
+.launch p:not(.launch-tag){max-width:36ch}
+.start-actions{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center;margin-top:.95rem}
+.action.primary{background:var(--yellow);color:#281b30;border-color:#ffffbd #ad782d #ad782d #ffffbd}
+.action.primary:hover:not(:disabled){background:#ffee9f}
+.action:active,.tab:active{border-color:#617a86 #fff #fff #617a86}
+.action:disabled{opacity:.53;cursor:default}
+.start{min-height:48px;padding:.42rem .9rem;font-size:1.04rem}
+#record{font-size:.82rem;color:var(--muted)}
+.hero-screen{min-height:260px;position:relative;display:grid;place-items:center;isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at 50% 35%,#d9ffae,#54ddb2 64%,#2b9698);border:5px solid;border-color:#416a7e #fcffff #fcffff #416a7e;box-shadow:0 2px 4px #16394a50}
+.hero-screen::before{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:repeating-linear-gradient(0deg,#0c565c15 0 1px,transparent 1px 4px)}
+.hero-screen canvas{width:min(70%,206px);z-index:1;animation:idle 2.5s ease-in-out infinite}
+.hero-shadow{position:absolute;width:45%;height:10%;bottom:19%;background:#09637450;border-radius:50%}
+.hero-mark{position:absolute;right:13%;top:14%;color:#fff1a1;font-size:2.5rem;text-shadow:2px 2px #218c90}
+canvas{image-rendering:pixelated}
+.hud{display:flex;gap:.4rem 1rem;align-items:center;flex-wrap:wrap;background:#112b46;color:#fff;padding:.45rem .8rem;font-size:.88rem}
+#round{margin-left:auto;font-size:.8rem;color:#dcfaff}
+.hearts{white-space:nowrap;letter-spacing:.18em;color:#ffb0bb;font-size:1.09rem}
+.field{position:relative;overflow:hidden;background:linear-gradient(180deg,#acc7fa 0,#d8ecff 43%,#85c89c 44%,#def3a7 100%);min-height:clamp(150px,25vw,244px);display:flex;justify-content:space-around;align-items:center;border-bottom:3px solid #6baf8c}
+.field::before{content:"";position:absolute;inset:48% 0 0;background:repeating-linear-gradient(0deg,transparent 0 10px,#357c6727 10px 12px),repeating-linear-gradient(90deg,transparent 0 26px,#357c6719 26px 28px);transform:perspective(130px) rotateX(25deg);transform-origin:top}
+.field[data-zone=middle]{background:linear-gradient(180deg,#bba2ee 0,#efe8ff 43%,#a28bd6 44%,#e8bcf6 100%);border-color:#8173b4}
+.field[data-zone=last]{background:linear-gradient(180deg,#ffd0bb 0,#ffe9c9 43%,#e5a374 44%,#ffe5a5 100%);border-color:#b5825b}
+.combatant{display:grid;justify-items:center;position:relative;isolation:isolate;gap:.3rem;min-width:34%;padding:.65rem 0}
+.combatant::before{content:"";width:75%;height:13%;background:#27634b38;border:2px solid #36745c42;border-radius:50%;position:absolute;bottom:8%;z-index:-1}
+.combatant span{max-width:16ch;border:1px solid #3c6173;background:#fffdf4;padding:.17rem .5rem;color:var(--navy);font-size:.8rem;font-weight:850;text-align:center}
+.combatant canvas{width:clamp(85px,17vw,160px);filter:drop-shadow(3px 4px #173d6240);transform-origin:50% 84%}
+.rival[data-faint=true] canvas{opacity:.48;scale:.85}
+.field[data-hit=win] .tux canvas{animation:dash .32s ease-out}
+.field[data-hit=win] .rival canvas{animation:bump .4s .12s ease-out}
+.field[data-hit=miss] .tux canvas{animation:bump .36s ease-out}
+.battle-body{padding:clamp(.75rem,3vw,1.25rem);background:#eff5f4}
+#prompt{font:850 clamp(1rem,3vw,1.3rem)/1.32 Tahoma,Verdana,sans-serif;max-width:70ch}
+.choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.52rem;margin:.64rem 0}
+.move{background:#e3eaed;border:2px solid;border-color:#fff #78919c #78919c #fff;min-height:58px;padding:.43rem .5rem .43rem .35rem;display:grid;grid-template-columns:28px minmax(0,1fr);gap:.38rem;align-items:center;text-align:left;color:#18374d;font-size:.88rem;font-weight:780;overflow-wrap:anywhere}
+.move:hover:not(:disabled){background:#fff8d7}
+.move[aria-pressed=true]{background:#fff0a7;border-color:#6b682f #ffffdc #ffffdc #6b682f}
+.move:disabled{cursor:default}
+.move[data-result=correct]{background:#aaf3cb;color:#10473c;border-color:#297a61 #e9ffd2 #e9ffd2 #297a61}
+.move[data-result=wrong]{background:#ffcbd4;color:#5a1736;border-color:#a74662 #ffe3ee #ffe3ee #a74662}
+.marker{width:27px;height:27px;position:relative;display:grid;place-items:center;color:#425e6b;font-family:Consolas,monospace}
+.marker canvas{width:27px;height:27px;position:absolute;inset:0}
+.marker:has(canvas) .option-number{visibility:hidden}
+.choices[data-step=left] .marker canvas{animation:step-in-left .18s ease-out}
+.choices[data-step=right] .marker canvas{animation:step-in-right .18s ease-out}
+.game-controls{display:flex;gap:.45rem;flex-wrap:wrap}
+.message,.hint-text{padding:.32rem .48rem;border-left:3px solid #57918e;background:#e0eeee;margin-top:.6rem;font-size:.87rem}
+.message:empty{display:none}
+.hint-text{background:#fff5c9;border-color:#d39d41}
+.message[data-kind=win]{background:#def5de;border-color:#459373}
+.message[data-kind=miss]{background:#fff0ec;border-color:#b9615c}
+.keys{color:#43606a;font-size:.76rem;margin-top:.55rem}
+.end{text-align:center;padding:2rem 1rem;background:radial-gradient(ellipse at 50% 0,#d9ffe2,#eff6f5 75%)}
+.end canvas{width:112px}
+.end h2,.manual h2{font:900 clamp(1.65rem,5vw,2.5rem)/1.05 Tahoma,Verdana,sans-serif;margin:.25rem 0 .55rem}
+.end .start-actions{justify-content:center}
+.manual{padding:1rem clamp(1rem,4vw,2rem) 1.7rem}
+.manual>p{margin-bottom:.85rem}
+details{background:#fff;border:1px solid var(--edge);margin:.45rem 0}
+summary{cursor:pointer;color:#183f62;font-weight:850;background:#e2eff6;padding:.56rem .7rem}
+details .content,details.prepare>p,.command-body{padding:.68rem .76rem}
+.command-body p,.tux-bubble p{margin:.2rem 0 .55rem}
+.note{background:#def5e7;padding:.45rem .65rem}
+pre{margin:.58rem 0;background:#142b40;color:#eaffda;overflow:auto;padding:.75rem;font: .88rem/1.45 Consolas,monospace}
+code{font-family:Consolas,monospace;overflow-wrap:anywhere} pre code{overflow-wrap:normal}
+.credit{margin-top:.9rem;color:#eefbff;font-size:.78rem;text-align:right}
+@keyframes idle{50%{transform:translateY(-6px)}}
+@keyframes dash{45%{transform:translateX(35px) scale(1.07)}}
+@keyframes bump{25%,65%{transform:translateX(8px)}45%,85%{transform:translateX(-6px)}}
+@keyframes step-in-left{from{transform:translateX(7px)}}@keyframes step-in-right{from{transform:translateX(-7px)}}
+@media(max-width:625px){.launch{grid-template-columns:1fr;gap:1rem;min-height:0}.hero-screen{min-height:150px}.hero-screen canvas{width:126px}.hero-shadow{bottom:14%;width:30%}.choices{grid-template-columns:1fr}.move{min-height:43px}.credit{text-align:center}}
+@media(max-width:385px){.mode-label{display:none}.tab,.action{font-size:.8rem;padding-inline:.46rem}.sound{margin-left:0}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+:root{--ink:#133b4f;--muted:#285e6f;--mint:#b9ffee;--yellow:#ffe88d;--light:#e9fcfe;--silver:#c3e6ef;--edge:#5394a0}
+html{background:#278bb2}
+body{background:radial-gradient(circle at 10% 12%,#e6fffec9 0 4%,transparent 4.4%),radial-gradient(circle at 92% 22%,#c1ffff92 0 2%,transparent 3%),radial-gradient(circle at 89% 66%,#aafff348 0 7%,transparent 8%),linear-gradient(148deg,#216fae,#6fdded 47%,#4ea77c 100%);background-attachment:fixed}
+.mast{border-radius:14px 14px 0 0;background:linear-gradient(#54aedb,#1a6dad 48%,#0e4880 51%,#1b8cb6);box-shadow:inset 0 1px 1px #e6ffff;color:#f8ffff}
+.window{border-radius:0 0 16px 16px;overflow:hidden;box-shadow:0 8px 0 #09394d38,0 22px 50px #0b426262;background:radial-gradient(ellipse at 50% 0,#f6ffff,#d9f6fc)}
+.toolbar{background:linear-gradient(#e8fcff,#add8ea);border-color:#6ca5bf}
+.tab,.action{border-radius:8px;background:linear-gradient(#fff 5%,#e9fafa 50%,#d1ecf5 53%,#e9fbff);border-color:#fff #78a9b6 #78a9b6 #fff}
+.tab[aria-current=page],.tab[aria-pressed=true]{background:linear-gradient(#efffff,#a6eee2 50%,#6adada 53%,#bcfff3);border-color:#439c9e #d6fff9 #d6fff9 #439c9e}
+.action.primary{background:linear-gradient(#fcffc9,#dfff8f 50%,#a7dc61 53%,#d8fc9d);color:#1c452c;border-color:#fbffe7 #76a65b #76a65b #fbffe7;box-shadow:0 2px 0 #acd5a064}
+.action.primary:hover:not(:disabled){background:linear-gradient(#ffffdb,#c9fc7d)}
+.hero-screen{border-radius:20px;background:radial-gradient(circle at 68% 22%,#eaffcc 0 5%,transparent 10%),radial-gradient(ellipse at 50% 34%,#c1fff3,#60d9ed 67%,#2b91ad)}
+.hero-screen::before{background:radial-gradient(circle at 13% 24%,#e7fffb64 0 9%,transparent 9.5%),radial-gradient(circle at 82% 70%,#eaffff77 0 5%,transparent 5.5%),repeating-linear-gradient(0deg,transparent 0 4px,#0d87960c 4px 5px)}
+.hero-shadow{bottom:12%;background:#06576134}
+.hero-screen canvas{filter:drop-shadow(4px 7px #1f527337)}
+h1{color:#0f4c75;text-shadow:0 2px white}h1 em{color:#147852;text-shadow:0 2px #e0ffb4}
+.hud{background:linear-gradient(#287da2,#145279);border-bottom:1px solid #4e99aa}
+.hearts{color:#ff8ca6;text-shadow:0 1px #722854,0 0 6px #ff719254;letter-spacing:.19em}
+.field{background:radial-gradient(ellipse 96% 75% at 22% 100%,#d6f790 0 52%,transparent 53%),radial-gradient(ellipse 95% 61% at 98% 105%,#b3e98c 0 56%,transparent 57%),linear-gradient(#76c2fa,#ddfbff 58%,#9bdb9c 59%,#c9f4a8);isolation:isolate}
+.field[data-zone=middle]{background:radial-gradient(ellipse 93% 83% at 20% 106%,#cde0fd 0 49%,transparent 50%),radial-gradient(ellipse 92% 68% at 100% 99%,#bbd7f5 0 54%,transparent 55%),linear-gradient(#7999fb,#d1f8ff 55%,#8e9aeb 56%,#c4ddfc);border-color:#809ac5}
+.field[data-zone=last]{background:radial-gradient(ellipse 97% 83% at 23% 105%,#ffeeab 0 49%,transparent 50%),radial-gradient(ellipse 95% 66% at 100% 98%,#ffc49b 0 53%,transparent 54%),linear-gradient(#eeb5e4,#ffecc4 58%,#eca694 59%,#ffe6af);border-color:#c79372}
+.field::before{transform:none;inset:0;background:radial-gradient(circle at 13% 28%,#f5ffff8f 0 2%,transparent 2.5%),radial-gradient(circle at 22% 13%,#f5ffff90 0 1%,transparent 1.5%),radial-gradient(circle at 83% 24%,#f5ffff91 0 5%,transparent 5.5%),radial-gradient(circle at 90% 43%,#f5ffff91 0 1.5%,transparent 2%)}
+.combatant{z-index:1}
+.combatant span{border-radius:99px;background:linear-gradient(#fff,#e7f9fc);box-shadow:0 2px #477b881f}
+.combatant canvas{width:clamp(90px,18vw,172px);z-index:2}
+.tux canvas{animation:aero-idle 2.4s ease-in-out infinite}
+.rival canvas{animation:aero-idle 2s .2s ease-in-out infinite}
+.rival[data-faint=true] canvas{opacity:.62;scale:1}
+#attack-fx{position:absolute;z-index:2;pointer-events:none;top:57%;left:26%;width:28px;height:28px;border-radius:50%;opacity:0;background:radial-gradient(circle at 30% 28%,white,#9affef 32%,#35afd8 72%,#4468bc);box-shadow:0 0 15px #3bebf9}
+.field[data-hit=win] #attack-fx{animation:shot-go .53s ease-out both}
+.field[data-hit=miss] #attack-fx{left:74%;background:radial-gradient(circle at 30% 28%,white,#ffcae4 34%,#e16cb9 72%,#88397c);box-shadow:0 0 15px #ff72ba;animation:shot-back .53s ease-out both}
+.field[data-hit=win] .tux canvas{animation:spring-right .53s ease-out both}
+.field[data-hit=win] .rival canvas{animation:recoil-right .55s .09s ease-out both}
+.field[data-hit=miss] .rival canvas{animation:spring-left .53s ease-out both}
+.field[data-hit=miss] .tux canvas{animation:recoil-left .55s .09s ease-out both}
+.battle-body{background:linear-gradient(#f6ffff,#def7fa)}
+.move{border-radius:9px;background:linear-gradient(#fcffff,#d8edf4)}
+.move[aria-pressed=true]{background:linear-gradient(#fffad5,#ffec99)}
+.move[data-result=correct]{background:linear-gradient(#e9fff3,#9aebbf)}
+.move[data-result=wrong]{background:linear-gradient(#ffeeef,#ffc0d2)}
+.end{background:radial-gradient(ellipse at 50% 15%,#c3ffee,#e4faff 72%);min-height:286px}
+.credit{text-shadow:0 1px 3px #003c6b}
+@keyframes aero-idle{50%{transform:translateY(-5px)}}
+@keyframes spring-right{25%{transform:translateX(-10px) scale(1.05,.9)}49%{transform:translate(37px,-11px) scale(1.08,.96)}100%{transform:none}}
+@keyframes spring-left{25%{transform:translateX(10px) scale(1.05,.9)}49%{transform:translate(-37px,-11px) scale(1.08,.96)}100%{transform:none}}
+@keyframes recoil-right{40%{transform:translate(17px,-6px) rotate(12deg);filter:brightness(1.8)}65%{transform:translateX(6px) rotate(5deg)}100%{transform:none}}
+@keyframes recoil-left{40%{transform:translate(-17px,-6px) rotate(-12deg);filter:brightness(1.8)}65%{transform:translateX(-6px) rotate(-5deg)}100%{transform:none}}
+@keyframes shot-go{0%,28%{left:26%;opacity:0;scale:.3}42%{opacity:1;scale:1}77%{left:73%;opacity:1;scale:.8}100%{left:74%;opacity:0;scale:1.25}}
+@keyframes shot-back{0%,28%{left:74%;opacity:0;scale:.3}42%{opacity:1;scale:1}77%{left:25%;opacity:1;scale:.8}100%{left:24%;opacity:0;scale:1.25}}
+.start-actions .maze-start{background:linear-gradient(#efffff,#a2f6e9 50%,#6fdddb 53%,#c6fbff);color:#143f6d;border-color:#eeffff #5dabb6 #5dabb6 #eeffff}
+.start-actions .maze-start:hover{background:#e1ffff}
+.maze-layout{display:grid;grid-template-columns:minmax(245px,1.12fr) minmax(0,.88fr);gap:clamp(.8rem,3vw,1.4rem);padding:clamp(.7rem,3vw,1.2rem);background:radial-gradient(ellipse at 22% 15%,#efffff,#d6f5fb 70%)}
+.maze-board{position:relative;isolation:isolate;aspect-ratio:11/7;overflow:hidden;border:3px solid #317d97;border-radius:12px;background:#a4e1eb;box-shadow:0 5px #1d7c8d42}
+.maze-board:focus-visible{outline:3px solid #a33c00;outline-offset:3px}
+.maze-tiles{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));grid-template-rows:repeat(7,minmax(0,1fr));height:100%}
+.maze-cell{min-width:0;min-height:0;display:grid;place-items:center;border:1px solid #80abb127;background:linear-gradient(146deg,#e1fff6,#b8f5e3 60%,#b3efdd)}
+.maze-cell[data-wall=true]{background:linear-gradient(155deg,#64ced6,#168aa7 55%,#10708b);border-color:#2582a180 #15536555 #15536555 #7ce5ed7a}
+.maze-cell[data-door]{margin:2px;border:1px solid #236e91;border-radius:5px;font:900 clamp(.62rem,2.45vw,1.14rem) Tahoma,sans-serif;box-shadow:0 2px #003c593b;color:#18354c;z-index:1}
+.maze-cell[data-door=A],.maze-key[data-door=A]{background:linear-gradient(#fffcae,#ffd05e)}
+.maze-cell[data-door=B],.maze-key[data-door=B]{background:linear-gradient(#ffd8fd,#e8a7ea)}
+.maze-cell[data-door=C],.maze-key[data-door=C]{background:linear-gradient(#d8f9ff,#85cef9)}
+.maze-cell[data-status=wrong]{opacity:.57}
+.maze-cell[data-status=right]{outline:2px solid #0b6640;outline-offset:-2px}
+.maze-avatar{pointer-events:none;position:absolute;width:8.8%;height:auto;z-index:2;transform:translate(-50%,-57%);transition:left .11s linear,top .11s linear;filter:drop-shadow(1px 2px #10365145)}
+.maze-avatar[data-warp=true]{transition:none}
+.maze-clue h2{font:850 clamp(1rem,2.7vw,1.32rem)/1.3 Tahoma,Verdana,sans-serif}
+#maze-options{display:grid;gap:.35rem;list-style:none;padding:0;margin:.65rem 0}
+#maze-options li{display:flex;align-items:center;gap:.45rem;background:#effcff;border:1px solid #8bc5d3;border-radius:6px;padding:.35rem;font-size:.9rem}
+#maze-options li[data-status=wrong]{opacity:.67}
+.maze-key{flex:0 0 1.5rem;display:grid;place-items:center;min-height:1.45rem;border:1px solid #397287;border-radius:4px;font-weight:900}
+.dpad{display:grid;grid-template-columns:repeat(3,45px);grid-template-areas:". up ." "left down right";justify-content:center;gap:.18rem;margin-top:.5rem}
+.dpad .action{min-height:37px;padding:0;font-size:1.05rem;touch-action:manipulation}
+#walk-up{grid-area:up}#walk-left{grid-area:left}#walk-down{grid-area:down}#walk-right{grid-area:right}
+#maze-next{margin-top:.6rem}
+@media(max-width:625px){.maze-layout{grid-template-columns:1fr}.maze-clue{grid-row:1}.dpad{margin-bottom:.1rem}}
+@media(prefers-reduced-motion:reduce){.maze-avatar{transition:none}}
+</style>
+</head>
+<body>
+<main class="shell">
+<p class="mast"><span class="online" aria-hidden="true"></span> Cyber Club <span class="mode-label">Modo un jugador</span></p>
+<div class="window">
+  <nav class="toolbar" aria-label="Menú">
+    <a class="tab" href="#jugar" id="game-tab" aria-current="page">Juegos</a>
+    <a class="tab" href="#guia" id="guide-tab">Ver guía</a>
+    <button type="button" class="tab sound" id="sound" aria-pressed="true">Sonido: encendido</button>
+  </nav>
+  <section id="jugar" aria-label="Juego">
+    <div class="launch" id="launch">
+      <div>
+        <p class="launch-tag">Elige un juego</p>
+        <h1>Tuxito y los<br><em>Glitches</em></h1>
+        <p>Ayuda a Tuxito a vencer a los Glitches o busca la salida del laberinto. Cada juego tiene cinco etapas.</p>
+        <div class="start-actions"><button type="button" id="start" class="action primary start">▶ Batallas</button><button type="button" id="maze-start" class="action maze-start start">◇ Laberinto</button><span id="record"></span></div>
+      </div>
+      <div class="hero-screen" aria-hidden="true"><div class="hero-mark">✦</div><canvas id="intro-sprite" width="32" height="32"></canvas><div class="hero-shadow"></div></div>
+    </div>
+    <div id="battle" hidden>
+      <div class="hud">
+        <strong id="zone"></strong><span id="round"></span>
+        <div class="hearts" id="hearts" aria-label="Energía"></div>
+      </div>
+      <div class="field" id="field">
+        <span id="attack-fx" aria-hidden="true"></span>
+        <div class="combatant tux"><span>Tuxito</span><canvas width="32" height="32" id="player-sprite" aria-hidden="true"></canvas></div>
+        <div class="combatant rival"><span id="enemy-name"></span><canvas width="32" height="32" id="enemy-sprite" aria-hidden="true"></canvas></div>
+      </div>
+      <div class="battle-body">
+        <h2 id="prompt" tabindex="-1"></h2>
+        <div id="choices" class="choices" aria-label="Movimientos de Tuxito"></div>
+        <div class="game-controls">
+          <button type="button" id="confirm" class="action primary">Usar movimiento</button>
+          <button type="button" id="hint" class="action" aria-expanded="false" aria-controls="hint-text">Pista</button>
+          <button type="button" id="advance" class="action primary" hidden>Siguiente batalla →</button>
+        </div>
+        <p id="hint-text" class="hint-text" hidden></p>
+        <p id="message" role="status" class="message"></p>
+        <p id="keys" class="keys">Usa ← → para mover a Tuxito y Enter para elegir. También puedes tocar una opción y pulsar «Usar movimiento».</p>
+      </div>
+    </div>
+    <div id="maze" hidden>
+      <div class="hud"><strong id="maze-room"></strong></div>
+      <div class="maze-layout">
+        <div>
+          <div id="maze-board" class="maze-board" tabindex="0" aria-label="Laberinto. Usa las flechas para mover a Tuxito.">
+            <div id="maze-tiles" class="maze-tiles" aria-hidden="true"></div>
+            <canvas id="maze-avatar" class="maze-avatar" width="32" height="32" aria-hidden="true"></canvas>
+          </div>
+          <div class="dpad" aria-label="Controles de movimiento">
+            <button type="button" class="action" id="walk-up" aria-label="Arriba">↑</button>
+            <button type="button" class="action" id="walk-left" aria-label="Izquierda">←</button>
+            <button type="button" class="action" id="walk-down" aria-label="Abajo">↓</button>
+            <button type="button" class="action" id="walk-right" aria-label="Derecha">→</button>
+          </div>
+        </div>
+        <div class="maze-clue">
+          <h2 id="maze-prompt" tabindex="-1"></h2>
+          <ul id="maze-options" aria-label="Respuestas de las puertas"></ul>
+          <p class="keys">Camina con las flechas del teclado o los botones. Entra por la puerta de la respuesta correcta.</p>
+          <p id="maze-message" class="message" role="status"></p>
+          <button type="button" class="action primary" id="maze-next" hidden>Siguiente sala →</button>
+        </div>
+      </div>
+    </div>
+    <div id="end" class="end" hidden>
+      <canvas id="end-sprite" width="32" height="32" aria-hidden="true"></canvas>
+      <h2 id="end-title" tabindex="-1"></h2><p id="end-text"></p>
+      <div class="start-actions"><button type="button" class="action primary" id="retry">Jugar otra vez</button><a href="#guia" class="action">Ver guía</a></div>
+    </div>
+  </section>
+  <section id="guia" class="manual" hidden>
+    <h2 id="guide-title" tabindex="-1">Guía del despliegue</h2>
+    <p>Abre una etapa si quieres ver qué hicimos y qué comandos usamos.</p>
+    <details class="prepare" id="prepare"><summary>Preparar Ubuntu y VirtualBox</summary><p>Toma una instantánea de la VM y configura <strong>Adaptador puente</strong> en VirtualBox. En mi práctica, <code>hostname -I</code> mostró <code>192.168.21.133</code>. Me conecté desde PowerShell con <code>ssh luis@192.168.21.133</code>. Cambia la dirección y el usuario por los de tu VM.</p></details>
+<details id="etapa-1"><summary>1. Instalar los programas</summary><div class="content"><details class="command-fold"><summary>Ver comandos y comprobación</summary><div class="command-body"><p>Prepara Ubuntu con Python, Nginx, SQLite y las herramientas que pide la guía. La página de bienvenida permite comprobar la conexión desde Windows.</p><pre><code>sudo apt update
+sudo apt install -y python3 python3-venv nginx sqlite3 ufw curl unzip
+systemctl status nginx
+hostname -I</code></pre><p class="note">En mi VM, APT rechazó los repositorios porque el reloj estaba atrasado. Corregí la fecha y repetí la actualización. Apache también ocupaba el puerto 80. Identifiqué el proceso con <code>sudo ss -ltnp 'sport = :80'</code>, detuve Apache y arranqué Nginx. Si la portada aún dice «Apache2 Default Page», comprueba la cabecera <code>Server</code> con <code>curl.exe -I http://192.168.21.133/</code> desde Windows.</p></div></details></div></details>
+<details id="etapa-2"><summary>2. Crear el usuario y las carpetas</summary><div class="content"><details class="command-fold"><summary>Ver comandos y comprobación</summary><div class="command-body"><p>El usuario de sistema <code>tareas</code> ejecuta el servicio. <code>nologin</code> impide iniciar una sesión con esa cuenta. El permiso <code>700</code> da acceso completo al dueño de la carpeta de datos.</p><pre><code>sudo useradd --system --home-dir /opt/tareas --shell /usr/sbin/nologin tareas
+sudo mkdir -p /opt/tareas /var/lib/tareas /var/backups/tareas
+sudo chown -R tareas:tareas /var/lib/tareas /var/backups/tareas
+sudo chmod 700 /var/lib/tareas
+ls -ld /var/lib/tareas</code></pre><p class="note">Captura obligatoria. Debe verse <code>drwx------</code>, el dueño y grupo <code>tareas tareas</code> y la ruta <code>/var/lib/tareas</code>.</p></div></details></div></details>
+<details id="etapa-3"><summary>3. Transferir el proyecto</summary><div class="content"><details class="command-fold"><summary>Ver comandos y comprobación</summary><div class="command-body"><p>En Windows, el ZIP debe contener la carpeta <code>tareas/</code> con <code>app.py</code>, <code>requirements.txt</code>, <code>templates/</code> y <code>static/</code>. Deja fuera el entorno virtual, las credenciales y la base de pruebas.</p><pre><code># En PowerShell, desde la carpeta que contiene tareas.zip
+scp tareas.zip luis@192.168.21.133:~/
+
+# En la sesión SSH de Ubuntu
+cd ~
+unzip tareas.zip
+sudo cp -r tareas/* /opt/tareas/
+ls -l /opt/tareas</code></pre><p class="note">Comprueba que los cuatro elementos quedaron directamente dentro de <code>/opt/tareas</code>. Usa la IP que muestre tu VM si es distinta.</p></div></details></div></details>
+<details id="etapa-4"><summary>4. Probar Flask en Ubuntu</summary><div class="content"><details class="command-fold"><summary>Ver comandos y comprobación</summary><div class="command-body"><p>Crea un entorno virtual e instala las dependencias. Luego inicia Flask como el usuario del servicio con la base de datos en <code>/var/lib/tareas</code>.</p><pre><code>cd /opt/tareas
+sudo python3 -m venv venv
+sudo ./venv/bin/pip install -r requirements.txt
+sudo chown -R root:tareas /opt/tareas
+sudo chmod -R u=rwX,g=rX,o= /opt/tareas
+
+read -rsp &#x27;Contraseña temporal: &#x27; clave_tareas
+echo
+sudo -u tareas env DATA_DIR=/var/lib/tareas \
+  ADMIN_USER=&#x27;Luis Anthony Illescas Montalván&#x27; ADMIN_PASSWORD=&quot;$clave_tareas&quot; \
+  /opt/tareas/venv/bin/python /opt/tareas/app.py
+
+# En una segunda sesión SSH
+curl http://127.0.0.1:5000/api/health</code></pre><p class="note">La prueba debe devolver <code>{"ok":true}</code>. En este proyecto Flask escucha en la interfaz local, por eso el <code>curl</code> se ejecuta dentro de Ubuntu. Detén Flask con <kbd>Ctrl+C</kbd> en la primera sesión.</p></div></details></div></details>
+<details id="etapa-5"><summary>5. Configurar systemd y Gunicorn</summary><div class="content"><details class="command-fold"><summary>Ver comandos y comprobación</summary><div class="command-body"><p>Guarda <code>DATA_DIR=/var/lib/tareas</code>, el usuario completo y la contraseña en <code>/etc/tareas.env</code>, con dueño <code>root:tareas</code> y permiso <code>640</code>. Añade una <code>SECRET_KEY</code> aleatoria y fija para que ambos procesos de Gunicorn puedan usar la misma sesión de Flask.</p><pre><code>sudo touch /etc/tareas.env
+sudo chown root:tareas /etc/tareas.env
+sudo chmod 640 /etc/tareas.env
+sudo nano /etc/tareas.env
+
+# Contenido de /etc/tareas.env
+DATA_DIR=/var/lib/tareas
+ADMIN_USER=&quot;Luis Anthony Illescas Montalván&quot;
+ADMIN_PASSWORD=&quot;REEMPLAZA_CON_TU_CONTRASEÑA&quot;
+
+# De vuelta en la terminal, después de guardar el archivo
+python3 -c &#x27;import secrets; print(&quot;SECRET_KEY=&quot; + secrets.token_hex(32))&#x27; | sudo tee -a /etc/tareas.env &gt; /dev/null
+sudo nano /etc/systemd/system/tareas.service</code></pre><pre><code># Archivo /etc/systemd/system/tareas.service
+[Unit]
+Description=Gestor de tareas academicas
+After=network.target
+
+[Service]
+User=tareas
+Group=tareas
+WorkingDirectory=/opt/tareas
+EnvironmentFile=/etc/tareas.env
+ExecStart=/opt/tareas/venv/bin/gunicorn --workers 2 --bind 127.0.0.1:8000 app:app
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+ProtectSystem=strict
+PrivateTmp=true
+ReadWritePaths=/var/lib/tareas
+
+[Install]
+WantedBy=multi-user.target</code></pre><pre><code># En Ubuntu, después de crear el archivo de variables y el servicio
+sudo systemctl daemon-reload
+sudo systemctl enable --now tareas
+systemctl status tareas --no-pager
+curl http://127.0.0.1:8000/api/health
+sudo journalctl -u tareas -n 20 --no-pager
+
+# Prueba de recuperación automática
+systemctl show tareas -p MainPID
+sudo systemctl kill --kill-whom=main --signal=SIGKILL tareas
+sleep 4
+systemctl status tareas --no-pager</code></pre><p class="note">Gunicorn falló porque no podía escribir sus archivos temporales. <code>PrivateTmp=true</code> resolvió el fallo. En la prueba de reinicio automático el PID cambió de <code>14609</code> a <code>14636</code> y la ruta de salud volvió a responder.</p></div></details></div></details>
+<details id="etapa-6"><summary>6. Conectar Nginx al gestor</summary><div class="content"><details class="command-fold"><summary>Ver comandos y comprobación</summary><div class="command-body"><p>Nginx recibe la visita por el puerto 80 y la reenvía a Gunicorn por <code>127.0.0.1:8000</code>. Así se abre el gestor desde el navegador de Windows.</p><pre><code># Archivo /etc/nginx/sites-available/tareas
+server {
+    listen 80;
+    server_name _;
+
+    location / {
+        proxy_pass http://127.0.0.1:8000;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    }
+}</code></pre><pre><code>sudo ln -s /etc/nginx/sites-available/tareas /etc/nginx/sites-enabled/tareas
+sudo rm /etc/nginx/sites-enabled/default
+ls -l /etc/nginx/sites-enabled
+sudo nginx -t &amp;&amp; sudo systemctl reload nginx</code></pre><p class="note">Abre <code>http://192.168.21.133</code> desde Windows. Toma una captura del gestor con la IP visible. El puerto 8000 queda reservado para la comunicación interna.</p></div></details></div></details>
+<details id="etapa-7"><summary>7. Activar el firewall</summary><div class="content"><details class="command-fold"><summary>Ver comandos y comprobación</summary><div class="command-body"><p>Con UFW, se permiten las conexiones entrantes a SSH y al sitio web. Si estás conectado por SSH, permite el puerto 22 antes de activar el firewall.</p><pre><code>sudo ufw allow 22/tcp
+sudo ufw allow 80/tcp
+sudo ufw enable
+sudo ufw status verbose</code></pre><p class="note">Captura obligatoria. Debe aparecer <code>Status: active</code> y solo las reglas de entrada de 22/tcp y 80/tcp. Las líneas (v6) aplican a esos mismos puertos para IPv6.</p></div></details></div></details>
+<details id="etapa-8"><summary>8. Revisar los registros</summary><div class="content"><details class="command-fold"><summary>Ver comandos y comprobación</summary><div class="command-body"><p>El registro de Nginx muestra las visitas y los códigos HTTP. El diario de systemd muestra los eventos de Gunicorn, como los arranques y reinicios. <code>top</code> muestra los procesos y el uso de recursos.</p><pre><code>sudo tail -f /var/log/nginx/access.log
+journalctl -u tareas -f
+top</code></pre><p class="note">Ejecuta uno a la vez. Recarga el gestor para ver una línea <code>GET / ... 200</code> en Nginx. Usa <kbd>Ctrl+C</kbd> para salir de los registros y <kbd>q</kbd> para salir de <code>top</code>.</p></div></details></div></details>
+<details id="etapa-9"><summary>9. Respaldar SQLite con cron</summary><div class="content"><details class="command-fold"><summary>Ver comandos y comprobación</summary><div class="command-body"><p>El script crea una copia de SQLite con fecha en el nombre y elimina las copias con más de siete días según el criterio de <code>find</code>. El archivo de cron lo programa a las 02:30, hora del servidor.</p><pre><code># Archivo /usr/local/bin/tareas-backup
+#!/bin/bash
+set -e
+DB=/var/lib/tareas/data.db
+DEST=/var/backups/tareas
+sqlite3 &quot;$DB&quot; &quot;.backup &#x27;$DEST/data-$(date +%F_%H%M).db&#x27;&quot;
+find &quot;$DEST&quot; -name &#x27;data-*.db&#x27; -mtime +7 -delete</code></pre><pre><code>sudo chmod +x /usr/local/bin/tareas-backup
+cd /
+sudo -u tareas /usr/local/bin/tareas-backup
+ls -lh /var/backups/tareas
+echo &#x27;30 2 * * * tareas /usr/local/bin/tareas-backup 2&gt;&amp;1 | logger -t tareas-backup&#x27; | sudo tee /etc/cron.d/tareas-backup
+systemctl is-active cron</code></pre><p class="note">Si <code>find</code> avisa sobre permisos en <code>/home/luis</code>, ejecuta el script desde <code>/</code>. Captura obligatoria. Debe verse al menos un archivo <code>data-…db</code> en <code>/var/backups/tareas</code>.</p></div></details></div></details>
+<details id="etapa-10"><summary>10. Reiniciar y comprobar los datos</summary><div class="content"><details class="command-fold"><summary>Ver comandos y comprobación</summary><div class="command-body"><p>Guarda una tarea desde el navegador antes de reiniciar. En mi práctica usé <strong>«Informe 1»</strong> de Sistemas Operativos. Apache se dejó deshabilitado para evitar otro conflicto con el puerto 80.</p><pre><code># En Ubuntu, después de guardar una tarea de prueba
+sudo systemctl disable apache2
+sudo reboot
+
+# Después de reconectar por SSH
+uptime -s
+systemctl is-active tareas nginx</code></pre><p class="note">En la prueba, los dos servicios mostraron <code>active</code> después del reinicio. Recarga el gestor desde Windows y captura la misma tarea con la IP visible para demostrar que siguió guardada.</p></div></details></div></details>
+
+
+  </section>
+</div>
+<p class="credit">Luis Anthony Illescas Montalván · Sistemas Operativos</p>
+</main>
+<script>const allLevels = [
+  {enemy:'Óxido', zone:0, prompt:'Ubuntu está recién encendido. ¿Qué haces antes de instalar los programas?', good:'Actualizar la lista de paquetes', other:['Crear el respaldo','Arrancar Gunicorn'], hint:'Primero dile a Ubuntu que busque las listas más recientes.', why:'apt update deja preparada la lista de paquetes.'},
+  {enemy:'Llave Loca', zone:0, prompt:'La carpeta de datos debe quedar en manos del usuario tareas. ¿Qué movimiento usas?', good:'Cambiar el dueño de la carpeta', other:['Abrir el puerto 80','Reiniciar el servidor'], hint:'Aquí importa quién es el propietario de los archivos.', why:'chown asigna la carpeta al usuario y grupo tareas.'},
+  {enemy:'Zipzón', zone:0, prompt:'Tu aplicación está en Windows. ¿Cómo mandas el ZIP a la VM?', good:'Copiar el ZIP con SCP', other:['Mirar los registros','Programar una copia con cron'], hint:'Busca la herramienta que copia archivos usando SSH.', why:'SCP se encarga de transferir el archivo de una máquina a otra.'},
+  {enemy:'Fantasma 5000', zone:1, prompt:'Flask ya arrancó en Ubuntu. ¿Cómo compruebas que responde?', good:'Consultar /api/health en el puerto 5000', other:['Apagar el firewall','Hacer otro ZIP'], hint:'La ruta de salud devuelve un pequeño mensaje de confirmación.', why:'Si ves {"ok":true}, Flask respondió en la prueba local.'},
+  {enemy:'Apagón', zone:1, prompt:'Cierras el proceso principal y el gestor desaparece. ¿Qué lo levanta automáticamente?', good:'Configurar el servicio con Restart=always', other:['Copiar la carpeta con SCP','Cambiar el nombre del ZIP'], hint:'Buscamos una instrucción para systemd.', why:'systemd vuelve a iniciar Gunicorn cuando se cae.'},
+  {enemy:'Doble Puerto', zone:1, prompt:'Desde el navegador llegas a Nginx. ¿Qué debe hacer Nginx con la visita?', good:'Reenviarla a Gunicorn por el puerto 8000', other:['Guardarla directamente en SQLite','Mandarla al puerto 22'], hint:'Nginx recibe el tráfico. El gestor espera en otro puerto dentro de Ubuntu.', why:'El proxy conecta el puerto web de Nginx con Gunicorn.'},
+  {enemy:'Cerrojo', zone:2, prompt:'Vas a activar el firewall sin perder SSH. ¿Qué puerto permites primero?', good:'Puerto 22', other:['Puerto 8000','Puerto 5000'], hint:'Es el puerto que usa la sesión remota de la práctica.', why:'El puerto 22 mantiene disponible tu conexión SSH.'},
+  {enemy:'Ecos', zone:2, prompt:'Quieres ver si tu visita al gestor recibió una respuesta 200. ¿Dónde miras?', good:'Registro de visitas de Nginx', other:['Archivo de la contraseña','Listado de respaldos'], hint:'Cada petición del navegador queda en el registro de acceso.', why:'En access.log aparece la petición y su código de respuesta.'},
+  {enemy:'Borrón', zone:2, prompt:'Quieres que una copia de la base se haga todas las madrugadas. ¿Qué usas?', good:'Programar el respaldo con cron', other:['Cambiar el tema de la página','Reiniciar Nginx cada noche'], hint:'Ubuntu tiene un programador para tareas repetitivas.', why:'cron ejecuta el script de respaldo a la hora indicada.'},
+  {enemy:'Glitch Supremo', zone:2, prompt:'La VM ya reinició. ¿Qué demuestra que los datos del gestor se conservaron?', good:'Abrir la página y ver la misma tarea guardada', other:['Ver la pantalla de inicio de Ubuntu','Encontrar el ZIP en Windows'], hint:'Fíjate en la tarea que registraste antes del reinicio.', why:'La tarea seguía guardada en SQLite. ¡Servidor recuperado!'}
+];
+const levels = [0,1,4,6,9].map(index => allLevels[index]);
+const zoneNames = ['Taller de inicio','Túnel de conexiones','Torre del servidor'];
+const zoneClasses = ['first','middle','last'];
+const mazeMaps = [["###########", "#S#......B#", "#.###.#.###", "#...#A#...#", "###.###.#.#", "#C........#", "###########"], ["###########", "#B#..S#C..#", "#.#.#.###.#", "#...#.....#", "#.###.###.#", "#.....#A..#", "###########"], ["###########", "#..A#...#C#", "#.###.#.#.#", "#...#S..#.#", "#.#.###.#.#", "#B#.......#", "###########"], ["###########", "#.....#A..#", "#.###.###.#", "#...#.....#", "#.#.###.#.#", "#C#....S#B#", "###########"], ["###########", "#........A#", "#.###.#.###", "#...#.#..S#", "###.#.#####", "#B.......C#", "###########"]];
+
+const MAX_HEARTS = 5;
+const hero = { species:'tuxito' };
+const enemies = [0,1,2].map(zone => ({ species:'glitch', zone }));
+const shells = [
+  {outline:'#412b65', shade:'#7654a8', fill:'#b68bef', light:'#e7c6ff', eye:'#ffec88', aura:'#a681ff'},
+  {outline:'#183d69', shade:'#3368b6', fill:'#70b9f9', light:'#b4eaff', eye:'#eaffff', aura:'#60e2ff'},
+  {outline:'#571f4e', shade:'#aa4270', fill:'#f17eae', light:'#ffbfde', eye:'#ffeb92', aura:'#ff66ba'}
+];
+
+function draw(canvas, creature) {
+ const context=canvas.getContext('2d');
+ if (!context) return;
+ const scale=canvas.width/32;
+ context.setTransform(scale,0,0,scale,0,0);
+ context.clearRect(0,0,32,32);
+ const box=(x,y,w,h,color)=>{context.fillStyle=color;context.fillRect(x,y,w,h);};
+ const shape=(points,color)=>{
+   context.fillStyle=color;
+   context.beginPath();
+   points.forEach(([x,y],i)=>i?context.lineTo(x,y):context.moveTo(x,y));
+   context.closePath();
+   context.fill();
+ };
+
+ if (creature.species==='tuxito') {
+   const ink='#164456', deep='#188986', mint='#62e6b3', cream='#fff2a8';
+   shape([[8,23],[3,23],[1,19],[2,15],[5,13],[5,18],[11,19],[13,23]],ink);
+   shape([[7,21],[4,21],[3,19],[3,16],[4,16],[4,19],[9,20]],deep);
+   box(3,14,2,2,'#a2ffee');
+   shape([[10,15],[20,14],[25,19],[25,22],[28,25],[27,29],[21,29],[19,27],[13,28],[7,29],[6,26],[9,22]],ink);
+   shape([[10,20],[21,17],[24,21],[23,25],[26,26],[25,27],[21,27],[19,25],[13,25],[9,27],[8,26]],deep);
+   shape([[12,19],[20,18],[22,22],[20,25],[13,25],[10,23]],mint);
+   shape([[10,8],[8,5],[8,2],[11,1],[14,3],[16,7],[21,7],[24,3],[28,2],[30,4],[29,8],[26,12],[28,16],[26,21],[23,23],[13,24],[9,21],[7,18],[7,12]],ink);
+   shape([[9,12],[12,10],[10,5],[10,3],[12,4],[15,9],[22,9],[25,5],[28,4],[28,6],[24,12],[26,16],[24,20],[22,21],[13,22],[10,20],[9,17]],mint);
+   shape([[13,10],[18,9],[23,10],[24,12],[18,11],[13,13],[10,14],[10,12]],'#b8ffe0');
+   box(11,5,2,3,'#ffb4c6');
+   shape([[24,9],[26,6],[28,5],[26,8]],'#ffb4c6');
+   shape([[13,17],[17,15],[23,15],[26,16],[24,20],[21,21],[14,21],[11,20],[10,18]],cream);
+   box(13,13,3,5,ink);box(22,12,3,5,ink);
+   box(14,13,1,2,'#fff');box(23,12,1,2,'#fff');
+   box(11,18,2,1,'#ff889f');box(24,17,2,1,'#ff889f');
+   box(18,18,2,1,ink);box(19,19,2,1,ink);
+   box(9,26,3,1,cream);box(23,26,2,1,cream);
+   return;
+ }
+
+ const zone=creature.zone;
+ const {outline,shade,fill,light,eye,aura}=shells[zone];
+ if (zone===0) {
+   shape([[8,16],[3,16],[1,18],[2,21],[8,21],[12,24],[14,19]],outline);
+   shape([[24,15],[29,16],[31,19],[29,22],[24,21],[21,17]],outline);
+   box(2,18,5,2,light);box(26,18,4,2,aura);
+ } else {
+   shape([[8,15],[2,12],[1,17],[4,22],[8,21],[13,24]],outline);
+   shape([[23,15],[30,12],[31,18],[27,23],[23,21],[20,24]],outline);
+   shape([[6,16],[3,15],[3,18],[5,20],[8,19]],aura);
+   shape([[26,16],[29,15],[29,18],[27,20],[24,19]],aura);
+ }
+ shape([[5,17],[7,12],[10,10],[7,4],[10,2],[15,7],[18,7],[23,2],[26,4],[23,10],[26,12],[28,17],[27,23],[24,27],[20,29],[16,27],[12,29],[8,26],[6,23]],outline);
+ shape([[7,17],[9,13],[13,11],[9,5],[10,4],[15,9],[18,9],[24,4],[24,5],[21,11],[25,14],[26,18],[25,23],[23,25],[20,27],[16,25],[12,27],[9,25],[8,22]],fill);
+ shape([[8,20],[11,23],[15,24],[19,24],[24,23],[23,25],[20,27],[16,25],[12,27],[9,25]],shade);
+ shape([[9,14],[12,12],[17,11],[23,13],[24,15],[21,14],[16,13],[13,14]],light);
+ shape([[10,17],[12,15],[23,15],[25,18],[23,23],[12,23],[9,20]],outline);
+ box(12,17,10,4,'#293255');box(13,17,3,3,eye);box(20,16,3,3,eye);
+ box(14,17,1,1,'#fff');box(21,16,1,1,'#fff');
+ box(17,21,3,1,aura);box(9,21,2,1,light);box(24,20,2,1,light);
+ if (zone === 2) {
+   shape([[13,11],[13,7],[15,8],[17,5],[19,8],[21,7],[20,11]],outline);
+   shape([[14,10],[14,8],[16,9],[17,7],[19,9],[20,8],[19,10]],eye);
+ }
+}
+
+const $ = id => document.getElementById(id);
+const state = { round:0, hp:MAX_HEARTS, index:0, options:[], tried:new Set(), phase:'intro', sound:true, record:0 };
+let audioContext, audioBus;
+try {
+ const saved = Number(localStorage.getItem('tuxito-cyber-record-five'));
+ if (Number.isInteger(saved) && saved >= 0 && saved <= levels.length) state.record = saved;
+} catch { /* The game also works without storage. */ }
+
+function shuffle(values) {
+ const array = [...values];
+ for (let i = array.length - 1; i > 0; i--) {
+   const j = Math.floor(Math.random() * (i + 1));
+   [array[i], array[j]] = [array[j], array[i]];
+ }
+ return array;
+}
+const chimes = {
+  launch:[[392,0,.32],[523.25,.055,.34],[659.25,.105,.42],[783.99,.19,.52]],
+  choose:[[659.25,0,.09],[987.77,.025,.12]],
+  mazeStep:[[493.88,0,.065],[783.99,.022,.08]],
+  mazeBump:[[369.99,0,.17],[277.18,.055,.20]],
+  portal:[[523.25,0,.30],[659.25,.067,.34],[880,.14,.38],[1046.50,.22,.48],[1318.51,.31,.48]],
+  strike:[[523.25,0,.13],[659.25,.045,.19],[1046.50,.115,.29]],
+  hit:[[311.13,0,.20],[233.08,.09,.22],[155.56,.135,.28]],
+  checkpoint:[[587.33,0,.21],[739.99,.068,.28],[880,.135,.30],[1174.66,.22,.38]],
+  victory:[[523.25,0,.25],[659.25,.09,.25],[783.99,.17,.3],[1046.5,.27,.54],[1318.51,.36,.54]],
+  defeat:[[392,0,.3],[311.13,.15,.34],[233.08,.29,.41]]
+};
+function playSound(effect, delay=0) {
+ if (!state.sound) return;
+ try {
+   const Audio=window.AudioContext || window.webkitAudioContext;
+   if (!Audio) return;
+   audioContext ||= new Audio();
+   if (!audioBus) {
+     audioBus=audioContext.createGain();
+     audioBus.connect(audioContext.destination);
+   }
+   audioBus.gain.value=.72;
+   audioContext.resume()?.catch(()=>{});
+   const now=audioContext.currentTime+delay+.007;
+   for (const [frequency,offset,duration] of chimes[effect]) {
+     for (const [ratio,amount,type] of [[1,.052,'sine'],[2,.013,'triangle']]) {
+       const oscillator=audioContext.createOscillator();
+       const volume=audioContext.createGain();
+       const start=now+offset;
+       const loudness=effect==='mazeStep'?amount*.36:amount;
+       oscillator.frequency.value=frequency*ratio;
+       oscillator.type=type;
+       volume.gain.setValueAtTime(.001,start);
+       volume.gain.exponentialRampToValueAtTime(loudness,start+.018);
+       volume.gain.exponentialRampToValueAtTime(.001,start+duration);
+       oscillator.connect(volume).connect(audioBus);
+       oscillator.start(start);
+       oscillator.stop(start+duration+.015);
+     }
+   }
+ } catch { /* Play remains available without audio. */ }
+}
+
+const cursor = document.createElement('canvas');
+cursor.width = cursor.height = 32;
+cursor.setAttribute('aria-hidden','true');
+draw(cursor, hero);
+function renderHearts() {
+ $('hearts').textContent='♥'.repeat(state.hp)+'♡'.repeat(MAX_HEARTS-state.hp);
+ $('hearts').setAttribute('aria-label',state.hp+' de '+MAX_HEARTS+' corazones');
+}
+function show(panel) {
+ for (const id of ['launch','battle','maze','end']) $(id).hidden = id !== panel;
+}
+function setMessage(text = '', kind = '') {
+ $('message').textContent = text;
+ $('message').dataset.kind = kind;
+}
+let hop;
+function pick(index, moveFocus = false, audible = true) {
+ if (state.phase !== 'turn' || state.tried.has(index) || state.options[index] === undefined) return;
+ const previous = state.index;
+ const motion = cursor.isConnected && cursor.animate && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+ const origin = motion ? cursor.getBoundingClientRect() : null;
+ hop?.cancel();
+ state.index = index;
+ $('choices').dataset.step = index < previous ? 'left' : 'right';
+ [...$('choices').children].forEach((button, i) => button.setAttribute('aria-pressed', String(i === index)));
+ const target = $('choices').children[index];
+ target.querySelector('.marker').append(cursor);
+ if (origin && index !== previous) {
+   const destination = cursor.getBoundingClientRect();
+   const x = origin.left - destination.left;
+   const y = origin.top - destination.top;
+   hop = cursor.animate([
+     {transform:'translate('+x+'px,'+y+'px)'},
+     {transform:'translate('+(x/2)+'px,'+(y/2-9)+'px)',offset:.52},
+     {transform:'translate(0,0)'}
+   ],{duration:240,easing:'ease-out'});
+ }
+ if (audible && index !== previous) playSound('choose');
+ if (moveFocus) target.focus();
+}
+function renderLevel() {
+ const level = levels[state.round];
+ state.phase = 'turn';
+ state.tried.clear();
+ state.index = 0;
+ state.options = shuffle([level.good,...level.other]);
+ $('zone').textContent=zoneNames[level.zone];
+ $('round').textContent='Batalla '+(state.round+1)+' de '+levels.length;
+ $('field').dataset.zone=zoneClasses[level.zone];
+ $('field').dataset.hit='';
+ $('enemy-name').textContent=level.enemy;
+ $('enemy-sprite').parentElement.dataset.faint='false';
+ draw($('enemy-sprite'), enemies[level.zone]);
+ $('prompt').textContent = level.prompt;
+ $('choices').replaceChildren();
+ state.options.forEach((label,index) => {
+   const choice=document.createElement('button');
+   const marker=document.createElement('span');
+   const number=document.createElement('span');
+   const text=document.createElement('span');
+   choice.type='button';choice.className='move';
+   marker.className='marker';marker.setAttribute('aria-hidden','true');
+   number.className='option-number';number.textContent=String(index+1);
+   marker.append(number);
+   text.textContent=label;
+   choice.append(marker,text);
+   choice.addEventListener('click',()=>pick(index));
+   $('choices').append(choice);
+ });
+ pick(0);
+ $('confirm').hidden=false;
+ $('hint').hidden=false;
+ $('hint-text').hidden=true;
+ $('hint-text').textContent=level.hint;
+ $('hint').setAttribute('aria-expanded','false');
+ $('advance').hidden=true;
+ renderHearts();
+ setMessage();
+ show('battle');
+ $('prompt').focus();
+}
+function animate(hit) {
+ const field = $('field');
+ field.dataset.hit = '';
+ void field.offsetWidth;
+ field.dataset.hit = hit;
+}
+function saveBest(done) {
+ if (done <= state.record) return;
+ state.record = done;
+ $('record').textContent = 'Récord: '+done+' de '+levels.length;
+ try {localStorage.setItem('tuxito-cyber-record-five',String(done));} catch {}
+}
+function choose() {
+ if (state.phase !== 'turn') return;
+ const level=levels[state.round];
+ const picked=$('choices').children[state.index];
+ const correct=state.options[state.index]===level.good;
+ playSound(correct?'strike':'hit');
+ animate(correct?'win':'miss');
+ if (correct) {
+   picked.dataset.result='correct';
+   state.phase='cleared';
+   saveBest(state.round+1);
+   $('enemy-sprite').parentElement.dataset.faint='true';
+   [...$('choices').children].forEach(button=>button.disabled=true);
+   const zoneClear=levels[state.round+1] && levels[state.round+1].zone!==level.zone;
+   const recovery=zoneClear && state.hp<MAX_HEARTS;
+   if (zoneClear) playSound('checkpoint',.34);
+   if (recovery) {state.hp++;renderHearts();}
+   setMessage('¡'+level.enemy+' vencido! '+level.why+(recovery?' ¡Nueva zona! Recuperaste un corazón.':''),'win');
+   $('confirm').hidden=true;
+   $('hint').hidden=true;
+   $('hint-text').hidden=true;
+   $('advance').hidden=false;
+   $('advance').textContent=state.round+1===levels.length?'Ver resultado →':'Siguiente batalla →';
+   $('advance').focus();
+   return;
+ }
+ picked.dataset.result='wrong';picked.disabled=true;
+ state.tried.add(state.index);
+ state.hp--;
+ renderHearts();
+ if (state.hp===0) {
+   state.phase='defeated';
+   setMessage('El Glitch dio el último golpe.','miss');
+   [...$('choices').children].forEach(button=>button.disabled=true);
+   $('confirm').hidden=true;
+   $('hint').hidden=true;
+   $('hint-text').hidden=true;
+   $('advance').hidden=false;
+   $('advance').textContent='Ver resultado →';
+   $('advance').focus();
+   return;
+ }
+ setMessage('¡El Glitch te quitó un corazón! Devuelve el ataque con otra opción.','miss');
+ pick(state.options.findIndex((_, i) => !state.tried.has(i)),false,false);
+ $('confirm').focus();
+}
+function end(victory) {
+ state.phase='end';
+ playSound(victory?'victory':'defeat');
+ $('end-title').textContent=victory?'¡Servidor recuperado!':'Fin de la partida';
+ $('end-text').textContent=victory?'Venciste a los cinco Glitches.':'Llegaste a la batalla '+(state.round+1)+' de '+levels.length+'. Inténtalo otra vez.';
+ show('end');
+ $('end-title').focus();
+}
+function begin() {
+ mode='battle';
+ state.round=0;
+ state.hp=MAX_HEARTS;
+ playSound('launch');
+ renderLevel();
+}
+function navigate(moveFocus=false) {
+ const hash=window.location.hash;
+ const read=hash==='#guia'||/^#etapa-(?:[1-9]|10)$/.test(hash);
+ $('guia').hidden=!read;
+ $('jugar').hidden=read;
+ (read?$('guide-tab'):$('game-tab')).setAttribute('aria-current','page');
+ (read?$('game-tab'):$('guide-tab')).removeAttribute('aria-current');
+ if (read && hash!=='#guia') {
+   const detail=$(hash.slice(1));
+   if (detail) {
+     detail.open=true;
+     if (moveFocus) detail.querySelector('summary').focus();
+   }
+ } else if (moveFocus && read) $('guide-title').focus();
+}
+$('start').addEventListener('click',begin);
+$('retry').addEventListener('click',()=>mode==='maze'?startMaze():begin());
+$('confirm').addEventListener('click',choose);
+$('advance').addEventListener('click',()=>{
+ if (state.phase==='defeated') {end(false);return;}
+ if (state.phase!=='cleared') return;
+ if (state.round+1===levels.length) end(true);
+ else {state.round++;renderLevel();}
+});
+$('hint').addEventListener('click',()=>{
+ const hint=$('hint-text');
+ hint.hidden=!hint.hidden;
+ $('hint').setAttribute('aria-expanded',String(!hint.hidden));
+});
+$('sound').addEventListener('click',()=>{
+ state.sound=!state.sound;
+ $('sound').setAttribute('aria-pressed',String(state.sound));
+ $('sound').textContent=state.sound?'Sonido: encendido':'Sonido: apagado';
+ if (!state.sound && audioBus) audioBus.gain.value=0;
+ if (state.sound) playSound('choose');
+});
+document.addEventListener('keydown',event=>{
+ if (state.phase!=='turn'||$('battle').hidden||$('jugar').hidden||event.altKey||event.ctrlKey||event.metaKey) return;
+ const {key}=event;
+ const fromMove=event.target.closest?.('.move');
+ const withinBattle=event.target.closest?.('#battle') || event.target===document.body;
+ if (!withinBattle) return;
+ if (['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(key)) {
+   event.preventDefault();
+   const next=key==='ArrowRight'||key==='ArrowDown'?1:-1;
+   for (let offset=1;offset<=state.options.length;offset++) {
+     const index=(state.index+next*offset+state.options.length)%state.options.length;
+     if (!state.tried.has(index)) {pick(index,Boolean(fromMove));break;}
+   }
+ } else if (/^[1-3]$/.test(key)) {
+   event.preventDefault();
+   pick(Number(key)-1,Boolean(fromMove));
+ } else if (key==='Enter' && (fromMove || !event.target.closest?.('button, a'))) {
+   event.preventDefault();
+   choose();
+ }
+});
+$('game-tab').addEventListener('click',()=>{
+ state.phase='intro';
+ maze.phase='idle';
+ show('launch');
+});
+window.addEventListener('hashchange',()=>navigate(true));
+const mazeLevels = [2,3,5,7,8].map(index => allLevels[index]);
+const maze = { room:0, x:0, y:0, phase:'idle', answers:[], closed:new Set(), cells:[], labels:[] };
+const mazeLetters=['A','B','C'];
+const directions={ArrowUp:[0,-1],ArrowLeft:[-1,0],ArrowDown:[0,1],ArrowRight:[1,0]};
+let mode='battle';
+
+function startMaze() {
+ mode='maze';
+ state.phase='intro';
+ maze.room=0;
+ playSound('launch');
+ renderMaze();
+}
+function placeMazeAvatar(warp=false) {
+ const player=$('maze-avatar');
+ player.dataset.warp=String(warp);
+ player.style.left=((maze.x+.5)/11*100)+'%';
+ player.style.top=((maze.y+.5)/7*100)+'%';
+}
+function renderMaze() {
+ const rows=mazeMaps[maze.room];
+ const level=mazeLevels[maze.room];
+ maze.phase='walking';
+ maze.closed.clear();
+ maze.answers=shuffle([level.good,...level.other]);
+ maze.cells=[];
+ maze.labels=[];
+ $('maze-room').textContent='Sala '+(maze.room+1)+' de '+mazeMaps.length;
+ $('maze-prompt').textContent=level.prompt;
+ $('maze-tiles').replaceChildren();
+ $('maze-options').replaceChildren();
+ rows.forEach((row,y)=>[...row].forEach((tile,x)=>{
+   const cell=document.createElement('span');
+   cell.className='maze-cell';
+   if(tile==='#') cell.dataset.wall='true';
+   if(tile==='S'){maze.x=x;maze.y=y;}
+   if(mazeLetters.includes(tile)){
+     cell.dataset.door=tile;
+     cell.textContent=tile;
+     maze.cells[mazeLetters.indexOf(tile)]=cell;
+   }
+   $('maze-tiles').append(cell);
+ }));
+ maze.answers.forEach((answer,i)=>{
+   const item=document.createElement('li');
+   const key=document.createElement('span');
+   key.className='maze-key';
+   key.dataset.door=mazeLetters[i];
+   key.textContent=mazeLetters[i];
+   const text=document.createElement('span');
+   text.textContent=answer;
+   item.append(key,text);
+   maze.labels[i]=item;
+   $('maze-options').append(item);
+ });
+ $('maze-message').textContent='';
+ $('maze-message').dataset.kind='';
+ $('maze-next').hidden=true;
+ setMazeControls(true);
+ placeMazeAvatar(true);
+ show('maze');
+ $('maze-board').focus();
+}
+function setMazeControls(enabled) {
+ for(const id of ['walk-up','walk-left','walk-down','walk-right']) $(id).disabled=!enabled;
+}
+function walk(dx,dy) {
+ if(maze.phase!=='walking'||$('maze').hidden||$('jugar').hidden)return;
+ const x=maze.x+dx;
+ const y=maze.y+dy;
+ const tile=mazeMaps[maze.room][y]?.[x];
+ if(!tile||tile==='#')return;
+ const door=mazeLetters.indexOf(tile);
+ if(door===-1){
+   maze.x=x;maze.y=y;
+   placeMazeAvatar();
+   playSound('mazeStep');
+   return;
+ }
+ const message=$('maze-message');
+ if (maze.closed.has(door)) {
+   message.textContent='Esa puerta ya está cerrada. Busca otra.';
+   message.dataset.kind='miss';
+   return;
+ }
+ const level=mazeLevels[maze.room];
+ if(maze.answers[door]!==level.good) {
+   maze.closed.add(door);
+   maze.cells[door].dataset.status='wrong';
+   maze.labels[door].dataset.status='wrong';
+   message.textContent='Esa puerta no abre. Prueba otra respuesta.';
+   message.dataset.kind='miss';
+   playSound('mazeBump');
+   return;
+ }
+ maze.x=x;maze.y=y;
+ placeMazeAvatar();
+ maze.cells[door].dataset.status='right';
+ maze.phase='cleared';
+ setMazeControls(false);
+ message.textContent='¡Puerta correcta! '+level.why;
+ message.dataset.kind='win';
+ $('maze-next').hidden=false;
+ $('maze-next').textContent=maze.room+1===mazeMaps.length?'Ver resultado →':'Siguiente sala →';
+ $('maze-next').focus();
+ playSound('portal');
+}
+$('maze-start').addEventListener('click',startMaze);
+$('maze-next').addEventListener('click',()=>{
+ if(maze.phase!=='cleared')return;
+ if(maze.room+1===mazeMaps.length) {
+   maze.phase='won';
+   playSound('victory');
+   $('end-title').textContent='¡Encontraste la salida!';
+   $('end-text').textContent='Abriste las cinco puertas del laberinto.';
+   show('end');
+   $('end-title').focus();
+ } else {maze.room++;renderMaze();}
+});
+for(const [name,[dx,dy]] of Object.entries(directions)) {
+ $('walk-'+name.slice(5).toLowerCase()).addEventListener('click',()=>walk(dx,dy));
+}
+document.addEventListener('keydown',event=>{
+ if(mode!=='maze'||$('maze').hidden||$('jugar').hidden||!directions[event.key]||event.altKey||event.ctrlKey||event.metaKey)return;
+ event.preventDefault();
+ walk(...directions[event.key]);
+});
+
+for (const id of ['intro-sprite','player-sprite','end-sprite','maze-avatar']) draw($(id),hero);
+if (state.record) $('record').textContent='Récord: '+state.record+' de '+levels.length;
+navigate();
+</script>
+</body>
+</html>
