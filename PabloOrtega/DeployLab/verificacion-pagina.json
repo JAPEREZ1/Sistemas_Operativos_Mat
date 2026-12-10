@@ -1,0 +1,126 @@
+{
+  "url_probada": "http://192.168.21.188/aprende/",
+  "resultados": [
+    {
+      "prueba": "La página carga y presenta la explicación del despliegue",
+      "correcta": true
+    },
+    {
+      "prueba": "No hay desbordamiento horizontal en escritorio",
+      "correcta": true
+    },
+    {
+      "prueba": "La simulación recorre los componentes y explica la respuesta",
+      "correcta": true
+    },
+    {
+      "prueba": "Guía: etapa 1 tiene explicación y comandos",
+      "correcta": true
+    },
+    {
+      "prueba": "Guía: etapa 2 tiene explicación y comandos",
+      "correcta": true
+    },
+    {
+      "prueba": "Guía: etapa 3 tiene explicación y comandos",
+      "correcta": true
+    },
+    {
+      "prueba": "Guía: etapa 4 tiene explicación y comandos",
+      "correcta": true
+    },
+    {
+      "prueba": "Guía: etapa 5 tiene explicación y comandos",
+      "correcta": true
+    },
+    {
+      "prueba": "Guía: etapa 6 tiene explicación y comandos",
+      "correcta": true
+    },
+    {
+      "prueba": "Guía: etapa 7 tiene explicación y comandos",
+      "correcta": true
+    },
+    {
+      "prueba": "Guía: etapa 8 tiene explicación y comandos",
+      "correcta": true
+    },
+    {
+      "prueba": "Guía: etapa 9 tiene explicación y comandos",
+      "correcta": true
+    },
+    {
+      "prueba": "Guía: etapa 10 tiene explicación y comandos",
+      "correcta": true
+    },
+    {
+      "prueba": "Las etapas se navegan también con teclado",
+      "correcta": true
+    },
+    {
+      "prueba": "Ordenar: un orden incorrecto ofrece retroalimentación",
+      "correcta": true
+    },
+    {
+      "prueba": "Ordenar: se puede resolver con botones y no duplica puntos",
+      "correcta": true
+    },
+    {
+      "prueba": "El diálogo se cierra con Escape y devuelve el foco",
+      "correcta": true
+    },
+    {
+      "prueba": "Rescate: cuatro incidentes, pistas, reparación y puntuación correctos",
+      "correcta": true
+    },
+    {
+      "prueba": "Quiz: los errores se explican y un intento insuficiente no completa la misión",
+      "correcta": true
+    },
+    {
+      "prueba": "Quiz: se puede repetir y completar las tres misiones con 300 XP",
+      "correcta": true
+    },
+    {
+      "prueba": "El progreso se conserva al recargar la página",
+      "correcta": true
+    },
+    {
+      "prueba": "El progreso puede reiniciarse para una nueva exposición",
+      "correcta": true
+    },
+    {
+      "prueba": "La descarga entrega el HTML completo",
+      "correcta": true
+    },
+    {
+      "prueba": "La comprobación real de salud responde desde el mismo servidor",
+      "correcta": true
+    },
+    {
+      "prueba": "La biblioteca original sigue funcionando en la raíz",
+      "correcta": true
+    },
+    {
+      "prueba": "La página móvil no presenta desbordamiento horizontal",
+      "correcta": true
+    },
+    {
+      "prueba": "Móvil: diálogo utilizable de Jugar a ordenar",
+      "correcta": true
+    },
+    {
+      "prueba": "Móvil: diálogo utilizable de Resolver incidentes",
+      "correcta": true
+    },
+    {
+      "prueba": "Móvil: diálogo utilizable de Aceptar el reto",
+      "correcta": true
+    },
+    {
+      "prueba": "Sin errores JavaScript durante el recorrido completo",
+      "correcta": true
+    }
+  ],
+  "errores_javascript": []
+}
