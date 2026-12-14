@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>De tu PC al servidor · Publicar un sistema web en Ubuntu Server</title>
+<style>
+  :root{
+    --bg:#0d1117; --bg2:#131a24; --card:#18212e; --card2:#202b3b; --line:#2c3a4f;
+    --ink:#e8edf5; --mute:#98a6bb; --naranja:#ff8a3d; --verde:#40d39c; --rojo:#ff6161; --azul:#5eb1ff; --amarillo:#ffd36a; --violeta:#b38cff;
+    --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink);line-height:1.6}
+  a{color:var(--azul)}
+  code,pre{font-family:var(--mono)}
+  code{background:var(--card2);padding:.08rem .35rem;border-radius:5px;font-size:.9em}
+  pre{background:#080b10;border:1px solid var(--line);border-radius:10px;padding:.9rem 1rem;overflow-x:auto;font-size:.86rem;margin:.6rem 0}
+  button{font:inherit;cursor:pointer;border:0;border-radius:9px;padding:.55rem 1.1rem;background:var(--naranja);color:#201005;font-weight:650}
+  button.sec{background:var(--card2);color:var(--ink);border:1px solid var(--line);font-weight:500}
+  button:disabled{opacity:.45;cursor:default}
+
+  /* Portada */
+  .hero{min-height:88vh;display:grid;place-items:center;text-align:center;padding:3rem 1.2rem;position:relative;overflow:hidden;
+        background:radial-gradient(ellipse at 20% 10%,#2a1f45 0,transparent 55%),radial-gradient(ellipse at 85% 80%,#123a3a 0,transparent 50%),var(--bg)}
+  .hero h1{font-size:clamp(2rem,5.5vw,3.6rem);line-height:1.1;margin:.6rem 0}
+  .hero h1 span{background:linear-gradient(90deg,var(--naranja),var(--amarillo));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero p{color:var(--mute);max-width:640px;margin:0 auto 1.4rem;font-size:1.1rem}
+  .tag{display:inline-block;border:1px solid var(--line);background:var(--card);color:var(--naranja);border-radius:999px;padding:.2rem .8rem;font-size:.85rem}
+  .viaje{display:flex;align-items:center;justify-content:center;gap:1rem;margin:2rem 0;font-size:2.6rem}
+  .viaje .pkg{animation:viaje 3.2s ease-in-out infinite}
+  @keyframes viaje{0%{transform:translateX(-60px);opacity:0}20%{opacity:1}80%{opacity:1}100%{transform:translateX(60px);opacity:0}}
+  .viaje small{display:block;font-size:.8rem;color:var(--mute)}
+
+  nav.top{position:sticky;top:0;z-index:20;display:flex;gap:.35rem;overflow-x:auto;padding:.55rem .9rem;background:rgba(13,17,23,.93);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+  nav.top a{white-space:nowrap;color:var(--ink);text-decoration:none;font-size:.88rem;padding:.3rem .75rem;border-radius:8px;background:var(--card)}
+  nav.top a:hover{background:var(--card2)}
+  nav.top a.juego{background:var(--naranja);color:#201005;font-weight:650}
+
+  main{max-width:1020px;margin:0 auto;padding:0 1.2rem 4rem}
+  section{padding:3rem 0 1rem}
+  h2{font-size:clamp(1.5rem,3vw,2rem);margin:0 0 .3rem}
+  h2 .n{color:var(--naranja);font-family:var(--mono);font-size:.8em;margin-right:.4rem}
+  .lead{color:var(--mute);margin:0 0 1.2rem;max-width:760px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:1.1rem 1.2rem}
+  .grid{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+  .clave{border-left:4px solid var(--amarillo);background:#2a2412;border-radius:0 10px 10px 0;padding:.7rem 1rem;margin:1rem 0}
+  .peligro{border-left:4px solid var(--rojo);background:#2e1517;border-radius:0 10px 10px 0;padding:.7rem 1rem;margin:1rem 0}
+  table{width:100%;border-collapse:collapse;font-size:.94rem}
+  th,td{text-align:left;padding:.55rem .6rem;border-bottom:1px solid var(--line);vertical-align:top}
+  th{color:var(--mute);font-size:.8rem;text-transform:uppercase;letter-spacing:.04em}
+  .icono{font-size:1.8rem}
+
+  /* Requisitos */
+  .req{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:.7rem}
+  .req label{display:flex;gap:.6rem;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:.7rem .8rem;cursor:pointer;font-size:.93rem}
+  .req input{margin-top:.3rem;accent-color:var(--verde)}
+  .req label:has(input:checked){border-color:var(--verde);background:#13281f}
+
+  /* Arquitectura */
+  .arq{display:flex;flex-wrap:wrap;gap:.4rem;align-items:stretch;justify-content:center;margin:1rem 0}
+  .pieza{flex:1 1 120px;max-width:170px;background:var(--card2);border:2px solid var(--line);border-radius:14px;padding:.8rem .6rem;text-align:center;cursor:pointer;transition:.2s}
+  .pieza:hover,.pieza.sel{border-color:var(--naranja);transform:translateY(-3px)}
+  .pieza b{display:block}
+  .pieza small{font-family:var(--mono);color:var(--mute);font-size:.72rem}
+  .flecha{align-self:center;color:var(--mute)}
+  #arqInfo{min-height:4.5rem}
+
+  /* Etapas (línea de tiempo) */
+  .linea{position:relative;margin-left:1rem;border-left:2px dashed var(--line);padding-left:1.4rem}
+  .etapa{position:relative;margin-bottom:1rem}
+  .etapa::before{content:attr(data-n);position:absolute;left:-2.35rem;top:.75rem;width:1.8rem;height:1.8rem;border-radius:50%;background:var(--naranja);color:#201005;font-weight:700;display:grid;place-items:center;font-size:.85rem}
+  .etapa details{background:var(--card);border:1px solid var(--line);border-radius:12px}
+  .etapa summary{cursor:pointer;padding:.8rem 1rem;font-weight:600;list-style:none}
+  .etapa summary::-webkit-details-marker{display:none}
+  .etapa summary em{font-style:normal;color:var(--mute);font-weight:400;font-size:.9rem;margin-left:.4rem}
+  .etapa .in{padding:0 1rem 1rem}
+
+  /* Servicio anotado */
+  .anotado{display:grid;grid-template-columns:1.1fr 1fr;gap:1rem}
+  @media(max-width:760px){.anotado{grid-template-columns:1fr}}
+  .codigo{background:#080b10;border:1px solid var(--line);border-radius:10px;padding:.7rem 0;font-family:var(--mono);font-size:.84rem;overflow-x:auto}
+  .codigo div{padding:.08rem 1rem;white-space:pre;cursor:default}
+  .codigo div[data-e]{cursor:pointer}
+  .codigo div[data-e]:hover,.codigo div.sel{background:#2a1f12;color:var(--amarillo)}
+  .codigo .s{color:var(--violeta)}
+  #expl{position:sticky;top:4rem}
+
+  /* Mini labs */
+  .lab{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:1rem 1.1rem;margin:1rem 0}
+  .lab h3{margin:.1rem 0 .6rem;font-size:1.05rem}
+  .bits{display:grid;grid-template-columns:auto repeat(3,52px);gap:.35rem;align-items:center;width:max-content}
+  .bit{background:var(--card2);color:var(--mute);border:1px solid var(--line);font-family:var(--mono);padding:.45rem 0}
+  .bit.on{background:var(--verde);border-color:var(--verde);color:#062016}
+  .big{font-family:var(--mono);font-size:1.8rem;letter-spacing:.15rem;color:var(--amarillo)}
+  .cron{display:grid;grid-template-columns:repeat(5,minmax(60px,1fr));gap:.4rem;max-width:520px}
+  .cron input{width:100%;background:#080b10;border:1px solid var(--line);color:var(--ink);font-family:var(--mono);font-size:1.1rem;text-align:center;border-radius:8px;padding:.4rem}
+  .cron span{font-size:.75rem;color:var(--mute);text-align:center}
+
+  /* ================= JUEGO ================= */
+  #juego .marco{background:linear-gradient(180deg,#161f2d,#10161f);border:1px solid var(--line);border-radius:18px;padding:1rem;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+  .hud{display:flex;flex-wrap:wrap;gap:.6rem;justify-content:space-between;align-items:center;margin-bottom:.8rem}
+  .hud .pill{background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:.25rem .8rem;font-size:.9rem}
+  .tablero{display:grid;grid-template-columns:1fr 1.15fr;gap:1rem}
+  @media(max-width:820px){.tablero{grid-template-columns:1fr}}
+  /* Servidor visual */
+  .vm{position:relative;border:2px solid var(--line);border-radius:16px;padding:2.2rem .8rem .8rem;background:#0a0f16;min-height:340px}
+  .vm::before{content:"🐧 VM Ubuntu Server";position:absolute;top:.5rem;left:.8rem;font-size:.85rem;color:var(--mute)}
+  .muro{position:absolute;inset:0;border:4px solid transparent;border-radius:16px;pointer-events:none;transition:.4s}
+  .muro.on{border-color:var(--rojo);box-shadow:inset 0 0 0 2px rgba(255,97,97,.15)}
+  .puertos{position:absolute;top:.45rem;right:.7rem;display:flex;gap:.3rem}
+  .puertos span{font-family:var(--mono);font-size:.72rem;padding:.05rem .45rem;border-radius:6px;background:var(--card2);color:var(--mute);border:1px solid var(--line)}
+  .puertos span.abierto{background:var(--verde);color:#062016;border-color:var(--verde)}
+  .slots{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}
+  .slot{border:2px dashed var(--line);border-radius:12px;padding:.55rem .6rem;min-height:66px;color:#4b5a70;font-size:.82rem;transition:.35s}
+  .slot b{display:block;font-size:.95rem}
+  .slot.on{border-style:solid;border-color:var(--verde);color:var(--ink);background:#10241c;animation:pop .45s}
+  .slot.roto{border-color:var(--rojo);background:#2a1214;color:var(--ink);animation:temblor .4s}
+  @keyframes pop{0%{transform:scale(.85)}60%{transform:scale(1.05)}100%{transform:scale(1)}}
+  @keyframes temblor{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+  .navegador{margin-top:.7rem;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+  .navegador .barra{background:var(--card2);padding:.3rem .6rem;font-family:var(--mono);font-size:.78rem;color:var(--mute)}
+  .navegador .pantalla{padding:.8rem;text-align:center;font-weight:600;min-height:52px;transition:.3s}
+  /* Panel de misión */
+  .mision{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:1rem}
+  .mision .fase{font-size:.8rem;color:var(--naranja);text-transform:uppercase;letter-spacing:.06em}
+  .mision h3{margin:.2rem 0 .4rem}
+  .mision .contexto{color:var(--mute);font-size:.95rem}
+  .ops{display:grid;gap:.45rem;margin:.8rem 0}
+  .ops button{text-align:left;background:#080b10;color:var(--ink);border:1px solid var(--line);font-family:var(--mono);font-weight:400;font-size:.85rem;white-space:pre-wrap}
+  .ops button:hover:not(:disabled){border-color:var(--azul)}
+  .ops button.bien{border-color:var(--verde);background:#0f2a1f}
+  .ops button.mal{border-color:var(--rojo);background:#2d1214}
+  .porque{border-radius:10px;padding:.7rem .9rem;font-size:.93rem;display:none}
+  .porque.ok{display:block;background:#10271d;border:1px solid #1f5a42}
+  .porque.no{display:block;background:#2b1416;border:1px solid #6b2a2e}
+  .term{background:#05070b;border:1px solid var(--line);border-radius:10px;font-family:var(--mono);font-size:.8rem;color:#a9b6cc;padding:.6rem .7rem;margin-top:.7rem;height:120px;overflow-y:auto;white-space:pre-wrap}
+  .term .p{color:var(--verde)}
+  .term .e{color:var(--rojo)}
+  .final{text-align:center;padding:1.2rem}
+  .final .rango{font-size:2.4rem}
+  .barraProg{height:8px;background:var(--card2);border-radius:999px;overflow:hidden;flex:1;min-width:120px}
+  .barraProg div{height:100%;width:0;background:linear-gradient(90deg,var(--naranja),var(--verde));transition:.4s}
+
+  footer{text-align:center;color:var(--mute);border-top:1px solid var(--line);padding:2rem 1rem;font-size:.9rem}
+</style>
+</head>
+<body>
+
+<!-- ============ PORTADA ============ -->
+<header class="hero">
+  <div>
+    <span class="tag">Sistemas Operativos · Tarea 1</span>
+    <h1>De tu PC <span>al servidor</span></h1>
+    <p>Qué significa publicar un sistema web en Ubuntu Server: qué pieza hace cada cosa, qué comandos se usan, por qué se hacen en ese orden y qué hacer cuando algo se rompe.</p>
+    <div class="viaje">
+      <div>💻<small>tu PC</small></div>
+      <div class="pkg">📦</div>
+      <div>🖥️<small>Ubuntu Server</small></div>
+      <div>🌍<small>cualquiera</small></div>
+    </div>
+    <button onclick="document.getElementById('juego').scrollIntoView()">Ir al juego 🎮</button>
+    <button class="sec" onclick="document.getElementById('que').scrollIntoView()">Empezar a leer</button>
+  </div>
+</header>
+
+<nav class="top">
+  <a href="#que">1 · Qué se construye</a>
+  <a href="#arquitectura">2 · Las piezas</a>
+  <a href="#antes">3 · Antes de empezar</a>
+  <a href="#etapas">4 · Las 10 etapas</a>
+  <a href="#servicio">5 · El archivo .service</a>
+  <a href="#labs">6 · Permisos y cron</a>
+  <a href="#retos">7 · Rompe y arregla</a>
+  <a href="#entrega">8 · Entrega</a>
+  <a class="juego" href="#juego">🎮 Juego</a>
+</nav>
+
+<main>
+
+<!-- ============ 1. QUÉ ============ -->
+<section id="que">
+  <h2><span class="n">01</span>Qué se construye</h2>
+  <p class="lead">Un sistema web sencillo, del tema que uno quiera (inventario, biblioteca, citas, quiz…). Lo importante no es que sea complejo, sino que <strong>funcione y quede bien desplegado</strong>. Marca los requisitos que ya cumple tu sistema:</p>
+  <div class="req" id="req"></div>
+  <p id="reqCuenta" style="color:var(--mute);margin-top:.6rem"></p>
+  <div class="grid" style="margin-top:1rem">
+    <div class="card">
+      <h3 style="margin-top:0">Estructura mínima</h3>
+<pre>miapp/
+├── app.py            ← app = Flask(__name__)
+├── requirements.txt  ← flask, gunicorn
+├── templates/        ← páginas HTML
+└── static/           ← CSS, imágenes, JS</pre>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0">Variables de entorno</h3>
+<pre>import os
+DATA_DIR = os.environ.get("DATA_DIR", ".")
+ADMIN_USER = os.environ.get("ADMIN_USER", "admin")
+ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD")
+DB_PATH = os.path.join(DATA_DIR, "data.db")</pre>
+      <p style="margin:0;color:var(--mute);font-size:.92rem">Así el mismo código funciona en tu PC (carpeta local) y en el servidor (<code>/var/lib/miapp</code>), y la contraseña nunca queda escrita en el código.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 2. ARQUITECTURA ============ -->
+<section id="arquitectura">
+  <h2><span class="n">02</span>Las piezas y el camino de una visita</h2>
+  <p class="lead">Toca cada pieza para ver qué hace. Una visita entra por la izquierda y llega hasta los datos.</p>
+  <div class="arq" id="arq"></div>
+  <div class="card" id="arqInfo">Toca una pieza.</div>
+  <div class="grid" style="margin-top:1rem">
+    <div class="card"><div class="icono">⚙️</div><b>systemd</b><p style="margin:.3rem 0 0;color:var(--mute)">El vigilante. Arranca la app al encender la VM y la revive si muere.</p></div>
+    <div class="card"><div class="icono">👤</div><b>Usuario del servicio</b><p style="margin:.3rem 0 0;color:var(--mute)">La app corre con su propio usuario sin login y con el mínimo de permisos.</p></div>
+    <div class="card"><div class="icono">⏰</div><b>cron</b><p style="margin:.3rem 0 0;color:var(--mute)">Ejecuta la copia de seguridad todos los días sin que nadie lo haga a mano.</p></div>
+  </div>
+</section>
+
+<!-- ============ 3. ANTES ============ -->
+<section id="antes">
+  <h2><span class="n">03</span>Antes de empezar</h2>
+  <div class="grid">
+    <div class="card"><div class="icono">📸</div><b>Instantánea de la VM</b><p style="margin:.3rem 0 0;color:var(--mute)">VirtualBox → Máquina → Tomar instantánea. Si algo se rompe, vuelves al punto inicial.</p></div>
+    <div class="card"><div class="icono">🔌</div><b>Adaptador puente</b><p style="margin:.3rem 0 0;color:var(--mute)">La VM toma una IP de tu misma red y la puedes abrir desde el navegador del PC.</p></div>
+    <div class="card"><div class="icono">🏷️</div><b>Cambia <code>miapp</code></b><p style="margin:.3rem 0 0;color:var(--mute)">Por el nombre corto de tu proyecto, en minúsculas y sin espacios. Siempre igual.</p></div>
+    <div class="card"><div class="icono">🔑</div><b>sudo no muestra nada</b><p style="margin:.3rem 0 0;color:var(--mute)">Al escribir la contraseña no aparecen ni asteriscos. Es normal.</p></div>
+  </div>
+</section>
+
+<!-- ============ 4. ETAPAS ============ -->
+<section id="etapas">
+  <h2><span class="n">04</span>Las 10 etapas</h2>
+  <p class="lead">Cada etapa deja algo funcionando y se comprueba antes de pasar a la siguiente.</p>
+  <div class="linea" id="linea"></div>
+</section>
+
+<!-- ============ 5. SERVICIO ============ -->
+<section id="servicio">
+  <h2><span class="n">05</span>El archivo <code>.service</code>, línea por línea</h2>
+  <p class="lead">Es el corazón del despliegue. Toca una línea para ver qué hace.</p>
+  <div class="anotado">
+    <div class="codigo" id="codigo"></div>
+    <div><div class="card" id="expl">Toca una línea resaltable del archivo.</div></div>
+  </div>
+  <div class="clave"><b>Dato clave:</b> Gunicorn escucha en <code>127.0.0.1:8000</code>, es decir, solo dentro de la VM. Desde fuera se entra únicamente por nginx en el puerto 80.</div>
+</section>
+
+<!-- ============ 6. LABS ============ -->
+<section id="labs">
+  <h2><span class="n">06</span>Mini laboratorios</h2>
+  <p class="lead">Dos cosas que siempre confunden: los números de <code>chmod</code> y los asteriscos de <code>cron</code>.</p>
+
+  <div class="lab">
+    <h3>🔐 Calculadora de permisos</h3>
+    <div class="bits" id="bits"><span></span><span style="text-align:center;color:var(--mute);font-size:.8rem">r = 4</span><span style="text-align:center;color:var(--mute);font-size:.8rem">w = 2</span><span style="text-align:center;color:var(--mute);font-size:.8rem">x = 1</span></div>
+    <p>chmod <span class="big" id="oct">000</span> → <code id="sym">---------</code></p>
+    <p id="permTxt" style="color:var(--mute)"></p>
+    <p style="font-size:.9rem">Prueba: <button class="sec" data-p="700">700 (datos)</button> <button class="sec" data-p="640">640 (.env)</button> <button class="sec" data-p="755">755 (script)</button></p>
+  </div>
+
+  <div class="lab">
+    <h3>⏰ Traductor de cron</h3>
+    <div class="cron">
+      <input id="c0" value="30"><input id="c1" value="2"><input id="c2" value="*"><input id="c3" value="*"><input id="c4" value="*">
+      <span>minuto</span><span>hora</span><span>día</span><span>mes</span><span>día semana</span>
+    </div>
+    <p>En palabras: <b id="cronTxt"></b></p>
+    <pre id="cronLinea"></pre>
+    <p style="color:var(--mute);font-size:.9rem;margin:0">En <code>/etc/cron.d/</code> va además el <b>usuario</b> que ejecuta el comando, después de los 5 campos.</p>
+  </div>
+</section>
+
+<!-- ============ 7. RETOS ============ -->
+<section id="retos">
+  <h2><span class="n">07</span>Rompe y arregla</h2>
+  <p class="lead">Con la instantánea tomada, se rompe algo a propósito para aprender a leer los síntomas.</p>
+  <div class="card" style="overflow-x:auto">
+    <table>
+      <thead><tr><th>Qué rompo</th><th>Síntoma</th><th>Dónde miro</th><th>Arreglo</th></tr></thead>
+      <tbody>
+        <tr><td><code>sudo systemctl stop miapp</code></td><td><b>502 Bad Gateway</b>: nginx vive, pero no hay app detrás</td><td><code>systemctl status miapp</code></td><td><code>systemctl start miapp</code></td></tr>
+        <tr><td>Quitar permisos a <code>/var/lib/miapp</code></td><td>La app no abre la base, 502 o error</td><td><code>journalctl -u miapp</code> → <i>Permission denied</i></td><td><code>chown miapp:miapp</code> + <code>chmod 700</code></td></tr>
+        <tr><td>Escribir mal una línea de nginx</td><td>El cambio no se puede aplicar</td><td><code>sudo nginx -t</code> dice archivo y línea</td><td>Corregir y volver a probar</td></tr>
+        <tr><td>Borrar <code>ufw allow 80/tcp</code></td><td>La página se queda cargando (<b>timeout</b>)</td><td><code>sudo ufw status verbose</code></td><td><code>sudo ufw allow 80/tcp</code></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="clave"><b>Regla de oro:</b> <b>502</b> quiere decir que nginx está bien y la app no. <b>Timeout</b> apunta al firewall. Y si nada tiene sentido, lee <code>journalctl</code>.</div>
+</section>
+
+<!-- ============ 8. ENTREGA ============ -->
+<section id="entrega">
+  <h2><span class="n">08</span>Qué se entrega y cómo se evalúa</h2>
+  <div class="grid">
+    <div class="card">
+      <h3 style="margin-top:0">📷 Capturas (con tu nombre como admin)</h3>
+      <ol style="margin:0;padding-left:1.2rem">
+        <li><code>systemctl status miapp</code> → active (running)</li>
+        <li><code>sudo ufw status verbose</code> → solo 22 y 80</li>
+        <li><code>ls -ld /var/lib/miapp</code></li>
+        <li><code>ls -lh /var/backups/miapp</code></li>
+        <li>El sistema con la IP en la barra de direcciones</li>
+        <li>Tras <code>sudo reboot</code>: sigue funcionando y con datos</li>
+      </ol>
+      <p style="color:var(--mute);margin-bottom:0">Además el <code>.zip</code> del código y un párrafo explicando el sistema.</p>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0">✅ Criterios</h3>
+      <table>
+        <tr><td>Buenas prácticas</td><td>Contraseña en variable de entorno</td></tr>
+        <tr><td>Despliegue</td><td>Servicio, nginx, firewall, usuario y permisos</td></tr>
+        <tr><td>Copias</td><td>Script y tarea programada</td></tr>
+        <tr><td>Prueba final</td><td>Sobrevive al reinicio con sus datos</td></tr>
+        <tr><td>Evidencias</td><td>Capturas completas</td></tr>
+        <tr><td>Informe y retos</td><td>Preguntas y retos resueltos</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ============ JUEGO ============ -->
+<section id="juego">
+  <h2><span class="n">🎮</span>Juego: Sysadmin por un día</h2>
+  <p class="lead">Tienes una VM recién instalada y una app que publicar. En cada misión elige el comando correcto y mira cómo se arma tu servidor. Si te equivocas pierdes un ❤️, pero siempre se explica por qué. Al final, el servidor empieza a fallar y tienes que diagnosticarlo.</p>
+  <div class="marco">
+    <div class="hud">
+      <span class="pill" id="hVidas">❤️❤️❤️</span>
+      <span class="pill" id="hPuntos">⭐ 0 pts</span>
+      <span class="pill" id="hMision">Misión 1</span>
+      <div class="barraProg"><div id="hBarra"></div></div>
+    </div>
+    <div class="tablero">
+      <div>
+        <div class="vm" id="vm">
+          <div class="muro" id="muro"></div>
+          <div class="puertos"><span id="p22">22</span><span id="p80">80</span><span id="p8000">8000</span></div>
+          <div class="slots">
+            <div class="slot" id="s-paquetes"><b>📦 Programas</b>python3, nginx, sqlite3, ufw</div>
+            <div class="slot" id="s-usuario"><b>👤 Usuario miapp</b>sin login</div>
+            <div class="slot" id="s-datos"><b>🗄️ /var/lib/miapp</b>datos (700)</div>
+            <div class="slot" id="s-codigo"><b>📁 /opt/miapp</b>código + venv</div>
+            <div class="slot" id="s-servicio"><b>⚙️ miapp.service</b>gunicorn :8000</div>
+            <div class="slot" id="s-nginx"><b>🚪 nginx</b>:80 → :8000</div>
+            <div class="slot" id="s-ufw"><b>🧱 Firewall</b>22 y 80</div>
+            <div class="slot" id="s-cron"><b>⏰ Respaldo</b>02:30 diario</div>
+          </div>
+          <div class="navegador">
+            <div class="barra">🌐 http://IP-DE-SU-VM</div>
+            <div class="pantalla" id="pantalla">No se puede acceder a este sitio</div>
+          </div>
+        </div>
+      </div>
+      <div class="mision" id="mision"></div>
+    </div>
+    <div class="term" id="term"></div>
+  </div>
+</section>
+
+</main>
+
+<footer>Juan Alejandro Bravo Peñarreta · Sistemas Operativos · Diciembre 2026<br>Basado en la práctica “Publica tu propio sistema en un servidor Ubuntu”.</footer>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = t => t.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+
+/* ---------- 1. Requisitos ---------- */
+(() => {
+  const r = ["Python con Flask y SQLite","Datos guardados en SQLite del servidor","Al menos dos tablas relacionadas","CRUD completo de una tabla","Zona de administrador con login","Contraseña desde ADMIN_USER / ADMIN_PASSWORD","Ruta /api/health → {\"ok\": true}","Carpeta de datos desde DATA_DIR","requirements.txt con flask y gunicorn","Interfaz clara en celular y PC"];
+  const c = $('#req');
+  r.forEach(t => { const l = document.createElement('label'); l.innerHTML = `<input type="checkbox"><span>${esc(t)}</span>`; c.appendChild(l); });
+  const cuenta = () => { const n = c.querySelectorAll('input:checked').length; $('#reqCuenta').textContent = n === r.length ? '🎉 10 de 10: tu sistema está listo para desplegarse.' : `${n} de ${r.length} requisitos cumplidos.`; };
+  c.addEventListener('change', cuenta); cuenta();
+})();
+
+/* ---------- 2. Arquitectura ---------- */
+(() => {
+  const p = [
+    ["🌐","Navegador","tu PC","El usuario escribe la IP de la VM. La petición sale al puerto 80."],
+    ["🧱","UFW","firewall","Revisa la petición: solo deja pasar los puertos permitidos (22 para SSH y 80 para la web). Todo lo demás se descarta sin responder."],
+    ["🚪","nginx","puerto 80","La puerta de entrada. Recibe la visita y, como proxy inverso, la reenvía a la app en 127.0.0.1:8000. También deja un registro en /var/log/nginx/access.log."],
+    ["🦄","Gunicorn","127.0.0.1:8000","El servidor de producción para Python. Mantiene varios workers listos para atender. Solo escucha dentro de la VM."],
+    ["🐍","Flask","app.py","Tu código. Decide qué página mostrar, valida el login y habla con la base de datos."],
+    ["🗄️","SQLite","/var/lib/miapp/data.db","El archivo de la base de datos. Vive en una carpeta que solo el usuario miapp puede abrir."]
+  ];
+  const c = $('#arq');
+  p.forEach((x, i) => {
+    if (i) { const f = document.createElement('span'); f.className = 'flecha'; f.textContent = '➜'; c.appendChild(f); }
+    const d = document.createElement('div'); d.className = 'pieza'; d.innerHTML = `<div class="icono">${x[0]}</div><b>${x[1]}</b><small>${x[2]}</small>`;
+    d.onclick = () => { c.querySelectorAll('.pieza').forEach(e => e.classList.remove('sel')); d.classList.add('sel'); $('#arqInfo').innerHTML = `<b>${x[0]} ${x[1]}</b><br>${esc(x[3])}`; };
+    c.appendChild(d);
+  });
+})();
+
+/* ---------- 4. Etapas ---------- */
+const ETAPAS = [
+  ["Instalar los programas","apt trae todo lo necesario",
+   "sudo apt update\nsudo apt install -y python3 python3-venv nginx sqlite3 ufw curl unzip",
+   "<code>update</code> actualiza la lista de paquetes e <code>install</code> los instala. <code>-y</code> responde que sí a todo.",
+   "Abre <code>http://IP-DE-SU-VM</code>: tiene que salir <b>Welcome to nginx!</b>"],
+  ["Usuario del servicio, carpetas y permisos","mínimo privilegio",
+   "sudo useradd --system --home-dir /opt/miapp --shell /usr/sbin/nologin miapp\nsudo mkdir -p /opt/miapp /var/lib/miapp /var/backups/miapp\nsudo chown -R miapp:miapp /var/lib/miapp /var/backups/miapp\nsudo chmod 700 /var/lib/miapp",
+   "Cada servicio corre con su propio usuario. <code>nologin</code> impide abrir una terminal con esa cuenta, y <code>700</code> deja los datos solo para su dueño.",
+   "<code>ls -ld /var/lib/miapp</code> → <code>drwx------ miapp miapp</code>"],
+  ["Llevar el proyecto a la VM","scp viaja por SSH",
+   "# En PowerShell del PC\nscp miapp.zip SU_USUARIO@IP-DE-SU-VM:~/\n# En la VM\nunzip miapp.zip\nsudo cp -r miapp/* /opt/miapp/",
+   "<code>scp</code> copia archivos usando SSH (puerto 22). El código va a <code>/opt/miapp</code>.",
+   "<code>ls -l /opt/miapp</code> muestra app.py, requirements.txt, templates y static"],
+  ["Entorno virtual y primera ejecución","aislar librerías",
+   "cd /opt/miapp\nsudo python3 -m venv venv\nsudo ./venv/bin/pip install -r requirements.txt\nsudo chown -R root:miapp /opt/miapp\nsudo chmod -R u=rwX,g=rX,o= /opt/miapp\nsudo -u miapp env DATA_DIR=/var/lib/miapp ADMIN_PASSWORD=cambiame /opt/miapp/venv/bin/python /opt/miapp/app.py",
+   "El venv separa las librerías de la app del Python del sistema. Se prueba como el usuario <code>miapp</code>. Es solo un servidor de desarrollo: se cae al cerrar la terminal.",
+   "<code>http://IP:5000</code> abre, y <code>ss -tlnp | grep 5000</code> muestra el puerto"],
+  ["Convertir la app en servicio","systemd la mantiene viva",
+   "sudo nano /etc/miapp.env          # DATA_DIR, ADMIN_USER, ADMIN_PASSWORD\nsudo chown root:miapp /etc/miapp.env\nsudo chmod 640 /etc/miapp.env\nsudo nano /etc/systemd/system/miapp.service\nsudo systemctl daemon-reload\nsudo systemctl enable --now miapp",
+   "La contraseña vive en <code>/etc/miapp.env</code> (640: root escribe y el grupo lee). El servicio arranca solo, se reinicia si falla y deja registros.",
+   "<code>curl http://127.0.0.1:8000/api/health</code> → <code>{\"ok\": true}</code>"],
+  ["nginx como puerta de entrada","proxy inverso",
+   "sudo nano /etc/nginx/sites-available/miapp\nsudo ln -s /etc/nginx/sites-available/miapp /etc/nginx/sites-enabled/miapp\nsudo rm /etc/nginx/sites-enabled/default\nsudo nginx -t\nsudo systemctl reload nginx",
+   "nginx recibe en el 80 y reenvía al 8000. El sitio se activa con un <b>enlace simbólico</b>. <code>nginx -t</code> revisa la sintaxis <i>antes</i> de aplicar.",
+   "<code>http://IP-DE-SU-VM</code> ya muestra tu sistema"],
+  ["Firewall","solo lo necesario",
+   "sudo ufw allow 22/tcp\nsudo ufw allow 80/tcp\nsudo ufw enable\nsudo ufw status verbose",
+   "Primero el 22, o te quedas sin SSH. Después el 80 para la web, y recién ahí se activa.",
+   "<code>ufw status verbose</code> → active, 22/tcp y 80/tcp ALLOW"],
+  ["Registros y monitoreo","ver lo que pasa",
+   "sudo tail -f /var/log/nginx/access.log\njournalctl -u miapp -f\ntop",
+   "Cada visita aparece en el log de nginx, y lo que imprime la app, en el diario de systemd.",
+   "Abre la página y mira cómo aparece la visita en vivo"],
+  ["Copias de seguridad con cron","automatizar",
+   "sudo nano /usr/local/bin/miapp-backup\nsudo chmod +x /usr/local/bin/miapp-backup\nsudo -u miapp /usr/local/bin/miapp-backup\necho '30 2 * * * miapp /usr/local/bin/miapp-backup 2>&1 | logger -t miapp-backup' | sudo tee /etc/cron.d/miapp-backup",
+   "<code>sqlite3 .backup</code> copia la base aunque esté en uso, y se borran las copias de más de 7 días. Se usa <code>| sudo tee</code> porque en <code>sudo echo &gt; archivo</code> la redirección la hace tu usuario normal, no root.",
+   "<code>ls -lh /var/backups/miapp</code> muestra al menos una copia"],
+  ["La prueba final","reiniciar",
+   "sudo reboot\n# al volver:\nsystemctl is-active miapp nginx",
+   "Un servidor de verdad sobrevive al reinicio: todo arranca solo y los datos siguen ahí.",
+   "<code>active active</code>, y la página abre con los datos de antes"]
+];
+(() => {
+  const l = $('#linea');
+  ETAPAS.forEach((e, i) => {
+    const d = document.createElement('div'); d.className = 'etapa'; d.dataset.n = i + 1;
+    const cmd = esc(e[2]).replace(/(#.*)$/gm, '<span style="color:#6b7a92">$1</span>');
+    d.innerHTML = `<details><summary>${e[0]}<em>· ${e[1]}</em></summary><div class="in"><pre>${cmd}</pre><p>${e[3]}</p><p style="margin:0">✅ <b>Compruébalo:</b> ${e[4]}</p></div></details>`;
+    l.appendChild(d);
+  });
+})();
+
+/* ---------- 5. Servicio anotado ---------- */
+(() => {
+  const L = [
+    ["[Unit]","Sección con la descripción del servicio y sus dependencias.","s"],
+    ["Description=Mi aplicacion web","El nombre que verás en systemctl status."],
+    ["After=network.target","Arranca después de que la red esté lista: sin red no tiene sentido levantar una web."],
+    ["",""],
+    ["[Service]","Sección con cómo se ejecuta el proceso.","s"],
+    ["User=miapp","Quién corre el programa: el usuario de servicio, nunca root. Si la app tuviera un fallo, el atacante solo tendría los permisos de miapp."],
+    ["Group=miapp","El grupo del proceso, el mismo que puede leer /etc/miapp.env (modo 640)."],
+    ["WorkingDirectory=/opt/miapp","La carpeta desde donde se ejecuta. Ahí Gunicorn encuentra app.py."],
+    ["EnvironmentFile=/etc/miapp.env","De aquí salen DATA_DIR, ADMIN_USER y ADMIN_PASSWORD. Por esto la contraseña no está en el código."],
+    ["ExecStart=/opt/miapp/venv/bin/gunicorn --workers 2 --bind 127.0.0.1:8000 app:app","El comando que arranca la app: Gunicorn del venv con 2 workers, escuchando solo en 127.0.0.1:8000. app:app significa «del archivo app.py, el objeto app»."],
+    ["Restart=always","Si el proceso muere (aunque sea con kill -9), systemd lo levanta otra vez. Por eso en el ejercicio el PID cambia."],
+    ["RestartSec=3","Espera 3 segundos antes de reiniciarlo."],
+    ["NoNewPrivileges=true","El proceso no puede ganar más privilegios (por ejemplo, usando sudo)."],
+    ["ProtectSystem=strict","Todo el sistema de archivos queda en solo lectura para el servicio…"],
+    ["ReadWritePaths=/var/lib/miapp","…excepto esta carpeta. Es el único lugar donde la app puede escribir."],
+    ["",""],
+    ["[Install]","Sección con cuándo se activa al encender.","s"],
+    ["WantedBy=multi-user.target","Que arranque en el arranque normal del servidor. Lo usa systemctl enable."]
+  ];
+  const c = $('#codigo');
+  L.forEach(([t, e, s]) => {
+    const d = document.createElement('div'); d.textContent = t || ' ';
+    if (s) d.className = 's';
+    if (e) { d.dataset.e = e; d.onclick = () => { c.querySelectorAll('.sel').forEach(x => x.classList.remove('sel')); d.classList.add('sel'); $('#expl').innerHTML = `<code>${esc(t)}</code><p style="margin:.6rem 0 0">${esc(e)}</p>`; }; }
+    c.appendChild(d);
+  });
+})();
+
+/* ---------- 6. Labs ---------- */
+(() => {
+  const quien = ['dueño','grupo','otros'], val = [4,2,1], let_ = 'rwx';
+  let m = [[0,0,0],[0,0,0],[0,0,0]];
+  const c = $('#bits'), btns = [];
+  quien.forEach((q, f) => {
+    const s = document.createElement('span'); s.textContent = q; s.style.paddingRight = '.6rem'; c.appendChild(s);
+    val.forEach((v, k) => { const b = document.createElement('button'); b.className = 'bit'; b.textContent = let_[k]; b.onclick = () => { m[f][k] ^= 1; pinta(); }; c.appendChild(b); btns.push([b, f, k]); });
+  });
+  const nombres = {r:'leer', w:'escribir', x:'entrar/ejecutar'};
+  const pinta = () => {
+    btns.forEach(([b, f, k]) => b.classList.toggle('on', !!m[f][k]));
+    $('#oct').textContent = m.map(f => f.reduce((s, b, k) => s + b * val[k], 0)).join('');
+    $('#sym').textContent = m.map(f => f.map((b, k) => b ? let_[k] : '-').join('')).join('');
+    $('#permTxt').textContent = quien.map((q, f) => { const p = m[f].map((b, k) => b ? nombres[let_[k]] : null).filter(Boolean); return `${q}: ${p.length ? p.join(', ') : 'nada'}`; }).join(' · ');
+  };
+  document.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { m = b.dataset.p.split('').map(n => val.map(v => (n & v) ? 1 : 0)); pinta(); });
+  pinta();
+
+  const dias = ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+  const meses = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+  const tr = () => {
+    const [mi, h, d, me, ds] = [0,1,2,3,4].map(i => $('#c' + i).value.trim() || '*');
+    const parte = (v, unidad, fmt) => v === '*' ? null : v.startsWith('*/') ? `cada ${v.slice(2)} ${unidad}` : fmt(v);
+    let t;
+    if (mi === '*' && h === '*') t = 'cada minuto';
+    else if (h === '*') t = mi.startsWith('*/') ? `cada ${mi.slice(2)} minutos` : `en el minuto ${mi} de cada hora`;
+    else if (h.startsWith('*/')) t = `cada ${h.slice(2)} horas, en el minuto ${mi}`;
+    else t = `a las ${h.padStart(2,'0')}:${mi === '*' ? 'cada minuto' : mi.padStart(2,'0')}`;
+    const extra = [parte(d, 'días', v => `el día ${v} del mes`), parte(me, 'meses', v => `en ${meses[+v - 1] || 'mes ' + v}`), parte(ds, 'días', v => `los ${dias[+v % 7] || v}`)].filter(Boolean);
+    $('#cronTxt').textContent = t + (extra.length ? ', ' + extra.join(', ') : ', todos los días');
+    $('#cronLinea').textContent = `${mi} ${h} ${d} ${me} ${ds} miapp /usr/local/bin/miapp-backup`;
+  };
+  [0,1,2,3,4].forEach(i => $('#c' + i).addEventListener('input', tr)); tr();
+})();
+
+/* ================= JUEGO ================= */
+(() => {
+  // Cada misión: texto, opciones [comando, correcta, explicación], efecto visual al acertar, salida de terminal
+  const CONSTRUIR = [
+    { t:"La VM está vacía", c:"Acabas de instalar Ubuntu Server. Antes que nada, necesitas los programas: Python, nginx, SQLite y el firewall.",
+      o:[["sudo apt install python3 python3-venv nginx sqlite3 ufw",1,"apt instala paquetes desde los repositorios de Ubuntu. En la práctica se hace antes <code>apt update</code> para tener la lista al día."],
+         ["pip install nginx",0,"pip instala librerías de Python, no programas del sistema como nginx."],
+         ["sudo systemctl start python",0,"systemctl maneja servicios que ya existen. Primero hay que instalarlos."]],
+      fx:()=>{on('s-paquetes'); pant('Welcome to nginx!','#1a2a1a')}, out:"Setting up nginx (1.24.0) ...\nSetting up sqlite3 ...\nSetting up ufw ..." },
+    { t:"¿Quién va a correr la app?", c:"La app no debe correr como root ni como tu usuario. Crea un usuario de sistema solo para ella.",
+      o:[["sudo useradd --system --shell /usr/sbin/nologin miapp",1,"Un usuario de sistema y sin shell: nadie puede iniciar sesión con él. Si la app tuviera una falla, el daño queda limitado a lo que ese usuario puede tocar."],
+         ["sudo adduser miapp sudo",0,"Eso le daría permisos de administrador. Justo lo contrario del mínimo privilegio."],
+         ["sudo su miapp",0,"su cambia a un usuario que ya existe. Primero hay que crearlo."]],
+      fx:()=>on('s-usuario'), out:"$ id miapp\nuid=998(miapp) gid=998(miapp) groups=998(miapp)" },
+    { t:"Una caja fuerte para los datos", c:"La carpeta /var/lib/miapp guardará la base de datos. Solo el usuario miapp debería poder entrar.",
+      o:[["sudo chmod 777 /var/lib/miapp",0,"777 deja que cualquier usuario lea y modifique la base de datos. Es muy peligroso."],
+         ["sudo chown miapp:miapp /var/lib/miapp && sudo chmod 700 /var/lib/miapp",1,"chown hace dueño a miapp y 700 = rwx para el dueño, nada para el grupo ni para los demás."],
+         ["sudo chmod 400 /var/lib/miapp",0,"400 es solo lectura: la app no podría escribir en la base ni entrar a la carpeta."]],
+      fx:()=>on('s-datos'), out:"drwx------ 2 miapp miapp 4096 dic 14 10:12 /var/lib/miapp" },
+    { t:"Llevar el código", c:"El código ya está en /opt/miapp. Hay que instalar Flask y Gunicorn sin ensuciar el Python del sistema.",
+      o:[["sudo pip install flask gunicorn --break-system-packages",0,"Instala en el Python del sistema, y eso puede romper paquetes de Ubuntu. Para eso existe el entorno virtual."],
+         ["sudo python3 -m venv venv && sudo ./venv/bin/pip install -r requirements.txt",1,"El venv aísla las librerías de esta app. requirements.txt dice exactamente cuáles instalar."],
+         ["sudo apt install flask-gunicorn",0,"No existe ese paquete. Las librerías de la app se instalan con pip dentro del venv."]],
+      fx:()=>on('s-codigo'), out:"Successfully installed flask-3.1 gunicorn-23.0 ..." },
+    { t:"Que no dependa de tu terminal", c:"Con <code>python app.py</code> la app se cae al cerrar la terminal. Ya escribiste /etc/systemd/system/miapp.service. ¿Cómo lo activas para que arranque ahora y en cada encendido?",
+      o:[["sudo systemctl start miapp",0,"start la arranca ahora, pero no en el próximo encendido. Después del reboot no estaría."],
+         ["nohup python app.py &",0,"Sigue sin vigilante: si se cae, nadie la levanta, y tras un reinicio no arranca sola."],
+         ["sudo systemctl daemon-reload && sudo systemctl enable --now miapp",1,"daemon-reload lee el archivo nuevo, y enable --now la activa en cada arranque y además la inicia ya."]],
+      fx:()=>{on('s-servicio');port('p8000')}, out:"Created symlink ... miapp.service\n$ curl 127.0.0.1:8000/api/health\n{\"ok\": true}" },
+    { t:"Abrir la puerta 80", c:"Gunicorn solo escucha en 127.0.0.1:8000. Creaste el sitio de nginx en sites-available. Actívalo de forma segura.",
+      o:[["sudo ln -s /etc/nginx/sites-available/miapp /etc/nginx/sites-enabled/ && sudo nginx -t && sudo systemctl reload nginx",1,"El enlace simbólico activa el sitio, nginx -t revisa la sintaxis antes de aplicar y reload lo aplica sin cortar conexiones."],
+         ["sudo systemctl reload nginx",0,"Si el sitio no está en sites-enabled, nginx no lo carga. Y sin nginx -t podrías aplicar un error."],
+         ["Cambiar Gunicorn a --bind 0.0.0.0:80",0,"Expone Gunicorn directo a internet y tendría que correr como root para usar el 80. Para eso está nginx."]],
+      fx:()=>{on('s-nginx');port('p80');pant('✅ Tu sistema','#12301f')}, out:"nginx: configuration file /etc/nginx/nginx.conf test is successful" },
+    { t:"Cerrar todo lo demás", c:"Hay que activar el firewall con solo SSH y web. Estás conectado por SSH.",
+      o:[["sudo ufw enable && sudo ufw allow 80/tcp",0,"💀 Activaste el firewall sin permitir antes el 22: tu sesión SSH se corta y te quedas fuera de tu propia VM."],
+         ["sudo ufw allow 22/tcp && sudo ufw allow 80/tcp && sudo ufw enable",1,"Primero el 22, para no perder SSH, luego el 80 y recién entonces enable. El 8000 queda cerrado desde afuera."],
+         ["sudo ufw allow 8000/tcp && sudo ufw enable",0,"El 8000 no se debe abrir, porque Gunicorn está detrás de nginx. Y además te quedas sin SSH."]],
+      fx:()=>{on('s-ufw');port('p22');$('#muro').classList.add('on')}, out:"Firewall is active and enabled on system startup\n22/tcp ALLOW IN  Anywhere\n80/tcp ALLOW IN  Anywhere" },
+    { t:"El plan B", c:"Quieres una copia de la base todos los días a las 02:30, ejecutada por el usuario miapp. ¿Qué línea va en /etc/cron.d/miapp-backup?",
+      o:[["2 30 * * * miapp /usr/local/bin/miapp-backup",0,"Los campos están al revés: el primero es el minuto y el segundo la hora. Esto corre a las 30:02, que no existe."],
+         ["30 2 * * * miapp /usr/local/bin/miapp-backup",1,"minuto 30, hora 2, cualquier día, mes y día de la semana. En /etc/cron.d el sexto campo es el usuario."],
+         ["* * * * * root /usr/local/bin/miapp-backup",0,"Haría una copia cada minuto y como root. Llenaría el disco y no respeta el mínimo privilegio."]],
+      fx:()=>on('s-cron'), out:"$ ls -lh /var/backups/miapp\n-rw-r--r-- 1 miapp miapp 24K dic 14 02:30 data-2026-12-14_0230.db" },
+    { t:"La prueba final", c:"Todo funciona. ¿Cómo demuestras que es un servidor de verdad?",
+      o:[["Cerrar la terminal y esperar",0,"No demuestra nada sobre el arranque. La prueba es reiniciar la máquina completa."],
+         ["sudo reboot y luego systemctl is-active miapp nginx",1,"Si después del reinicio los dos servicios están active y los datos siguen ahí, el despliegue está completo."],
+         ["sudo systemctl restart nginx",0,"Solo reinicia nginx. No prueba que la app arranque sola ni que los datos persistan."]],
+      fx:()=>{flash();setTimeout(()=>pant('✅ Tu sistema (datos intactos tras el reboot)','#12301f'),700)}, out:"$ systemctl is-active miapp nginx\nactive\nactive" }
+  ];
+  const ROMPER = [
+    { t:"🚨 Incidente 1", c:"Un usuario reporta que la página muestra <b>502 Bad Gateway</b>. ¿Qué revisas primero?", roto:'s-servicio', p:'502 Bad Gateway', pc:'#3a1416',
+      o:[["sudo ufw status verbose",0,"Si fuera el firewall no llegaría ni a nginx: habría timeout. El 502 lo genera nginx mismo."],
+         ["systemctl status miapp",1,"502 significa que nginx no pudo hablar con la app. status muestra <i>inactive (dead)</i>: alguien la detuvo. Se arregla con <code>sudo systemctl start miapp</code>."],
+         ["sudo nginx -t",0,"nginx está respondiendo, así que su configuración funciona. El problema está detrás de él."]],
+      out:"○ miapp.service - Mi aplicacion web\n     Active: inactive (dead)\n$ sudo systemctl start miapp   ✔" },
+    { t:"🚨 Incidente 2", c:"El servicio se reinicia en bucle. Alguien tocó los permisos de la carpeta de datos. ¿Dónde ves el error exacto?", roto:'s-datos', p:'502 Bad Gateway', pc:'#3a1416',
+      o:[["journalctl -u miapp -n 20",1,"El diario muestra <i>sqlite3.OperationalError: unable to open database file</i> o <i>Permission denied</i>. Se arregla con <code>chown miapp:miapp</code> y <code>chmod 700</code>."],
+         ["sudo tail /var/log/nginx/access.log",0,"El access.log solo registra las visitas. El error de la app está en el diario de systemd."],
+         ["top",0,"top muestra procesos y CPU, no mensajes de error."]],
+      out:"miapp gunicorn: sqlite3.OperationalError: unable to open database file\n$ sudo chown miapp:miapp /var/lib/miapp && sudo chmod 700 /var/lib/miapp   ✔" },
+    { t:"🚨 Incidente 3", c:"Editaste el sitio de nginx y al recargar no pasa nada. ¿Qué comando te dice la línea con el error?", roto:'s-nginx', p:'✅ Tu sistema (con la config anterior)', pc:'#2a2412',
+      o:[["sudo nginx -t",1,"nginx -t valida la sintaxis y señala archivo y línea, por ejemplo <i>unexpected \"}\" in /etc/nginx/sites-enabled/miapp:9</i>. Corriges y vuelves a probar."],
+         ["sudo systemctl restart nginx",0,"Con un error de sintaxis, el restart falla y tumba la web por completo. Primero hay que validar."],
+         ["sudo rm /etc/nginx/sites-enabled/miapp",0,"Eso desactiva tu sitio. Rompe más de lo que arregla."]],
+      out:"nginx: [emerg] unexpected \"}\" in /etc/nginx/sites-enabled/miapp:9\nnginx: configuration file test failed" },
+    { t:"🚨 Incidente 4", c:"Desde tu PC la página se queda <b>cargando hasta dar timeout</b>. Dentro de la VM, <code>curl localhost</code> funciona.", roto:'s-ufw', p:'⏳ ERR_CONNECTION_TIMED_OUT', pc:'#3a1416',
+      o:[["sudo systemctl restart miapp",0,"Si la app estuviera caída, nginx respondería 502. Aquí no responde nadie desde afuera."],
+         ["sudo ufw status verbose",1,"Falta la regla 80/tcp: el firewall descarta los paquetes en silencio y por eso hay timeout. Se arregla con <code>sudo ufw allow 80/tcp</code>."],
+         ["journalctl -u miapp",0,"La app funciona (curl localhost responde). El bloqueo está antes de llegar a la VM."]],
+      out:"Status: active\n22/tcp ALLOW IN Anywhere\n$ sudo ufw allow 80/tcp   ✔" }
+  ];
+  const TODAS = [...CONSTRUIR.map(m => ({...m, fase:'Fase 1 · Construye el servidor'})), ...ROMPER.map(m => ({...m, fase:'Fase 2 · Rompe y arregla'}))];
+
+  let i, vidas, pts, errEnMision, bloqueado;
+  const on = id => { const e = document.getElementById(id); e.classList.remove('roto'); e.classList.add('on'); };
+  const port = id => document.getElementById(id).classList.add('abierto');
+  const pant = (t, c) => { const p = $('#pantalla'); p.textContent = t; p.style.background = c || ''; };
+  const flash = () => { const v = $('#vm'); v.style.opacity = .15; pant('🔄 Reiniciando…'); setTimeout(() => v.style.opacity = 1, 650); };
+  const term = (t, cls) => { const d = document.createElement('div'); if (cls) d.className = cls; d.textContent = t; $('#term').appendChild(d); $('#term').scrollTop = 1e6; };
+  const hud = () => {
+    $('#hVidas').textContent = '❤️'.repeat(vidas) + '🖤'.repeat(3 - vidas);
+    $('#hPuntos').textContent = `⭐ ${pts} pts`;
+    $('#hMision').textContent = i < TODAS.length ? `Misión ${i + 1}/${TODAS.length}` : 'Fin';
+    $('#hBarra').style.width = (i / TODAS.length * 100) + '%';
+  };
+
+  const mostrar = () => {
+    hud(); errEnMision = 0; bloqueado = false;
+    if (vidas <= 0) return fin(false);
+    if (i >= TODAS.length) return fin(true);
+    const m = TODAS[i];
+    if (m.roto) { document.getElementById(m.roto).classList.add('roto'); pant(m.p, m.pc); }
+    const ops = [...m.o].sort(() => Math.random() - .5);
+    $('#mision').innerHTML = `<div class="fase">${m.fase}</div><h3>${m.t}</h3><div class="contexto">${m.c}</div><div class="ops"></div><div class="porque" id="porque"></div><button id="sig" style="display:none">Continuar ➜</button>`;
+    const box = $('#mision .ops');
+    ops.forEach(([cmd, ok, ex]) => {
+      const b = document.createElement('button'); b.textContent = '$ ' + cmd;
+      b.onclick = () => {
+        if (bloqueado || b.disabled) return;
+        term('juan@server:~$ ' + cmd, 'p');
+        const pq = $('#porque');
+        if (ok) {
+          bloqueado = true; b.classList.add('bien');
+          box.querySelectorAll('button').forEach(x => x.disabled = true);
+          pts += errEnMision === 0 ? 100 : 50;
+          pq.className = 'porque ok'; pq.innerHTML = '✅ <b>¡Bien!</b> ' + ex;
+          m.out.split('\n').forEach(l => term(l));
+          if (m.fx) m.fx();
+          if (m.roto) { on(m.roto); pant('✅ Tu sistema', '#12301f'); }
+          $('#sig').style.display = 'inline-block'; $('#sig').onclick = () => { i++; mostrar(); };
+        } else {
+          errEnMision++; vidas--; b.classList.add('mal'); b.disabled = true;
+          pq.className = 'porque no'; pq.innerHTML = '❌ ' + ex + (vidas > 0 ? ' <b>Intenta otra vez.</b>' : '');
+          term('✗ ' + ex.replace(/<[^>]+>/g, ''), 'e');
+          hud();
+          if (vidas <= 0) { bloqueado = true; setTimeout(() => fin(false), 1400); }
+        }
+      };
+      box.appendChild(b);
+    });
+  };
+
+  const fin = gano => {
+    hud();
+    const max = TODAS.length * 100;
+    const rango = !gano ? ['💥','Servidor caído','Te quedaste sin vidas. Lee el porqué de cada error y vuelve a intentarlo.']
+      : pts >= max * .9 ? ['🏆','Sysadmin senior','Desplegaste y diagnosticaste casi sin errores.']
+      : pts >= max * .7 ? ['🥈','Sysadmin junior','Servidor funcionando. Repasa las misiones donde dudaste.']
+      : ['🥉','Practicante','Lo lograste. Vuelve a jugar para afinar el orden y el diagnóstico.'];
+    $('#mision').innerHTML = `<div class="final"><div class="rango">${rango[0]}</div><h3>${rango[1]}</h3><p>${rango[2]}</p><p><b>${pts}</b> de ${max} puntos</p><button id="otra">Jugar de nuevo</button></div>`;
+    $('#otra').onclick = iniciar;
+  };
+
+  const iniciar = () => {
+    i = 0; vidas = 3; pts = 0;
+    document.querySelectorAll('.slot').forEach(s => s.classList.remove('on', 'roto'));
+    document.querySelectorAll('.puertos span').forEach(s => s.classList.remove('abierto'));
+    $('#muro').classList.remove('on');
+    pant('No se puede acceder a este sitio', '');
+    $('#term').innerHTML = '';
+    term('Ubuntu Server · conectado por SSH. Elige el comando correcto en cada misión.');
+    mostrar();
+  };
+  iniciar();
+})();
+</script>
+</body>
+</html>
