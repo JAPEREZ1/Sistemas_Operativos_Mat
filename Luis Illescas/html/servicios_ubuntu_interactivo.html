@@ -1,95 +1,811 @@
 <!doctype html>
 <html lang="es">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Aprende servicios de Ubuntu Server con un mapa interactivo y tres juegos educativos.">
-<title>Ubuntu Quest · Servicios en Ubuntu Server</title>
-<style>
-:root{--paper:#f6f4ed;--ink:#202c32;--muted:#52616a;--orange:#c4411c;--cream:#fffdf7;--teal:#14655c;--line:#dcded6;--purple:#58458a}*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:95px}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}button,input{font:inherit}button,a{-webkit-tap-highlight-color:transparent}button{cursor:pointer}button:disabled{cursor:default;opacity:.55}a{color:var(--teal)}button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--purple);outline-offset:4px}header{position:sticky;top:0;z-index:10;background:#fffdf7f5;border-bottom:1px solid var(--line);backdrop-filter:blur(12px)}.bar{max-width:1180px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:20px;padding:16px 24px}.brand{font-weight:850;text-decoration:none;color:var(--ink);display:flex;gap:10px;align-items:center}.brand b{background:var(--orange);color:white;border-radius:12px;padding:3px 11px;font-size:23px}nav{display:flex;gap:20px}nav a{text-decoration:none;font-size:14px;color:var(--ink);font-weight:650}main{max-width:1180px;margin:auto;padding:0 24px}.hero{display:grid;grid-template-columns:1.2fr 1fr;gap:50px;align-items:center;padding:64px 0 48px}.eyebrow{font:750 12px/1.4 system-ui;letter-spacing:2px;text-transform:uppercase;color:var(--teal)}h1{font-size:clamp(42px,5.4vw,68px);line-height:1.06;letter-spacing:-3px;margin:20px 0}h1 em{color:var(--orange);font-style:normal}h2{font-size:32px;line-height:1.2;letter-spacing:-1px;margin:10px 0}h3{font-size:20px;line-height:1.3;margin:12px 0 8px}p{margin:8px 0 16px}.intro{font-size:18px;color:var(--muted);max-width:550px}.buttons{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}.btn{display:inline-block;background:var(--ink);border:1px solid var(--ink);border-radius:10px;padding:11px 19px;color:white;font-weight:700;text-decoration:none}.btn.secondary{background:transparent;color:var(--ink)}.btn.orange{background:var(--orange);border-color:var(--orange)}.byline{font-size:13px;color:var(--muted);margin-top:22px}.rack{background:#26383e;border-radius:24px;padding:26px;transform:rotate(2deg);box-shadow:12px 14px 0 #e4e5d9;color:white}.rack-top{display:flex;justify-content:space-between;font:700 12px monospace;letter-spacing:1px;margin-bottom:22px}.live{color:#b5f5c8}.machine{border:1px solid #78928f;border-radius:12px;display:flex;align-items:center;gap:13px;padding:16px;margin:10px 0;background:#31494e}.light{width:10px;height:10px;flex:none;border-radius:50%;background:#a9e3b3;box-shadow:0 0 12px #9bed9e}.machine small{display:block;color:#cfdfd9;font-size:12px}.machine strong{font-size:18px}.rack-bottom{font:13px monospace;color:#f6c982;padding-top:12px}.stats{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:18px 0;margin-bottom:54px}.stats div{font-size:14px;color:var(--muted);text-align:center}.stats strong{color:var(--ink);font-size:25px;margin-right:8px}section{margin-bottom:64px}.section-top{display:flex;justify-content:space-between;align-items:end;gap:20px;margin-bottom:22px}.section-top p{max-width:460px;color:var(--muted);margin:0}.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.card{background:var(--cream);border:1px solid var(--line);border-radius:16px;padding:24px}.tag{display:inline-flex;align-items:center;justify-content:center;background:#ebe6d9;color:var(--ink);border-radius:9px;width:37px;height:37px;font-weight:800}.card p{font-size:15px;color:var(--muted)}code{font:13px/1.65 ui-monospace,Consolas,monospace;background:#edeae2;padding:2px 5px;border-radius:4px;overflow-wrap:anywhere}pre{background:#22363c;color:#e1f4ed;border-radius:10px;padding:16px;white-space:pre-wrap;word-break:break-word;font-size:13px;line-height:1.8}pre code{background:none;color:inherit;padding:0}details{border-top:1px solid var(--line);padding-top:12px;font-size:14px}summary{cursor:pointer;color:var(--teal);font-weight:700}.tip{font-size:13px!important;padding:12px;background:#eee8da;border-radius:8px;color:#35474c!important;margin-top:12px}.map-shell{border:1px solid var(--line);background:var(--cream);border-radius:20px;overflow:hidden}.map-toolbar{display:flex;justify-content:space-between;gap:15px;padding:20px 24px;border-bottom:1px solid var(--line);align-items:center}.map-toolbar p{font-size:14px;margin:0;color:var(--muted)}.map{display:grid;grid-template-columns:1fr 64px 1.1fr 64px 1fr;align-items:center;padding:36px 24px;gap:0}.node{background:#f0eee5;border:2px solid #d5d9ce;border-radius:14px;min-height:150px;padding:18px;text-align:center;transition:.3s}.node.active{border-color:var(--orange);background:#fff0e4;transform:translateY(-5px);box-shadow:0 8px 0 #eadccd}.node span{display:block;font-size:29px}.node strong{display:block}.node small{display:block;font-size:13px;color:var(--muted)}.arrow{text-align:center;font-size:28px;color:var(--teal)}.map-info{padding:19px 24px;background:#e6efe6;min-height:90px}.map-info p{margin:0}.map-controls{padding:16px 24px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}.counter{margin-left:auto;color:var(--muted);font-size:13px}.network-legend{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.network-legend span{background:#eae8df;padding:7px 12px;border-radius:8px;font-size:13px}.games{background:#e8ede4;border:1px solid #d0d9cd;border-radius:24px;padding:28px}.tabs{display:flex;gap:10px;flex-wrap:wrap;margin:24px 0}.tabs button{background:var(--cream);border:1px solid #ccd4c7;border-radius:10px;padding:10px 16px;font-weight:750;color:var(--ink)}.tabs button[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:white}.game{background:var(--cream);border:1px solid var(--line);border-radius:16px;padding:26px}.game[hidden]{display:none}.gamehead{display:flex;justify-content:space-between;gap:20px;align-items:center}.badge{background:#e7e0f1;color:#493579;border-radius:20px;padding:5px 13px;white-space:nowrap;font-size:13px;font-weight:750}.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:24px 0}.slot{min-height:92px;border:2px dashed #bbc9bf;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-direction:column;color:var(--muted);font-size:13px;padding:8px;text-align:center}.slot.filled{border-style:solid;border-color:var(--teal);background:#e7f1e8;color:var(--teal)}.slot b{font-size:16px}.choices{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:18px 0}.choice{background:#fff;border:1px solid #cbd4cf;border-radius:11px;text-align:left;padding:16px;color:var(--ink)}.choice strong{display:block;font-size:17px}.choice small{color:var(--muted)}.choice:hover:not(:disabled){border-color:var(--teal);background:#f1f6ed}.feedback{min-height:56px;border-radius:10px;background:#efeee6;padding:14px;margin-top:15px;font-size:15px}.feedback.good{background:#e1f1df;color:#22572b}.feedback.bad{background:#fff0df;color:#7b370d}.meter{height:7px;background:#e4e7dd;border-radius:9px;overflow:hidden;margin-top:18px}.meter i{display:block;height:100%;width:0;background:var(--teal);transition:.3s}.terminal{background:#1f3039;border-radius:12px;padding:20px;color:#e1f2e9;margin-top:20px;font-family:ui-monospace,Consolas,monospace}.terminal-head{font:12px system-ui;color:#b6c9cd;padding-bottom:15px;border-bottom:1px solid #4e636d;margin-bottom:16px}.terminal form{display:flex;gap:10px;align-items:center}.terminal label{color:#a9eabf;font-size:14px}.terminal input{min-width:0;width:100%;border:none;border-bottom:1px solid #749188;background:transparent;color:white;padding:9px;font:15px monospace}.terminal button{padding:8px 12px}.terminal-output{font-size:13px;margin:15px 0 0;white-space:pre-wrap;min-height:40px}.small-buttons{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.small-buttons button{border:1px solid #aebeb4;background:transparent;border-radius:8px;color:var(--ink);padding:7px 13px;font-size:14px}.mission{font-size:19px;font-weight:700}.hint{color:var(--muted);font-size:14px;margin-top:10px}.case{border-left:4px solid var(--purple);background:#f0eaf6;border-radius:0 9px 9px 0;padding:20px;margin-top:20px}.case p{margin:0}.present{display:grid;grid-template-columns:1.1fr 1fr;gap:24px}.speech{background:#233d3b;color:#f4f6ee;padding:30px;border-radius:18px}.speech p{font-size:19px}.speech .eyebrow{color:#b8e6c5}.runlist{padding:0;list-style:none;counter-reset:run}.runlist li{position:relative;padding:0 0 20px 43px;counter-increment:run}.runlist li:before{content:counter(run);position:absolute;left:0;background:#ebe3d2;border-radius:9px;width:29px;text-align:center;font-weight:800}.runlist b{display:block}.runlist span{color:var(--muted);font-size:14px}footer{border-top:1px solid var(--line);padding:24px 0 40px;font-size:13px;color:var(--muted)}footer p{margin:6px 0}footer a{margin-right:12px}.celebrate{animation:pop .4s ease}@keyframes pop{50%{transform:scale(1.025)}}@media(max-width:800px){.hero{gap:25px;padding:36px 0;grid-template-columns:1fr}.rack{transform:none;max-width:550px}.cards{grid-template-columns:repeat(2,1fr)}.section-top{display:block}.section-top p{margin-top:12px}.present{grid-template-columns:1fr}.bar{flex-wrap:wrap;gap:10px}nav{gap:16px}.map{grid-template-columns:1fr;gap:9px;padding:20px}.arrow{transform:rotate(90deg);line-height:1}.node{min-height:110px}.games{padding:16px}}@media(max-width:500px){main{padding:0 16px}.bar{padding:12px 16px}.brand{font-size:14px}nav a{font-size:12px}nav{gap:14px}h1{letter-spacing:-2px}.cards{grid-template-columns:1fr}.stats strong{display:block}.stats div{font-size:12px}.steps{grid-template-columns:repeat(2,1fr)}.choices{grid-template-columns:1fr}.game{padding:18px}.gamehead{align-items:start;flex-direction:column;gap:4px}.map-toolbar{align-items:start;flex-direction:column}.terminal form{flex-wrap:wrap}.terminal input{flex-basis:75%}.terminal label{font-size:12px}.tabs button{flex:1;font-size:13px;padding:9px}.speech p{font-size:17px}h2{font-size:28px}}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
-</style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#153754">
+<title>Tuxito · Isla Ubuntu</title>
+<style>:root{--ink:#152e43;--muted:#355563;--mint:#aafdd5;--yellow:#ffdf73;--navy:#102d44;--light:#edf4f5;--silver:#c7d5d8;--edge:#627a88;--shadow:#0d2338;--background:#006e76}
+*{box-sizing:border-box}
+html{min-height:100%;background:#006972}
+body{margin:0;color:var(--ink);font:1rem/1.45 Verdana,Tahoma,sans-serif;background:radial-gradient(ellipse at 25% 12%,#15a79d 0,transparent 48%),repeating-linear-gradient(0deg,transparent 0 6px,#103f5a12 6px 7px),repeating-linear-gradient(90deg,transparent 0 6px,#103f5a12 6px 7px),linear-gradient(135deg,#00817e,#034a70);min-height:100vh}
+[hidden]{display:none!important} a{color:inherit} p,h1,h2{margin:0}
+button,a{-webkit-tap-highlight-color:transparent}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #a33c00;outline-offset:3px}
+button{font:inherit;cursor:pointer}
+.shell{width:min(900px,calc(100% - 28px));margin:0 auto;padding:clamp(1rem,5vw,3rem) 0 1.5rem}
+.mast{display:flex;align-items:center;gap:.64rem;background:linear-gradient(90deg,#112b6c,#164a8a 65%,#107c9d);color:white;border:2px solid;border-color:#b8d6ed #183966 #183966 #b8d6ed;padding:.4rem .65rem;font-size:.88rem;font-weight:900;letter-spacing:.05em}
+.online{width:10px;height:10px;background:#88ffba;border:1px solid #cbffdc;box-shadow:0 0 8px #5dfcaa;display:inline-block}
+.mode-label{margin-left:auto;color:#d7f5ff;font-weight:600;letter-spacing:0;font-size:.76rem}
+.window{background:var(--light);border:3px solid;border-color:#f7ffff #4a6270 #4a6270 #f7ffff;box-shadow:0 10px 0 #002d4c72}
+.toolbar{display:flex;align-items:center;flex-wrap:wrap;gap:.48rem;padding:.45rem;background:#c4d3d7;border-bottom:2px solid #8095a2}
+.tab,.action{display:inline-flex;align-items:center;justify-content:center;gap:.35rem;min-height:40px;padding:.32rem .7rem;border:2px solid;border-color:#fff #657b88 #657b88 #fff;background:#e7eef0;color:#17344b;font-weight:750;text-decoration:none;font-size:.88rem}
+.tab:not([aria-current]):hover,.action:hover{background:#fff}
+.tab[aria-current=page],.tab[aria-pressed=true]{background:#a9fad3;border-color:#477e73 #f6ffff #f6ffff #477e73}
+.sound{margin-left:auto}
+.launch{min-height:375px;padding:clamp(1.1rem,4vw,2.8rem);display:grid;grid-template-columns:1.03fr .97fr;gap:1.7rem;align-items:center}
+.launch-tag{font-size:.8rem;font-weight:850;color:#285674;margin-bottom:.62rem}
+h1{font:950 clamp(2.5rem,7.3vw,4.8rem)/.95 Tahoma,Verdana,sans-serif;letter-spacing:-.065em;color:#172f5b;margin-bottom:.8rem}
+h1 em{font-style:normal;color:#117f6d;text-shadow:2px 2px #b9f6ae}
+.launch p:not(.launch-tag){max-width:36ch}
+.start-actions{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center;margin-top:.95rem}
+.action.primary{background:var(--yellow);color:#281b30;border-color:#ffffbd #ad782d #ad782d #ffffbd}
+.action.primary:hover:not(:disabled){background:#ffee9f}
+.action:active,.tab:active{border-color:#617a86 #fff #fff #617a86}
+.action:disabled{opacity:.53;cursor:default}
+.start{min-height:48px;padding:.42rem .9rem;font-size:1.04rem}
+#record{font-size:.82rem;color:var(--muted)}
+.hero-screen{min-height:260px;position:relative;display:grid;place-items:center;isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at 50% 35%,#d9ffae,#54ddb2 64%,#2b9698);border:5px solid;border-color:#416a7e #fcffff #fcffff #416a7e;box-shadow:0 2px 4px #16394a50}
+.hero-screen::before{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:repeating-linear-gradient(0deg,#0c565c15 0 1px,transparent 1px 4px)}
+.hero-screen canvas{width:min(70%,206px);z-index:1;animation:idle 2.5s ease-in-out infinite}
+.hero-shadow{position:absolute;width:45%;height:10%;bottom:19%;background:#09637450;border-radius:50%}
+.hero-mark{position:absolute;right:13%;top:14%;color:#fff1a1;font-size:2.5rem;text-shadow:2px 2px #218c90}
+canvas{image-rendering:pixelated}
+.hud{display:flex;gap:.4rem 1rem;align-items:center;flex-wrap:wrap;background:#112b46;color:#fff;padding:.45rem .8rem;font-size:.88rem}
+#round{margin-left:auto;font-size:.8rem;color:#dcfaff}
+.hearts{white-space:nowrap;letter-spacing:.18em;color:#ffb0bb;font-size:1.09rem}
+.field{position:relative;overflow:hidden;background:linear-gradient(180deg,#acc7fa 0,#d8ecff 43%,#85c89c 44%,#def3a7 100%);min-height:clamp(150px,25vw,244px);display:flex;justify-content:space-around;align-items:center;border-bottom:3px solid #6baf8c}
+.field::before{content:"";position:absolute;inset:48% 0 0;background:repeating-linear-gradient(0deg,transparent 0 10px,#357c6727 10px 12px),repeating-linear-gradient(90deg,transparent 0 26px,#357c6719 26px 28px);transform:perspective(130px) rotateX(25deg);transform-origin:top}
+.field[data-zone=middle]{background:linear-gradient(180deg,#bba2ee 0,#efe8ff 43%,#a28bd6 44%,#e8bcf6 100%);border-color:#8173b4}
+.field[data-zone=last]{background:linear-gradient(180deg,#ffd0bb 0,#ffe9c9 43%,#e5a374 44%,#ffe5a5 100%);border-color:#b5825b}
+.combatant{display:grid;justify-items:center;position:relative;isolation:isolate;gap:.3rem;min-width:34%;padding:.65rem 0}
+.combatant::before{content:"";width:75%;height:13%;background:#27634b38;border:2px solid #36745c42;border-radius:50%;position:absolute;bottom:8%;z-index:-1}
+.combatant span{max-width:16ch;border:1px solid #3c6173;background:#fffdf4;padding:.17rem .5rem;color:var(--navy);font-size:.8rem;font-weight:850;text-align:center}
+.combatant canvas{width:clamp(85px,17vw,160px);filter:drop-shadow(3px 4px #173d6240);transform-origin:50% 84%}
+.rival[data-faint=true] canvas{opacity:.48;scale:.85}
+.field[data-hit=win] .tux canvas{animation:dash .32s ease-out}
+.field[data-hit=win] .rival canvas{animation:bump .4s .12s ease-out}
+.field[data-hit=miss] .tux canvas{animation:bump .36s ease-out}
+.battle-body{padding:clamp(.75rem,3vw,1.25rem);background:#eff5f4}
+#prompt{font:850 clamp(1rem,3vw,1.3rem)/1.32 Tahoma,Verdana,sans-serif;max-width:70ch}
+.choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.52rem;margin:.64rem 0}
+.move{background:#e3eaed;border:2px solid;border-color:#fff #78919c #78919c #fff;min-height:58px;padding:.43rem .5rem .43rem .35rem;display:grid;grid-template-columns:28px minmax(0,1fr);gap:.38rem;align-items:center;text-align:left;color:#18374d;font-size:.88rem;font-weight:780;overflow-wrap:anywhere}
+.move:hover:not(:disabled){background:#fff8d7}
+.move[aria-pressed=true]{background:#fff0a7;border-color:#6b682f #ffffdc #ffffdc #6b682f}
+.move:disabled{cursor:default}
+.move[data-result=correct]{background:#aaf3cb;color:#10473c;border-color:#297a61 #e9ffd2 #e9ffd2 #297a61}
+.move[data-result=wrong]{background:#ffcbd4;color:#5a1736;border-color:#a74662 #ffe3ee #ffe3ee #a74662}
+.marker{width:27px;height:27px;position:relative;display:grid;place-items:center;color:#425e6b;font-family:Consolas,monospace}
+.marker canvas{width:27px;height:27px;position:absolute;inset:0}
+.marker:has(canvas) .option-number{visibility:hidden}
+.choices[data-step=left] .marker canvas{animation:step-in-left .18s ease-out}
+.choices[data-step=right] .marker canvas{animation:step-in-right .18s ease-out}
+.game-controls{display:flex;gap:.45rem;flex-wrap:wrap}
+.message,.hint-text{padding:.32rem .48rem;border-left:3px solid #57918e;background:#e0eeee;margin-top:.6rem;font-size:.87rem}
+.message:empty{display:none}
+.hint-text{background:#fff5c9;border-color:#d39d41}
+.message[data-kind=win]{background:#def5de;border-color:#459373}
+.message[data-kind=miss]{background:#fff0ec;border-color:#b9615c}
+.keys{color:#43606a;font-size:.76rem;margin-top:.55rem}
+.end{text-align:center;padding:2rem 1rem;background:radial-gradient(ellipse at 50% 0,#d9ffe2,#eff6f5 75%)}
+.end canvas{width:112px}
+.end h2,.manual h2{font:900 clamp(1.65rem,5vw,2.5rem)/1.05 Tahoma,Verdana,sans-serif;margin:.25rem 0 .55rem}
+.end .start-actions{justify-content:center}
+.manual{padding:1rem clamp(1rem,4vw,2rem) 1.7rem}
+.manual>p{margin-bottom:.85rem}
+details{background:#fff;border:1px solid var(--edge);margin:.45rem 0}
+summary{cursor:pointer;color:#183f62;font-weight:850;background:#e2eff6;padding:.56rem .7rem}
+details .content,details.prepare>p,.command-body{padding:.68rem .76rem}
+.command-body p,.tux-bubble p{margin:.2rem 0 .55rem}
+.note{background:#def5e7;padding:.45rem .65rem}
+pre{margin:.58rem 0;background:#142b40;color:#eaffda;overflow:auto;padding:.75rem;font: .88rem/1.45 Consolas,monospace}
+code{font-family:Consolas,monospace;overflow-wrap:anywhere} pre code{overflow-wrap:normal}
+.credit{margin-top:.9rem;color:#eefbff;font-size:.78rem;text-align:right}
+@keyframes idle{50%{transform:translateY(-6px)}}
+@keyframes dash{45%{transform:translateX(35px) scale(1.07)}}
+@keyframes bump{25%,65%{transform:translateX(8px)}45%,85%{transform:translateX(-6px)}}
+@keyframes step-in-left{from{transform:translateX(7px)}}@keyframes step-in-right{from{transform:translateX(-7px)}}
+@media(max-width:625px){.launch{grid-template-columns:1fr;gap:1rem;min-height:0}.hero-screen{min-height:150px}.hero-screen canvas{width:126px}.hero-shadow{bottom:14%;width:30%}.choices{grid-template-columns:1fr}.move{min-height:43px}.credit{text-align:center}}
+@media(max-width:385px){.mode-label{display:none}.tab,.action{font-size:.8rem;padding-inline:.46rem}.sound{margin-left:0}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+:root{--ink:#133b4f;--muted:#285e6f;--mint:#b9ffee;--yellow:#ffe88d;--light:#e9fcfe;--silver:#c3e6ef;--edge:#5394a0}
+html{background:#278bb2}
+body{background:radial-gradient(circle at 10% 12%,#e6fffec9 0 4%,transparent 4.4%),radial-gradient(circle at 92% 22%,#c1ffff92 0 2%,transparent 3%),radial-gradient(circle at 89% 66%,#aafff348 0 7%,transparent 8%),linear-gradient(148deg,#216fae,#6fdded 47%,#4ea77c 100%);background-attachment:fixed}
+.mast{border-radius:14px 14px 0 0;background:linear-gradient(#54aedb,#1a6dad 48%,#0e4880 51%,#1b8cb6);box-shadow:inset 0 1px 1px #e6ffff;color:#f8ffff}
+.window{border-radius:0 0 16px 16px;overflow:hidden;box-shadow:0 8px 0 #09394d38,0 22px 50px #0b426262;background:radial-gradient(ellipse at 50% 0,#f6ffff,#d9f6fc)}
+.toolbar{background:linear-gradient(#e8fcff,#add8ea);border-color:#6ca5bf}
+.tab,.action{border-radius:8px;background:linear-gradient(#fff 5%,#e9fafa 50%,#d1ecf5 53%,#e9fbff);border-color:#fff #78a9b6 #78a9b6 #fff}
+.tab[aria-current=page],.tab[aria-pressed=true]{background:linear-gradient(#efffff,#a6eee2 50%,#6adada 53%,#bcfff3);border-color:#439c9e #d6fff9 #d6fff9 #439c9e}
+.action.primary{background:linear-gradient(#fcffc9,#dfff8f 50%,#a7dc61 53%,#d8fc9d);color:#1c452c;border-color:#fbffe7 #76a65b #76a65b #fbffe7;box-shadow:0 2px 0 #acd5a064}
+.action.primary:hover:not(:disabled){background:linear-gradient(#ffffdb,#c9fc7d)}
+.hero-screen{border-radius:20px;background:radial-gradient(circle at 68% 22%,#eaffcc 0 5%,transparent 10%),radial-gradient(ellipse at 50% 34%,#c1fff3,#60d9ed 67%,#2b91ad)}
+.hero-screen::before{background:radial-gradient(circle at 13% 24%,#e7fffb64 0 9%,transparent 9.5%),radial-gradient(circle at 82% 70%,#eaffff77 0 5%,transparent 5.5%),repeating-linear-gradient(0deg,transparent 0 4px,#0d87960c 4px 5px)}
+.hero-shadow{bottom:12%;background:#06576134}
+.hero-screen canvas{filter:drop-shadow(4px 7px #1f527337)}
+h1{color:#0f4c75;text-shadow:0 2px white}h1 em{color:#147852;text-shadow:0 2px #e0ffb4}
+.hud{background:linear-gradient(#287da2,#145279);border-bottom:1px solid #4e99aa}
+.hearts{color:#ff8ca6;text-shadow:0 1px #722854,0 0 6px #ff719254;letter-spacing:.19em}
+.field{background:radial-gradient(ellipse 96% 75% at 22% 100%,#d6f790 0 52%,transparent 53%),radial-gradient(ellipse 95% 61% at 98% 105%,#b3e98c 0 56%,transparent 57%),linear-gradient(#76c2fa,#ddfbff 58%,#9bdb9c 59%,#c9f4a8);isolation:isolate}
+.field[data-zone=middle]{background:radial-gradient(ellipse 93% 83% at 20% 106%,#cde0fd 0 49%,transparent 50%),radial-gradient(ellipse 92% 68% at 100% 99%,#bbd7f5 0 54%,transparent 55%),linear-gradient(#7999fb,#d1f8ff 55%,#8e9aeb 56%,#c4ddfc);border-color:#809ac5}
+.field[data-zone=last]{background:radial-gradient(ellipse 97% 83% at 23% 105%,#ffeeab 0 49%,transparent 50%),radial-gradient(ellipse 95% 66% at 100% 98%,#ffc49b 0 53%,transparent 54%),linear-gradient(#eeb5e4,#ffecc4 58%,#eca694 59%,#ffe6af);border-color:#c79372}
+.field::before{transform:none;inset:0;background:radial-gradient(circle at 13% 28%,#f5ffff8f 0 2%,transparent 2.5%),radial-gradient(circle at 22% 13%,#f5ffff90 0 1%,transparent 1.5%),radial-gradient(circle at 83% 24%,#f5ffff91 0 5%,transparent 5.5%),radial-gradient(circle at 90% 43%,#f5ffff91 0 1.5%,transparent 2%)}
+.combatant{z-index:1}
+.combatant span{border-radius:99px;background:linear-gradient(#fff,#e7f9fc);box-shadow:0 2px #477b881f}
+.combatant canvas{width:clamp(90px,18vw,172px);z-index:2}
+.tux canvas{animation:aero-idle 2.4s ease-in-out infinite}
+.rival canvas{animation:aero-idle 2s .2s ease-in-out infinite}
+.rival[data-faint=true] canvas{opacity:.62;scale:1}
+#attack-fx{position:absolute;z-index:2;pointer-events:none;top:57%;left:26%;width:28px;height:28px;border-radius:50%;opacity:0;background:radial-gradient(circle at 30% 28%,white,#9affef 32%,#35afd8 72%,#4468bc);box-shadow:0 0 15px #3bebf9}
+.field[data-hit=win] #attack-fx{animation:shot-go .53s ease-out both}
+.field[data-hit=miss] #attack-fx{left:74%;background:radial-gradient(circle at 30% 28%,white,#ffcae4 34%,#e16cb9 72%,#88397c);box-shadow:0 0 15px #ff72ba;animation:shot-back .53s ease-out both}
+.field[data-hit=win] .tux canvas{animation:spring-right .53s ease-out both}
+.field[data-hit=win] .rival canvas{animation:recoil-right .55s .09s ease-out both}
+.field[data-hit=miss] .rival canvas{animation:spring-left .53s ease-out both}
+.field[data-hit=miss] .tux canvas{animation:recoil-left .55s .09s ease-out both}
+.battle-body{background:linear-gradient(#f6ffff,#def7fa)}
+.move{border-radius:9px;background:linear-gradient(#fcffff,#d8edf4)}
+.move[aria-pressed=true]{background:linear-gradient(#fffad5,#ffec99)}
+.move[data-result=correct]{background:linear-gradient(#e9fff3,#9aebbf)}
+.move[data-result=wrong]{background:linear-gradient(#ffeeef,#ffc0d2)}
+.end{background:radial-gradient(ellipse at 50% 15%,#c3ffee,#e4faff 72%);min-height:286px}
+.credit{text-shadow:0 1px 3px #003c6b}
+@keyframes aero-idle{50%{transform:translateY(-5px)}}
+@keyframes spring-right{25%{transform:translateX(-10px) scale(1.05,.9)}49%{transform:translate(37px,-11px) scale(1.08,.96)}100%{transform:none}}
+@keyframes spring-left{25%{transform:translateX(10px) scale(1.05,.9)}49%{transform:translate(-37px,-11px) scale(1.08,.96)}100%{transform:none}}
+@keyframes recoil-right{40%{transform:translate(17px,-6px) rotate(12deg);filter:brightness(1.8)}65%{transform:translateX(6px) rotate(5deg)}100%{transform:none}}
+@keyframes recoil-left{40%{transform:translate(-17px,-6px) rotate(-12deg);filter:brightness(1.8)}65%{transform:translateX(-6px) rotate(-5deg)}100%{transform:none}}
+@keyframes shot-go{0%,28%{left:26%;opacity:0;scale:.3}42%{opacity:1;scale:1}77%{left:73%;opacity:1;scale:.8}100%{left:74%;opacity:0;scale:1.25}}
+@keyframes shot-back{0%,28%{left:74%;opacity:0;scale:.3}42%{opacity:1;scale:1}77%{left:25%;opacity:1;scale:.8}100%{left:24%;opacity:0;scale:1.25}}
+.start-actions .maze-start{background:linear-gradient(#efffff,#a2f6e9 50%,#6fdddb 53%,#c6fbff);color:#143f6d;border-color:#eeffff #5dabb6 #5dabb6 #eeffff}
+.start-actions .maze-start:hover{background:#e1ffff}
+.maze-layout{display:grid;grid-template-columns:minmax(245px,1.12fr) minmax(0,.88fr);gap:clamp(.8rem,3vw,1.4rem);padding:clamp(.7rem,3vw,1.2rem);background:radial-gradient(ellipse at 22% 15%,#efffff,#d6f5fb 70%)}
+.maze-board{position:relative;isolation:isolate;aspect-ratio:11/7;overflow:hidden;border:3px solid #317d97;border-radius:12px;background:#a4e1eb;box-shadow:0 5px #1d7c8d42}
+.maze-board:focus-visible{outline:3px solid #a33c00;outline-offset:3px}
+.maze-tiles{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));grid-template-rows:repeat(7,minmax(0,1fr));height:100%}
+.maze-cell{min-width:0;min-height:0;display:grid;place-items:center;border:1px solid #80abb127;background:linear-gradient(146deg,#e1fff6,#b8f5e3 60%,#b3efdd)}
+.maze-cell[data-wall=true]{background:linear-gradient(155deg,#64ced6,#168aa7 55%,#10708b);border-color:#2582a180 #15536555 #15536555 #7ce5ed7a}
+.maze-cell[data-door]{margin:2px;border:1px solid #236e91;border-radius:5px;font:900 clamp(.62rem,2.45vw,1.14rem) Tahoma,sans-serif;box-shadow:0 2px #003c593b;color:#18354c;z-index:1}
+.maze-cell[data-door=A],.maze-key[data-door=A]{background:linear-gradient(#fffcae,#ffd05e)}
+.maze-cell[data-door=B],.maze-key[data-door=B]{background:linear-gradient(#ffd8fd,#e8a7ea)}
+.maze-cell[data-door=C],.maze-key[data-door=C]{background:linear-gradient(#d8f9ff,#85cef9)}
+.maze-cell[data-status=wrong]{opacity:.57}
+.maze-cell[data-status=right]{outline:2px solid #0b6640;outline-offset:-2px}
+.maze-avatar{pointer-events:none;position:absolute;width:8.8%;height:auto;z-index:2;transform:translate(-50%,-57%);transition:left .11s linear,top .11s linear;filter:drop-shadow(1px 2px #10365145)}
+.maze-avatar[data-warp=true]{transition:none}
+.maze-clue h2{font:850 clamp(1rem,2.7vw,1.32rem)/1.3 Tahoma,Verdana,sans-serif}
+#maze-options{display:grid;gap:.35rem;list-style:none;padding:0;margin:.65rem 0}
+#maze-options li{display:flex;align-items:center;gap:.45rem;background:#effcff;border:1px solid #8bc5d3;border-radius:6px;padding:.35rem;font-size:.9rem}
+#maze-options li[data-status=wrong]{opacity:.67}
+.maze-key{flex:0 0 1.5rem;display:grid;place-items:center;min-height:1.45rem;border:1px solid #397287;border-radius:4px;font-weight:900}
+.dpad{display:grid;grid-template-columns:repeat(3,45px);grid-template-areas:". up ." "left down right";justify-content:center;gap:.18rem;margin-top:.5rem}
+.dpad .action{min-height:37px;padding:0;font-size:1.05rem;touch-action:manipulation}
+#walk-up{grid-area:up}#walk-left{grid-area:left}#walk-down{grid-area:down}#walk-right{grid-area:right}
+#maze-next{margin-top:.6rem}
+@media(max-width:625px){.maze-layout{grid-template-columns:1fr}.maze-clue{grid-row:1}.dpad{margin-bottom:.1rem}}
+@media(prefers-reduced-motion:reduce){.maze-avatar{transition:none}}
+
+.shell{width:min(1060px,calc(100% - 22px));padding-top:18px}.world-top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 16px;background:linear-gradient(#245f96,#163f68);color:white}.world-top small{margin-left:auto}.badges{display:flex;gap:7px}.medal{display:grid;place-items:center;width:31px;height:31px;border-radius:50%;background:#16304d;border:2px solid #8ca6bc;color:#9bb6c9;filter:grayscale(1);font-size:18px}.medal.earned{background:linear-gradient(#fff4aa,#e9b934);border-color:#fff7be;color:#614400;filter:none;box-shadow:0 0 14px #fff49a70}.world-wrap{position:relative;background:#63bed9}.world-wrap canvas{display:block;width:100%;height:auto;image-rendering:pixelated;touch-action:none}.world-caption{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);background:#173b55ed;border:2px solid #c6f9ff;color:#fff;padding:7px 15px;border-radius:12px;font-size:13px;text-align:center;max-width:90%;pointer-events:none}.world-tools{display:flex;justify-content:space-between;align-items:center;padding:10px 15px;gap:12px;background:linear-gradient(#e8fbff,#badfeb);flex-wrap:wrap}.world-pad{display:grid;grid-template-columns:repeat(3,38px);gap:3px}.world-pad button{min-height:32px;padding:0}.world-pad button:nth-child(1){grid-column:2}.world-pad button:nth-child(2){grid-column:1;grid-row:2}.world-pad button:nth-child(3){grid-column:2;grid-row:2}.world-pad button:nth-child(4){grid-column:3;grid-row:2}.world-travel{display:flex;gap:6px;flex-wrap:wrap;flex:1}.world-travel button{font-size:12px;min-height:36px;padding:5px 9px}.world-help{font-size:12px;color:#355f76;margin-top:4px}.mini-head{display:flex;align-items:center;gap:12px;padding:12px 18px;background:linear-gradient(#346d9c,#19496e);color:white}.mini-head h2{font-size:20px;flex:1}.mini-body{padding:clamp(14px,3vw,26px);min-height:350px;background:radial-gradient(ellipse at top,#f9ffff,#d0edf6)}.mini-stage{display:flex;justify-content:space-around;align-items:center;gap:15px;min-height:170px;background:linear-gradient(#91cef3,#d2f5fa 70%,#c5eab2 71%);border:3px solid #84b7bd;border-radius:16px;padding:20px;margin-bottom:16px;position:relative}.mini-actor{text-align:center;min-width:70px;position:relative}.mini-actor canvas{width:100px;height:100px;image-rendering:pixelated}.mini-actor b{display:block;font-size:14px}.mini-actor .icon{font-size:65px;line-height:1.3;filter:drop-shadow(0 5px #20556825)}.speech-small{padding:10px 15px;border-radius:12px;border:2px solid #6099a7;background:#fffdf0;font-size:17px;font-weight:800;text-align:center;margin:12px 0}.packet-track{display:flex;gap:7px;margin:10px auto 18px;max-width:550px}.packet-slot{flex:1;padding:12px 2px;text-align:center;border:2px dashed #759faf;border-radius:10px;color:#426775;background:#ffffff70;font-size:24px;font-weight:900}.packet-slot.ok{border-style:solid;background:#baf4cd;color:#155742}.packet-card{min-height:80px;display:grid;place-items:center;gap:4px;flex:1;border:2px solid #7896ad;border-radius:12px;background:linear-gradient(#ffffec,#ffe598);box-shadow:0 4px #92a9a9;padding:10px;font-weight:900;color:#254663}.packet-card small{font-size:11px;font-weight:600}.packet-card:hover:not(:disabled){transform:translateY(-3px)}.packet-card:disabled{opacity:.5;box-shadow:none}.packet-row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}.mini-status{min-height:36px;font-size:14px;text-align:center;padding:8px;color:#234f67}.mini-status[data-good=true]{color:#175c3e;background:#d9f5db;border-radius:8px}.mini-status[data-good=false]{color:#8d294c;background:#ffe4e9;border-radius:8px}.mini-actions{display:flex;gap:10px;justify-content:center;margin:12px}.mini-actor.glow{filter:drop-shadow(0 0 15px #ffdc54)}.packet-dot{position:absolute;background:linear-gradient(#fffeb0,#ffbf40);border:3px solid #fff;border-radius:10px;padding:8px 14px;color:#593a21;font-weight:900;top:45%;left:21%;z-index:2;animation:sendpacket .8s ease-in-out infinite alternate}.packet-dot.return{left:auto;right:21%;animation-direction:alternate-reverse}.switch-route{display:flex;gap:8px;justify-content:center;margin-top:14px}.route-chip{background:#e4f4fe;border:2px solid #7899ae;padding:9px 14px;border-radius:9px;font-size:14px;font-weight:800}.route-chip.active{background:#fdf1aa;border-color:#b68a38;box-shadow:0 0 15px #f9d35f55}.people{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:16px 0}.person{background:linear-gradient(#fff,#cdeaf3);border:3px solid #729caf;border-radius:15px;padding:13px;text-align:center;position:relative;color:#143e54}.person canvas{width:90px;max-width:100%;image-rendering:pixelated}.person.selected{border-color:#1e8b69;background:linear-gradient(#edffd5,#a1e9ba);box-shadow:0 0 0 3px #fff inset}.person strong{display:block}.person small{display:block;font-size:10px}.group-zone{background:#b7e6d4;border:3px dashed #4c9981;padding:18px;border-radius:14px;text-align:center;font-size:20px;font-weight:800}.mini-db{display:grid;grid-template-columns:1fr 1fr;border:2px solid #7498b6;border-radius:10px;overflow:hidden;margin:15px auto;max-width:550px}.db-cell{padding:14px;text-align:center;background:#fff;border:1px solid #acccdf;min-height:55px}.db-cell.heading{background:#356484;color:white;font-weight:800}.db-cell.drop{background:#fff8dc;border-style:dashed;cursor:pointer}.db-cell.drop.active{background:#b9edcf;border:3px solid #26946f}.mini-win{text-align:center;padding:18px;background:linear-gradient(#e9fff0,#aee6d6);border:2px solid #5eaa91;border-radius:14px}.mini-win .big{display:block;font-size:60px}.mini-win h3{margin:8px}.visual-guide{padding:20px}.visual-guide h2{margin:0 0 15px}.guide-chips{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.guide-tile{padding:20px 10px;background:linear-gradient(#fff,#d6edf6);border:2px solid #7ca7b7;border-radius:13px;text-align:center}.guide-tile span{font-size:38px;display:block}.guide-tile strong{display:block}.guide-tile small{font-size:12px;display:block}.overview-packet{padding:20px;background:#c6eaf0;border-radius:15px;margin:18px 0}.overview-route{display:flex;justify-content:center;align-items:center;gap:15px;font-size:28px}.overview-route button{border:2px solid #578da4;border-radius:12px;background:#fff;padding:15px;font-size:38px}.overview-route button.active{background:#f9e998;box-shadow:0 0 15px #d9a63b}.overview-packet p{font-size:14px;text-align:center;margin:12px}.progress-caption{text-align:center;padding:8px;background:#f9ffe4;color:#48643d;font-size:13px}.won-banner{background:#ffedaf;padding:10px;text-align:center;border:2px solid #bd9654;font-weight:900}.quest-source{font-size:11px;text-align:center;padding:8px}.quest-source a{color:#265c76}.field{min-height:220px}.move{min-height:64px;font-size:1rem}.battle-body{padding:18px}#keys{font-size:11px}.visual-guide>p{font-size:13px}.world-legend{display:flex;align-items:center;gap:8px}.map-home{margin-left:auto}@keyframes sendpacket{from{transform:translateX(-16px) rotate(-5deg)}to{transform:translateX(65px) rotate(4deg)}}@media(max-width:620px){.guide-chips{grid-template-columns:repeat(2,1fr)}.world-caption{font-size:11px;padding:4px 9px}.world-tools{padding:8px}.world-travel{width:100%;flex-basis:100%}.world-travel button{flex:1}.packet-card{min-width:100px;font-size:14px}.mini-actor .icon{font-size:42px}.mini-actor canvas{width:65px;height:65px}.mini-stage{gap:5px;min-height:140px;padding:10px}.mini-actor{min-width:40px}.people{gap:6px}.person{padding:8px}.overview-route{gap:4px;font-size:18px}.overview-route button{font-size:25px;padding:10px}.mini-head h2{font-size:17px}.packet-dot{font-size:12px;padding:4px 7px}.route-chip{padding:6px;font-size:12px}}@media(prefers-reduced-motion:reduce){.packet-dot{animation:none}}
+
+.world-wrap canvas{width:min(100%,96.6vh);margin:auto}.data-token[aria-pressed=true]{background:linear-gradient(#e8ffd6,#8ee2ba);outline:3px solid #26946f}.world-reset{font-size:11px;min-height:30px}</style>
 </head>
 <body>
-<header><div class="bar"><a class="brand" href="#inicio"><b>U</b> UBUNTU QUEST</a><nav aria-label="Secciones"><a href="#aprende">Aprende</a><a href="#mapa">Diagrama</a><a href="#juegos">Juegos</a><a href="#exponer">Exponer</a></nav></div></header>
-<main id="inicio">
-<div class="hero"><div><div class="eyebrow">Sistemas Operativos / Aula interactiva</div><h1>Tu servidor.<br>Tu próxima <em>misión.</em></h1><p class="intro">Entiende lo esencial de Ubuntu Server y ponlo en práctica jugando. Una explicación corta, un mapa y tres retos.</p><div class="buttons"><a href="#juegos" class="btn orange">Vamos a jugar ↗</a><a href="#aprende" class="btn secondary">Primero, lo esencial</a></div><p class="byline">Luis Anthony Illescas Montalván<br>Docente: Joaquín Pérez · Instituto Sudamericano</p></div><div class="rack" aria-label="Ilustración de un servidor con servicios web, base de datos y DHCP"><div class="rack-top"><span>AULA / UBUNTU SERVER</span><span class="live">● EN LÍNEA</span></div><div class="machine"><i class="light"></i><div><strong>Web</strong><small>El cliente pide. El servidor responde.</small></div></div><div class="machine"><i class="light"></i><div><strong>MariaDB</strong><small>La información, ordenada en tablas.</small></div></div><div class="machine"><i class="light"></i><div><strong>DHCP</strong><small>Una configuración de red para cada equipo.</small></div></div><div class="rack-bottom">&gt; aprender · conectar · resolver_</div></div></div>
-<div class="stats"><div><strong>06</strong>ideas esenciales</div><div><strong>01</strong>mapa paso a paso</div><div><strong>03</strong>juegos para participar</div></div>
-<section id="aprende"><div class="section-top"><div><div class="eyebrow">01 / Entender</div><h2>Lo necesario, sin complicarlo.</h2></div><p>Un servidor ofrece servicios a otros equipos. En Ubuntu podemos administrarlos desde la terminal.</p></div><div class="cards">
-<article class="card"><span class="tag">01</span><h3>Cliente y servidor</h3><p>Como un restaurante: el cliente hace un pedido y la cocina lo atiende. El navegador pide una página al servidor web.</p><details><summary>Ejemplo de clase</summary><p>El gestor de tareas muestra información al navegador. Una página HTML también puede servirse por HTTP. Abrir un archivo local con doble clic no comprueba que Ubuntu esté sirviéndolo.</p></details></article>
-<article class="card"><span class="tag">02</span><h3>Terminal y sudo</h3><p>Escribimos órdenes. <code>sudo</code> permite ejecutar una orden con privilegios de otro usuario, normalmente el administrador.</p><details><summary>Cuatro comandos básicos</summary><pre><code>pwd            # dónde estoy
-ls             # qué hay aquí
-cd /ruta       # cambiar de carpeta
-mkdir practicas # crear una carpeta</code></pre><p>El símbolo <code>$</code> es el indicador de la terminal; no se escribe. La contraseña de sudo no muestra caracteres al teclear.</p></details></article>
-<article class="card"><span class="tag">03</span><h3>Los datos de red</h3><p><b>IP:</b> identifica una interfaz. <b>Máscara:</b> delimita la red. <b>Gateway:</b> salida a otras redes. <b>DNS:</b> relaciona nombres con direcciones.</p><details><summary>Ejemplo sencillo</summary><p>Equipo: <code>192.168.10.101/24</code><br>Red: <code>192.168.10.0</code><br>Máscara: <code>255.255.255.0</code><br>Gateway de ejemplo: <code>192.168.10.1</code></p><p>La dirección .0 identifica esta red y .255 es su broadcast; no se asignan a un equipo. El gateway debe ser la dirección real del router.</p><pre><code>ip addr</code></pre></details></article>
-<article class="card"><span class="tag">04</span><h3>Usuarios y grupos</h3><p>Cada persona usa su cuenta. Un grupo reúne usuarios para facilitar la administración de permisos.</p><details><summary>Ana y el grupo soporte</summary><pre><code>sudo adduser ana
-sudo groupadd soporte
-sudo usermod -aG soporte ana
-groups ana</code></pre><p><code>-aG</code> añade un grupo adicional conservando los anteriores. Pertenecer a un grupo no concede acceso por sí solo: el recurso también necesita los permisos correspondientes.</p></details></article>
-<article class="card"><span class="tag">05</span><h3>MariaDB y SQL</h3><p>MariaDB administra bases de datos. Las tablas organizan información en filas y columnas; SQL permite trabajar con esos datos.</p><details><summary>Instalar y crear una base</summary><pre><code>sudo apt install mariadb-server
-sudo mariadb</code></pre><p>Dentro de la consola SQL:</p><pre><code>CREATE DATABASE aula;
-SHOW DATABASES;</code></pre><p>Las órdenes SQL terminan en <code>;</code>. Una cuenta de MariaDB es distinta de una cuenta de Ubuntu.</p></details></article>
-<article class="card"><span class="tag">06</span><h3>DHCP: el recepcionista</h3><p>Asigna una IP por un tiempo de concesión y puede entregar máscara, gateway y DNS. Una reserva DHCP también permite mantener una dirección conocida.</p><details><summary>Fija, automática y rango</summary><p>Una IP configurada manualmente permanece fija. DHCP asigna la configuración automáticamente; la dirección puede cambiar.</p><p>En la red de ejemplo <code>192.168.10.0/24</code>, el rango de entrega puede ser <code>.100 a .200</code>. Deben evitarse las direcciones que ya estén en uso.</p><p class="tip">El ejemplo de Canva usa ISC DHCP y <code>INTERFACESv4="enp0s8"</code>. Eso selecciona la interfaz; el nombre depende del equipo. El rango se define en la configuración del servicio.</p></details></article>
-</div></section>
-<section id="mapa"><div class="section-top"><div><div class="eyebrow">02 / Visualizar</div><h2>¿Qué pasa cuando pido datos?</h2></div><p>Sigue el recorrido de una petición. Este ejemplo representa una aplicación web que utiliza MariaDB.</p></div><div class="map-shell"><div class="map-toolbar"><strong>Del navegador a los datos</strong><p>Modelo de ejemplo · no es una conexión real</p></div><div class="map" role="img" aria-label="El navegador envía una petición al servidor web; la aplicación consulta MariaDB; MariaDB devuelve datos; el servidor responde al navegador."><div class="node active" id="node-client"><span aria-hidden="true">▣</span><strong>Navegador</strong><small>Cliente que solicita<br>una página o información</small></div><div class="arrow" aria-hidden="true">⇄</div><div class="node" id="node-web"><span aria-hidden="true">⌘</span><strong>Servidor web + aplicación</strong><small>Recibe la petición<br>y prepara la respuesta</small></div><div class="arrow" aria-hidden="true">⇄</div><div class="node" id="node-db"><span aria-hidden="true">▤</span><strong>MariaDB</strong><small>Guarda y consulta<br>datos en tablas</small></div></div><div class="map-info" aria-live="polite"><p id="map-text"></p></div><div class="map-controls"><button class="btn" id="map-next">Siguiente paso →</button><button class="btn secondary" id="map-reset">Volver al inicio</button><span class="counter" id="map-counter"></span></div></div><div class="network-legend"><span><b>DHCP</b> configura la red del cliente</span><span><b>DNS</b> ayuda a encontrar una dirección por nombre</span><span><b>HTTP</b> transporta peticiones y respuestas web</span></div><p class="tip">DHCP no se ejecuta por cada visita a una página. Tampoco todas las webs necesitan una base de datos: este mismo HTML funciona sin MariaDB.</p></section>
-<section id="juegos" class="games"><div class="section-top"><div><div class="eyebrow">03 / Participar</div><h2>Que juegue tu compañero.</h2></div><p>Elige un reto. Si te equivocas, recibirás una explicación y podrás volver a intentar. Todo ocurre en el navegador.</p></div><div class="tabs" aria-label="Elegir juego"><button aria-pressed="true" data-game="dhcp">01 · Hotel DHCP</button><button aria-pressed="false" data-game="terminal">02 · Terminal Quest</button><button aria-pressed="false" data-game="soporte">03 · Rescate del aula</button></div>
-<div class="game" id="game-dhcp"><div class="gamehead"><h3>Hotel DHCP: consigue tu habitación</h3><span class="badge" id="dhcp-score">0 / 4 mensajes</span></div><p>Un equipo llega sin configuración. Pulsa los mensajes en el orden del intercambio inicial típico: <b>DORA</b>.</p><div class="steps" id="dhcp-slots"></div><div class="choices" id="dhcp-choices"></div><div class="feedback" id="dhcp-feedback" role="status">¿Qué mensaje envía primero el cliente para localizar un servidor?</div><div class="small-buttons"><button id="dhcp-reset">Reiniciar reto</button><button id="dhcp-hint">Ver pista</button></div></div>
-<div class="game" id="game-terminal" hidden><div class="gamehead"><h3>Terminal Quest: prepara el servidor</h3><span class="badge" id="terminal-score">Misión 1 / 6</span></div><p class="mission" id="terminal-mission"></p><div class="terminal"><div class="terminal-head">TERMINAL EDUCATIVA · los comandos se simulan; no se ejecutan en tu computadora</div><form id="terminal-form"><label for="command">luis@aula:~$</label><input id="command" autocomplete="off" spellcheck="false" aria-describedby="terminal-mission" placeholder="Escribe tu comando"><button class="btn orange" id="terminal-submit">Enviar</button></form><div class="terminal-output" id="terminal-output" aria-live="polite">La misión empieza aquí.</div></div><div class="feedback" id="terminal-feedback" role="status">Escribe el comando sin copiar el símbolo $.</div><div class="small-buttons"><button id="terminal-hint">Ver pista</button><button id="terminal-reset">Reiniciar misiones</button></div><div class="hint" id="terminal-hint-text"></div><div class="meter" role="progressbar" aria-label="Misiones de terminal completadas" aria-valuemin="0" aria-valuemax="6" aria-valuenow="0" id="terminal-meter"><i></i></div></div>
-<div class="game" id="game-soporte" hidden><div class="gamehead"><h3>Rescate del aula: tú decides</h3><span class="badge" id="support-score">Caso 1 / 5</span></div><div class="case"><p id="support-question"></p></div><div class="choices" id="support-choices"></div><div class="feedback" id="support-feedback" role="status">Elige la solución que corresponde al problema.</div><div class="small-buttons"><button id="support-next" disabled>Siguiente caso →</button><button id="support-reset">Reiniciar casos</button></div><div class="meter" role="progressbar" aria-label="Casos de soporte resueltos" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0" id="support-meter"><i></i></div></div>
-</section>
-<section id="exponer"><div class="section-top"><div><div class="eyebrow">04 / Explicar</div><h2>Una demostración en pareja.</h2></div><p>Uno explica lo que está pasando y el otro interactúa. No hace falta leer todas las tarjetas.</p></div><div class="present"><div class="speech"><div class="eyebrow">Puedes decirlo así</div><p>«Esta página resume los servicios de Ubuntu Server. Primero vemos cómo un cliente hace una petición y el servidor responde. Después repasamos la red, los usuarios y la base de datos.</p><p>Mi compañero va a participar en los juegos. Mientras resuelve cada reto, yo explicaré para qué sirve el mensaje o el comando que elija».</p></div><ol class="runlist"><li><b>Presenta la idea · 30 segundos</b><span>Explica cliente y servidor con el ejemplo del restaurante.</span></li><li><b>Recorre el diagrama · 1 minuto</b><span>Pulsa Siguiente paso y explica la petición, la consulta y la respuesta.</span></li><li><b>Invita a jugar · 2 minutos</b><span>Tu compañero ordena DORA y resuelve una misión o un caso.</span></li><li><b>Relaciona con la práctica · 30 segundos</b><span>Para demostrar el despliegue real, abre la página por la IP de Ubuntu y muestra el servicio activo en la terminal.</span></li></ol></div></section>
-<footer><p><b>Ubuntu Quest</b> · Luis Anthony Illescas Montalván · Sistemas Operativos · 2026</p><p>Resumen educativo basado en la presentación de clase del docente Joaquín Pérez. Juegos y diagrama de elaboración propia con apoyo de IA.</p><p><a href="https://www.canva.com/design/DAHdtksLbEc/yaCqnrbyo3rartwCMYwjzA/view?embed" target="_blank" rel="noopener noreferrer">Presentación de clase</a><a href="https://ubuntu.com/server/docs/security-users/" target="_blank" rel="noopener noreferrer">Usuarios en Ubuntu</a><a href="https://ubuntu.com/server/docs/network-dhcp/" target="_blank" rel="noopener noreferrer">DHCP en Ubuntu</a><a href="https://mariadb.com/docs/server/reference/sql-statements/account-management-sql-statements/create-user" target="_blank" rel="noopener noreferrer">MariaDB</a><a href="https://www.rfc-editor.org/rfc/rfc2131.html" target="_blank" rel="noopener noreferrer">RFC 2131</a></p><p>Sin dependencias externas. Las ilustraciones, el progreso y las respuestas son simulaciones; no acreditan un servidor real en ejecución.</p></footer>
+<main class="shell">
+<p class="mast"><span class="online" aria-hidden="true"></span> ISLA UBUNTU <span class="mode-label">Aventura de servicios</span></p>
+<div class="window">
+  <nav class="toolbar" aria-label="Menú">
+    <a class="tab" href="#jugar" id="game-tab" aria-current="page">Juegos</a>
+    <a class="tab" href="#guia" id="guide-tab">Mapa visual</a>
+    <button type="button" class="tab sound" id="sound" aria-pressed="true">Sonido: encendido</button>
+  <button class="tab map-home" id="island-nav">🌴 Isla</button></nav>
+  <section id="jugar" aria-label="Juego">
+    <div class="launch" id="launch">
+      <div>
+        <p class="launch-tag">¡UNA ISLA POR RECUPERAR!</p>
+        <h1>Tuxito y la<br><em>Isla Ubuntu</em></h1>
+        <p>Explora la isla, recupera cinco medallas y devuelve la energía al servidor.</p>
+        <div class="start-actions"><button type="button" id="world-start" class="action primary start">▶ Explorar isla</button><button type="button" id="start" class="action primary start">▶ Batallas</button><button type="button" id="maze-start" class="action maze-start start">◇ Laberinto</button><span id="record"></span></div>
+      </div>
+      <div class="hero-screen" aria-hidden="true"><div class="hero-mark">✦</div><canvas id="intro-sprite" width="32" height="32"></canvas><div class="hero-shadow"></div></div>
+    </div>
+    
+<div id="world" hidden><div class="world-top"><strong>ISLA UBUNTU</strong><div class="badges" id="island-badges" aria-label="Medallas de la isla"></div><small id="badge-total">0 / 5 medallas</small><button class="action world-reset" id="world-reset">Nueva aventura</button><button class="action" id="world-home">Inicio</button></div><div class="world-wrap"><canvas id="island" width="960" height="576" tabindex="0" aria-label="Mapa de Isla Ubuntu. Mueve a Tuxito con las flechas. Enter permite entrar en un edificio cercano."></canvas><div class="world-caption" id="world-caption" aria-live="polite">Camina hacia un edificio. ¡Hay cinco medallas!</div></div><div class="world-tools"><div class="world-pad" aria-label="Mover al personaje"><button class="action" data-walk="0,-1" aria-label="Mover arriba">↑</button><button class="action" data-walk="-1,0" aria-label="Mover izquierda">←</button><button class="action" data-walk="0,1" aria-label="Mover abajo">↓</button><button class="action" data-walk="1,0" aria-label="Mover derecha">→</button></div><div><button class="action primary" id="world-enter">Entrar · Enter</button><p class="world-help">Flechas / WASD · clic para caminar</p></div><div class="world-travel" id="world-travel" aria-label="Viajar a un reto"></div></div><div class="progress-caption" id="island-caption">Explora, juega y recupera la isla.</div></div>
+<div id="minigame" hidden><div class="mini-head"><h2 id="mini-title"></h2><button class="action" id="mini-back">↩ Isla</button></div><div class="mini-body" id="mini-body"></div></div>
+<div id="battle" hidden>
+      <div class="hud">
+        <strong id="zone"></strong><span id="round"></span>
+        <div class="hearts" id="hearts" aria-label="Energía"></div>
+      </div>
+      <div class="field" id="field">
+        <span id="attack-fx" aria-hidden="true"></span>
+        <div class="combatant tux"><span>Tuxito</span><canvas width="32" height="32" id="player-sprite" aria-hidden="true"></canvas></div>
+        <div class="combatant rival"><span id="enemy-name"></span><canvas width="32" height="32" id="enemy-sprite" aria-hidden="true"></canvas></div>
+      </div>
+      <div class="battle-body">
+        <h2 id="prompt" tabindex="-1"></h2>
+        <div id="choices" class="choices" aria-label="Movimientos de Tuxito"></div>
+        <div class="game-controls">
+          <button type="button" id="confirm" class="action primary">Usar movimiento</button>
+          <button type="button" id="hint" class="action" aria-expanded="false" aria-controls="hint-text">Pista</button>
+          <button type="button" id="advance" class="action primary" hidden>Siguiente batalla →</button>
+        </div>
+        <p id="hint-text" class="hint-text" hidden></p>
+        <p id="message" role="status" class="message"></p>
+        <p id="keys" class="keys">Usa ← → para mover a Tuxito y Enter para elegir. También puedes tocar una opción y pulsar «Usar movimiento».</p>
+      </div>
+    </div>
+    <div id="maze" hidden>
+      <div class="hud"><strong id="maze-room"></strong></div>
+      <div class="maze-layout">
+        <div>
+          <div id="maze-board" class="maze-board" tabindex="0" aria-label="Laberinto. Usa las flechas para mover a Tuxito.">
+            <div id="maze-tiles" class="maze-tiles" aria-hidden="true"></div>
+            <canvas id="maze-avatar" class="maze-avatar" width="32" height="32" aria-hidden="true"></canvas>
+          </div>
+          <div class="dpad" aria-label="Controles de movimiento">
+            <button type="button" class="action" id="walk-up" aria-label="Arriba">↑</button>
+            <button type="button" class="action" id="walk-left" aria-label="Izquierda">←</button>
+            <button type="button" class="action" id="walk-down" aria-label="Abajo">↓</button>
+            <button type="button" class="action" id="walk-right" aria-label="Derecha">→</button>
+          </div>
+        </div>
+        <div class="maze-clue">
+          <h2 id="maze-prompt" tabindex="-1"></h2>
+          <ul id="maze-options" aria-label="Respuestas de las puertas"></ul>
+          <p class="keys">Camina con las flechas del teclado o los botones. Entra por la puerta de la respuesta correcta.</p>
+          <p id="maze-message" class="message" role="status"></p>
+          <button type="button" class="action primary" id="maze-next" hidden>Siguiente sala →</button>
+        </div>
+      </div>
+    </div>
+    <div id="end" class="end" hidden>
+      <canvas id="end-sprite" width="32" height="32" aria-hidden="true"></canvas>
+      <h2 id="end-title" tabindex="-1"></h2><p id="end-text"></p>
+      <div class="start-actions"><button type="button" class="action primary" id="retry">Jugar otra vez</button><button class="action" id="end-world">Volver a la isla</button></div>
+    </div>
+  </section>
+  <section id="guia" class="visual-guide" hidden><h2 id="guide-title" tabindex="-1">Los servicios, de un vistazo</h2><div class="guide-chips"><div class="guide-tile"><span>🖥️</span><strong>Cliente</strong><small>Pide un servicio.</small></div><div class="guide-tile"><span>🏰</span><strong>Servidor</strong><small>Atiende la petición.</small></div><div class="guide-tile"><span>📚</span><strong>MariaDB</strong><small>Organiza datos en tablas.</small></div><div class="guide-tile"><span>🏨</span><strong>DHCP</strong><small>Asigna la red automáticamente.</small></div><div class="guide-tile"><span>📖</span><strong>DNS</strong><small>Relaciona nombres con IP.</small></div><div class="guide-tile"><span>👥</span><strong>Grupos</strong><small>Organizan usuarios.</small></div></div><div class="overview-packet"><div class="overview-route"><button id="diagram-client" aria-label="Cliente">🖥️</button><span>⇄</span><button id="diagram-web" aria-label="Servidor web">🏰</button><span>⇄</span><button id="diagram-data" aria-label="Base de datos">📚</button></div><p id="diagram-text" aria-live="polite">Pulsa un icono y sigue la petición.</p><div class="mini-actions"><button class="action primary" id="diagram-next">▶ Enviar petición</button><button class="action" id="guide-world">Volver a la isla</button></div></div><p class="quest-source">Modelo educativo: este HTML no conecta con MariaDB ni configura la red real. <a href="https://www.canva.com/design/DAHdtksLbEc/yaCqnrbyo3rartwCMYwjzA/view?embed" target="_blank" rel="noopener">Material de clase</a></p></section>
+</div>
+<p class="credit">Luis Anthony Illescas Montalván · Sistemas Operativos</p>
 </main>
-<script>
-'use strict';
+<script>const allLevels = [{"enemy": "Glitch Perdido", "zone": 0, "prompt": "¿Dónde estoy? Elige tu movimiento.", "good": "pwd", "other": ["mkdir", "cd"], "hint": "Muestra la carpeta actual.", "why": "pwd revela tu ubicación."}, {"enemy": "Glitch Red", "zone": 0, "prompt": "¡La IP se escondió! ¿Cómo la ves?", "good": "ip addr", "other": ["ls", "groups ana"], "hint": "Usa la herramienta ip.", "why": "ip addr muestra las direcciones de red."}, {"enemy": "Portero DNS", "zone": 0, "prompt": "Un nombre necesita una dirección IP. ¿Qué puerta eliges?", "good": "DNS", "other": ["DHCP", "MariaDB"], "hint": "Es la agenda de nombres.", "why": "DNS resuelve nombres a direcciones."}, {"enemy": "Guardián Router", "zone": 1, "prompt": "Necesitas salir a otra red. Busca la puerta correcta.", "good": "Gateway", "other": ["Máscara", "Nombre de usuario"], "hint": "Es la salida de la red.", "why": "El gateway conecta con otras redes."}, {"enemy": "Glitch Jefe", "zone": 1, "prompt": "Instalar un programa necesita permiso. ¡Elige!", "good": "sudo", "other": ["pwd", "ls"], "hint": "Permiso de administrador.", "why": "sudo permite ejecutar una orden con privilegios."}, {"enemy": "Archivador", "zone": 1, "prompt": "Estudiantes y materias van en tablas. ¿Dónde?", "good": "MariaDB", "other": ["DHCP", "DNS"], "hint": "Es un motor de bases de datos.", "why": "MariaDB administra datos en tablas."}, {"enemy": "Glitch Grupos", "zone": 2, "prompt": "Añade soporte a Ana sin quitar sus grupos.", "good": "usermod -aG soporte ana", "other": ["usermod -G soporte ana", "groups ana"], "hint": "La a significa añadir.", "why": "-aG conserva los grupos anteriores."}, {"enemy": "Portero IP", "zone": 2, "prompt": "Red 192.168.10.0/24: ¿cuál puede ser de un equipo?", "good": "192.168.10.101", "other": ["192.168.10.0", "192.168.10.255"], "hint": ".0 es red y .255 es broadcast.", "why": ".101 es una dirección utilizable en esa red."}, {"enemy": "Rey SQL", "zone": 2, "prompt": "Crea una base llamada aula. Elige la puerta.", "good": "CREATE DATABASE aula;", "other": ["mkdir aula", "cd aula"], "hint": "SQL usa CREATE DATABASE.", "why": "La sentencia crea la base y termina en punto y coma."}, {"enemy": "Glitch Supremo", "zone": 2, "prompt": "¡Último ataque! ¿Quién entrega IP automáticamente?", "good": "DHCP", "other": ["DNS", "MariaDB"], "hint": "Es el recepcionista de la red.", "why": "DHCP asigna una concesión y configuración de red."}];
+const levels = [0,1,4,6,9].map(index => allLevels[index]);
+const zoneNames = ['Bosque Terminal','Laguna de Red','Torre Ubuntu'];
+const zoneClasses = ['first','middle','last'];
+const mazeMaps = [["###########", "#S#......B#", "#.###.#.###", "#...#A#...#", "###.###.#.#", "#C........#", "###########"], ["###########", "#B#..S#C..#", "#.#.#.###.#", "#...#.....#", "#.###.###.#", "#.....#A..#", "###########"], ["###########", "#..A#...#C#", "#.###.#.#.#", "#...#S..#.#", "#.#.###.#.#", "#B#.......#", "###########"], ["###########", "#.....#A..#", "#.###.###.#", "#...#.....#", "#.#.###.#.#", "#C#....S#B#", "###########"], ["###########", "#........A#", "#.###.#.###", "#...#.#..S#", "###.#.#####", "#B.......C#", "###########"]];
+
+const MAX_HEARTS = 5;
+const hero = { species:'tuxito' };
+const enemies = [0,1,2].map(zone => ({ species:'glitch', zone }));
+const shells = [
+  {outline:'#412b65', shade:'#7654a8', fill:'#b68bef', light:'#e7c6ff', eye:'#ffec88', aura:'#a681ff'},
+  {outline:'#183d69', shade:'#3368b6', fill:'#70b9f9', light:'#b4eaff', eye:'#eaffff', aura:'#60e2ff'},
+  {outline:'#571f4e', shade:'#aa4270', fill:'#f17eae', light:'#ffbfde', eye:'#ffeb92', aura:'#ff66ba'}
+];
+
+function draw(canvas, creature) {
+ const context=canvas.getContext('2d');
+ if (!context) return;
+ const scale=canvas.width/32;
+ context.setTransform(scale,0,0,scale,0,0);
+ context.clearRect(0,0,32,32);
+ const box=(x,y,w,h,color)=>{context.fillStyle=color;context.fillRect(x,y,w,h);};
+ const shape=(points,color)=>{
+   context.fillStyle=color;
+   context.beginPath();
+   points.forEach(([x,y],i)=>i?context.lineTo(x,y):context.moveTo(x,y));
+   context.closePath();
+   context.fill();
+ };
+
+ if (creature.species==='tuxito') {
+   const ink='#164456', deep='#188986', mint='#62e6b3', cream='#fff2a8';
+   shape([[8,23],[3,23],[1,19],[2,15],[5,13],[5,18],[11,19],[13,23]],ink);
+   shape([[7,21],[4,21],[3,19],[3,16],[4,16],[4,19],[9,20]],deep);
+   box(3,14,2,2,'#a2ffee');
+   shape([[10,15],[20,14],[25,19],[25,22],[28,25],[27,29],[21,29],[19,27],[13,28],[7,29],[6,26],[9,22]],ink);
+   shape([[10,20],[21,17],[24,21],[23,25],[26,26],[25,27],[21,27],[19,25],[13,25],[9,27],[8,26]],deep);
+   shape([[12,19],[20,18],[22,22],[20,25],[13,25],[10,23]],mint);
+   shape([[10,8],[8,5],[8,2],[11,1],[14,3],[16,7],[21,7],[24,3],[28,2],[30,4],[29,8],[26,12],[28,16],[26,21],[23,23],[13,24],[9,21],[7,18],[7,12]],ink);
+   shape([[9,12],[12,10],[10,5],[10,3],[12,4],[15,9],[22,9],[25,5],[28,4],[28,6],[24,12],[26,16],[24,20],[22,21],[13,22],[10,20],[9,17]],mint);
+   shape([[13,10],[18,9],[23,10],[24,12],[18,11],[13,13],[10,14],[10,12]],'#b8ffe0');
+   box(11,5,2,3,'#ffb4c6');
+   shape([[24,9],[26,6],[28,5],[26,8]],'#ffb4c6');
+   shape([[13,17],[17,15],[23,15],[26,16],[24,20],[21,21],[14,21],[11,20],[10,18]],cream);
+   box(13,13,3,5,ink);box(22,12,3,5,ink);
+   box(14,13,1,2,'#fff');box(23,12,1,2,'#fff');
+   box(11,18,2,1,'#ff889f');box(24,17,2,1,'#ff889f');
+   box(18,18,2,1,ink);box(19,19,2,1,ink);
+   box(9,26,3,1,cream);box(23,26,2,1,cream);
+   return;
+ }
+
+ const zone=creature.zone;
+ const {outline,shade,fill,light,eye,aura}=shells[zone];
+ if (zone===0) {
+   shape([[8,16],[3,16],[1,18],[2,21],[8,21],[12,24],[14,19]],outline);
+   shape([[24,15],[29,16],[31,19],[29,22],[24,21],[21,17]],outline);
+   box(2,18,5,2,light);box(26,18,4,2,aura);
+ } else {
+   shape([[8,15],[2,12],[1,17],[4,22],[8,21],[13,24]],outline);
+   shape([[23,15],[30,12],[31,18],[27,23],[23,21],[20,24]],outline);
+   shape([[6,16],[3,15],[3,18],[5,20],[8,19]],aura);
+   shape([[26,16],[29,15],[29,18],[27,20],[24,19]],aura);
+ }
+ shape([[5,17],[7,12],[10,10],[7,4],[10,2],[15,7],[18,7],[23,2],[26,4],[23,10],[26,12],[28,17],[27,23],[24,27],[20,29],[16,27],[12,29],[8,26],[6,23]],outline);
+ shape([[7,17],[9,13],[13,11],[9,5],[10,4],[15,9],[18,9],[24,4],[24,5],[21,11],[25,14],[26,18],[25,23],[23,25],[20,27],[16,25],[12,27],[9,25],[8,22]],fill);
+ shape([[8,20],[11,23],[15,24],[19,24],[24,23],[23,25],[20,27],[16,25],[12,27],[9,25]],shade);
+ shape([[9,14],[12,12],[17,11],[23,13],[24,15],[21,14],[16,13],[13,14]],light);
+ shape([[10,17],[12,15],[23,15],[25,18],[23,23],[12,23],[9,20]],outline);
+ box(12,17,10,4,'#293255');box(13,17,3,3,eye);box(20,16,3,3,eye);
+ box(14,17,1,1,'#fff');box(21,16,1,1,'#fff');
+ box(17,21,3,1,aura);box(9,21,2,1,light);box(24,20,2,1,light);
+ if (zone === 2) {
+   shape([[13,11],[13,7],[15,8],[17,5],[19,8],[21,7],[20,11]],outline);
+   shape([[14,10],[14,8],[16,9],[17,7],[19,9],[20,8],[19,10]],eye);
+ }
+}
+
 const $ = id => document.getElementById(id);
-function feedback(id,text,kind=''){const box=$(id);box.textContent=text;box.className='feedback'+(kind?' '+kind:'');}
-function shuffled(items){const copy=[...items];for(let i=copy.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[copy[i],copy[j]]=[copy[j],copy[i]];}return copy;}
-function celebrate(el){el.classList.remove('celebrate');void el.offsetWidth;el.classList.add('celebrate');}
-const mapSteps=[
-{node:'client',text:'1. El navegador solicita una página o información al servidor mediante HTTP.'},
-{node:'web',text:'2. El servidor web recibe la petición y la aplicación decide qué información necesita.'},
-{node:'db',text:'3. Si necesita datos, la aplicación envía una consulta SQL a MariaDB.'},
-{node:'db',text:'4. MariaDB devuelve el resultado de la consulta a la aplicación.'},
-{node:'web',text:'5. La aplicación prepara la respuesta y el servidor web la envía al cliente.'},
-{node:'client',text:'6. El navegador recibe la respuesta y muestra el resultado. ¡La petición se completó!'}];
-let mapIndex=0;
-function renderMap(){document.querySelectorAll('.node').forEach(n=>n.classList.remove('active'));$('node-'+mapSteps[mapIndex].node).classList.add('active');$('map-text').textContent=mapSteps[mapIndex].text;$('map-counter').textContent=`Paso ${mapIndex+1} de ${mapSteps.length}`;$('map-next').textContent=mapIndex===5?'Repetir recorrido ↻':'Siguiente paso →';}
-$('map-next').addEventListener('click',()=>{mapIndex=(mapIndex+1)%mapSteps.length;renderMap();});$('map-reset').addEventListener('click',()=>{mapIndex=0;renderMap();});
-document.querySelectorAll('[data-game]').forEach(button=>button.addEventListener('click',()=>{document.querySelectorAll('[data-game]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));document.querySelectorAll('.game').forEach(g=>g.hidden=g.id!=='game-'+button.dataset.game);}));
-const dhcpMessages=[
-{name:'DISCOVER',from:'Cliente → servidores',text:'Busco un servidor DHCP.',ok:'El cliente localiza servidores disponibles.'},
-{name:'OFFER',from:'Servidor → cliente',text:'Te ofrezco una dirección disponible.',ok:'El servidor ofrece una dirección y parámetros de configuración.'},
-{name:'REQUEST',from:'Cliente → servidores',text:'Solicito la oferta que elegí.',ok:'El cliente solicita formalmente la oferta seleccionada.'},
-{name:'ACK',from:'Servidor → cliente',text:'Confirmo tu concesión.',ok:'El servidor confirma la concesión y los parámetros.'}];
-let dhcpIndex=0,dhcpMistakes=0;
-function renderDhcp(){const slots=$('dhcp-slots');slots.replaceChildren();for(let i=0;i<4;i++){const s=document.createElement('div');s.className='slot'+(i<dhcpIndex?' filled':'');const b=document.createElement('b');b.textContent=i<dhcpIndex?dhcpMessages[i].name:`0${i+1}`;s.append(b);const t=document.createElement('span');t.textContent=i<dhcpIndex?dhcpMessages[i].from:'Mensaje pendiente';s.append(t);slots.append(s);}$('dhcp-score').textContent=`${dhcpIndex} / 4 mensajes`;const choices=$('dhcp-choices');choices.replaceChildren();shuffled(dhcpMessages.map((m,i)=>({m,i}))).forEach(({m,i})=>{const b=document.createElement('button');b.className='choice';b.disabled=i<dhcpIndex||dhcpIndex===4;const title=document.createElement('strong');title.textContent=m.name;const text=document.createElement('small');text.textContent=m.text;b.append(title,text);b.addEventListener('click',()=>chooseDhcp(i));choices.append(b);});}
-function chooseDhcp(i){if(dhcpIndex===4||i<dhcpIndex)return;if(i!==dhcpIndex){dhcpMistakes++;feedback('dhcp-feedback',`Todavía no. Piensa quién debe hablar ahora: ${dhcpMessages[dhcpIndex].from.toLowerCase()}. Puedes volver a intentar.`,'bad');return;}const explain=dhcpMessages[i].ok;dhcpIndex++;renderDhcp();if(dhcpIndex===4){feedback('dhcp-feedback',`¡Concesión confirmada! Ejemplo: IP 192.168.10.101, máscara 255.255.255.0, gateway 192.168.10.1 y un DNS configurado. Secuencia: Discover, Offer, Request, ACK. Intentos incorrectos: ${dhcpMistakes}.`,'good');celebrate($('game-dhcp'));}else feedback('dhcp-feedback',explain+' ¿Qué mensaje sigue?','good');}
-function resetDhcp(){dhcpIndex=0;dhcpMistakes=0;renderDhcp();feedback('dhcp-feedback','¿Qué mensaje envía primero el cliente para localizar un servidor?');}
-$('dhcp-reset').addEventListener('click',resetDhcp);$('dhcp-hint').addEventListener('click',()=>feedback('dhcp-feedback',dhcpIndex===4?'¡Ya completaste DORA!':'Pista: '+dhcpMessages[dhcpIndex].text));
-const missions=[
-{q:'Averigua en qué carpeta estás.',answers:['pwd'],hint:'Tres letras: print working directory.',out:'/home/luis',why:'pwd muestra la ruta del directorio actual.'},
-{q:'Lista el contenido de la carpeta actual.',answers:['ls','ls -l','ls -la','ls -a'],hint:'El comando empieza por l y tiene dos letras.',out:'Documentos  practicas  notas.txt',why:'ls lista los archivos y las carpetas.'},
-{q:'Muestra las direcciones de red del equipo.',answers:['ip addr','ip a','ip address','ip addr show','ip address show'],hint:'Usa ip seguido de addr.',out:'enp0s8: inet 192.168.10.10/24 (ejemplo simulado)',why:'ip addr permite revisar las direcciones asignadas a las interfaces.'},
-{q:'Añade a Ana al grupo soporte conservando sus grupos anteriores.',answers:['sudo usermod -aG soporte ana','sudo usermod -Ga soporte ana','sudo usermod -a -G soporte ana','sudo usermod -G soporte -a ana'],hint:'sudo usermod -aG + nombre del grupo + nombre del usuario.',out:'Ana añadida a soporte (simulación).',why:'-a conserva los grupos adicionales existentes y -G indica el grupo.'},
-{q:'Comprueba a qué grupos pertenece Ana.',answers:['groups ana','id -nG ana','id -Gn ana'],hint:'El comando en inglés es groups, seguido de ana.',out:'ana : ana soporte',why:'groups ana consulta los grupos de ese usuario.'},
-{q:'En la consola de MariaDB, crea una base de datos llamada aula.',answers:['CREATE DATABASE aula;'],hint:'CREATE DATABASE + nombre + punto y coma.',out:'Query OK, 1 row affected (simulado).',why:'CREATE DATABASE crea la base. Esta orden corresponde a SQL, no a la terminal de Ubuntu.'}];
-let missionIndex=0;
-function normalizeCommand(text,sql=false){const value=text.trim().replace(/\s+/g,' ');return sql?value.toUpperCase():value;}
-function renderMission(){const done=missionIndex===missions.length;$('terminal-score').textContent=done?'6 / 6 completadas':`Misión ${missionIndex+1} / 6`;$('terminal-mission').textContent=done?'¡Servidor preparado! Completaste las seis misiones.':missions[missionIndex].q;$('command').disabled=done;$('terminal-submit').disabled=done;$('terminal-hint').disabled=done;$('terminal-meter').setAttribute('aria-valuenow',missionIndex);$('terminal-meter').querySelector('i').style.width=`${missionIndex/6*100}%`;document.querySelector('label[for="command"]').textContent=missionIndex===5?'MariaDB>':'luis@aula:~$';$('command').placeholder=missionIndex===5?'Escribe una sentencia SQL':'Escribe tu comando';}
-$('terminal-form').addEventListener('submit',event=>{event.preventDefault();if(missionIndex===6)return;const m=missions[missionIndex];const text=$('command').value;const sql=missionIndex===5;const correct=m.answers.some(a=>normalizeCommand(a,sql)===normalizeCommand(text,sql));if(!correct){feedback('terminal-feedback',sql?'Revisa la sentencia SQL y el punto y coma final. Puedes usar la pista.':'Ese comando no resuelve esta misión. Revisa las mayúsculas de las opciones y no incluyas $.','bad');return;}$('terminal-output').textContent=m.out;missionIndex++;feedback('terminal-feedback',(missionIndex===6?'¡Reto completado! ':'¡Correcto! ')+m.why,'good');$('command').value='';$('terminal-hint-text').textContent='';renderMission();if(missionIndex<6)$('command').focus();else celebrate($('game-terminal'));});
-$('terminal-hint').addEventListener('click',()=>{if(missionIndex<6)$('terminal-hint-text').textContent=missions[missionIndex].hint;});
-$('terminal-reset').addEventListener('click',()=>{missionIndex=0;$('command').value='';$('terminal-output').textContent='La misión empieza aquí.';$('terminal-hint-text').textContent='';feedback('terminal-feedback','Escribe el comando sin copiar el símbolo $.');renderMission();});
-const cases=[
-{q:'Los nuevos equipos necesitan recibir automáticamente IP, máscara, gateway y DNS. ¿Qué servicio corresponde?',options:['DHCP','MariaDB','Servidor web'],answer:0,why:'DHCP entrega automáticamente parámetros de red mediante una concesión.'},
-{q:'Un equipo necesita resolver un nombre como ejemplo.com a una dirección IP. ¿Qué servicio ayuda?',options:['DNS','Un grupo de Ubuntu','mkdir'],answer:0,why:'DNS permite resolver nombres. No es el servicio que asigna las IP a los equipos.'},
-{q:'Necesitas guardar estudiantes y materias organizados en tablas. ¿Qué herramienta corresponde?',options:['MariaDB','DHCP','ip addr'],answer:0,why:'MariaDB administra bases de datos relacionales, con tablas, filas y columnas.'},
-{q:'En 192.168.10.0/24, el rango DHCP es .100–.200. ¿Qué dirección podría ofrecerse si está libre?',options:['192.168.10.101','192.168.10.0','192.168.10.255'],answer:0,why:'.101 está en el rango. En esta red /24, .0 es la dirección de red y .255 es broadcast.'},
-{q:'Ana ya pertenece a varios grupos. Para añadir soporte, ¿qué opción conserva los grupos adicionales anteriores?',options:['usermod -aG soporte ana','usermod -G soporte ana','groups ana'],answer:0,why:'La opción -a añade sin reemplazar la lista anterior. groups solo consulta los grupos.'}];
-let supportIndex=0,supportResolved=false,supportMistakes=0;
-function renderSupport(){supportResolved=false;const current=cases[supportIndex];$('support-question').textContent=current.q;$('support-score').textContent=`Caso ${supportIndex+1} / 5`;$('support-next').disabled=true;$('support-next').textContent=supportIndex===4?'Ver resultado ✓':'Siguiente caso →';const choices=$('support-choices');choices.replaceChildren();shuffled(current.options.map((text,i)=>({text,i}))).forEach(({text,i})=>{const b=document.createElement('button');b.className='choice';b.textContent=text;b.addEventListener('click',()=>{if(supportResolved)return;if(i!==current.answer){supportMistakes++;feedback('support-feedback','Aún no. Relaciona el problema con la función del servicio o comando. Intenta otra opción.','bad');return;}supportResolved=true;feedback('support-feedback','¡Caso resuelto! '+current.why,'good');choices.querySelectorAll('button').forEach(c=>c.disabled=true);$('support-next').disabled=false;updateSupportMeter(supportIndex+1);});choices.append(b);});feedback('support-feedback','Elige la solución que corresponde al problema.');}
-function updateSupportMeter(value){$('support-meter').setAttribute('aria-valuenow',value);$('support-meter').querySelector('i').style.width=`${value/5*100}%`;}
-$('support-next').addEventListener('click',()=>{if(!supportResolved)return;if(supportIndex===4){$('support-score').textContent='5 / 5 resueltos';feedback('support-feedback',`¡Aula rescatada! Resolviste los cinco casos. Intentos incorrectos: ${supportMistakes}. Explica con tus palabras la diferencia entre DHCP, DNS y MariaDB.`,'good');$('support-next').disabled=true;celebrate($('game-soporte'));return;}supportIndex++;renderSupport();});
-$('support-reset').addEventListener('click',()=>{supportIndex=0;supportMistakes=0;updateSupportMeter(0);renderSupport();});
-renderMap();renderDhcp();renderMission();renderSupport();
+const state = { round:0, hp:MAX_HEARTS, index:0, options:[], tried:new Set(), phase:'intro', sound:true, record:0 };
+let audioContext, audioBus;
+try {
+ const saved = Number(localStorage.getItem('tuxito-isla-record'));
+ if (Number.isInteger(saved) && saved >= 0 && saved <= levels.length) state.record = saved;
+} catch { /* The game also works without storage. */ }
+
+function shuffle(values) {
+ const array = [...values];
+ for (let i = array.length - 1; i > 0; i--) {
+   const j = Math.floor(Math.random() * (i + 1));
+   [array[i], array[j]] = [array[j], array[i]];
+ }
+ return array;
+}
+const chimes = {
+  launch:[[392,0,.32],[523.25,.055,.34],[659.25,.105,.42],[783.99,.19,.52]],
+  choose:[[659.25,0,.09],[987.77,.025,.12]],
+  mazeStep:[[493.88,0,.065],[783.99,.022,.08]],
+  mazeBump:[[369.99,0,.17],[277.18,.055,.20]],
+  portal:[[523.25,0,.30],[659.25,.067,.34],[880,.14,.38],[1046.50,.22,.48],[1318.51,.31,.48]],
+  strike:[[523.25,0,.13],[659.25,.045,.19],[1046.50,.115,.29]],
+  hit:[[311.13,0,.20],[233.08,.09,.22],[155.56,.135,.28]],
+  checkpoint:[[587.33,0,.21],[739.99,.068,.28],[880,.135,.30],[1174.66,.22,.38]],
+  victory:[[523.25,0,.25],[659.25,.09,.25],[783.99,.17,.3],[1046.5,.27,.54],[1318.51,.36,.54]],
+  defeat:[[392,0,.3],[311.13,.15,.34],[233.08,.29,.41]]
+};
+function playSound(effect, delay=0) {
+ if (!state.sound) return;
+ try {
+   const Audio=window.AudioContext || window.webkitAudioContext;
+   if (!Audio) return;
+   audioContext ||= new Audio();
+   if (!audioBus) {
+     audioBus=audioContext.createGain();
+     audioBus.connect(audioContext.destination);
+   }
+   audioBus.gain.value=.72;
+   audioContext.resume()?.catch(()=>{});
+   const now=audioContext.currentTime+delay+.007;
+   for (const [frequency,offset,duration] of chimes[effect]) {
+     for (const [ratio,amount,type] of [[1,.052,'sine'],[2,.013,'triangle']]) {
+       const oscillator=audioContext.createOscillator();
+       const volume=audioContext.createGain();
+       const start=now+offset;
+       const loudness=effect==='mazeStep'?amount*.36:amount;
+       oscillator.frequency.value=frequency*ratio;
+       oscillator.type=type;
+       volume.gain.setValueAtTime(.001,start);
+       volume.gain.exponentialRampToValueAtTime(loudness,start+.018);
+       volume.gain.exponentialRampToValueAtTime(.001,start+duration);
+       oscillator.connect(volume).connect(audioBus);
+       oscillator.start(start);
+       oscillator.stop(start+duration+.015);
+     }
+   }
+ } catch { /* Play remains available without audio. */ }
+}
+
+const cursor = document.createElement('canvas');
+cursor.width = cursor.height = 32;
+cursor.setAttribute('aria-hidden','true');
+draw(cursor, hero);
+function renderHearts() {
+ $('hearts').textContent='♥'.repeat(state.hp)+'♡'.repeat(MAX_HEARTS-state.hp);
+ $('hearts').setAttribute('aria-label',state.hp+' de '+MAX_HEARTS+' corazones');
+}
+function show(panel) {
+ for (const id of ['launch','battle','maze','end','world','minigame']) $(id).hidden = id !== panel;
+}
+function setMessage(text = '', kind = '') {
+ $('message').textContent = text;
+ $('message').dataset.kind = kind;
+}
+let hop;
+function pick(index, moveFocus = false, audible = true) {
+ if (state.phase !== 'turn' || state.tried.has(index) || state.options[index] === undefined) return;
+ const previous = state.index;
+ const motion = cursor.isConnected && cursor.animate && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+ const origin = motion ? cursor.getBoundingClientRect() : null;
+ hop?.cancel();
+ state.index = index;
+ $('choices').dataset.step = index < previous ? 'left' : 'right';
+ [...$('choices').children].forEach((button, i) => button.setAttribute('aria-pressed', String(i === index)));
+ const target = $('choices').children[index];
+ target.querySelector('.marker').append(cursor);
+ if (origin && index !== previous) {
+   const destination = cursor.getBoundingClientRect();
+   const x = origin.left - destination.left;
+   const y = origin.top - destination.top;
+   hop = cursor.animate([
+     {transform:'translate('+x+'px,'+y+'px)'},
+     {transform:'translate('+(x/2)+'px,'+(y/2-9)+'px)',offset:.52},
+     {transform:'translate(0,0)'}
+   ],{duration:240,easing:'ease-out'});
+ }
+ if (audible && index !== previous) playSound('choose');
+ if (moveFocus) target.focus();
+}
+function renderLevel() {
+ const level = levels[state.round];
+ state.phase = 'turn';
+ state.tried.clear();
+ state.index = 0;
+ state.options = shuffle([level.good,...level.other]);
+ $('zone').textContent=zoneNames[level.zone];
+ $('round').textContent='Batalla '+(state.round+1)+' de '+levels.length;
+ $('field').dataset.zone=zoneClasses[level.zone];
+ $('field').dataset.hit='';
+ $('enemy-name').textContent=level.enemy;
+ $('enemy-sprite').parentElement.dataset.faint='false';
+ draw($('enemy-sprite'), enemies[level.zone]);
+ $('prompt').textContent = level.prompt;
+ $('choices').replaceChildren();
+ state.options.forEach((label,index) => {
+   const choice=document.createElement('button');
+   const marker=document.createElement('span');
+   const number=document.createElement('span');
+   const text=document.createElement('span');
+   choice.type='button';choice.className='move';
+   marker.className='marker';marker.setAttribute('aria-hidden','true');
+   number.className='option-number';number.textContent=String(index+1);
+   marker.append(number);
+   text.textContent=label;
+   choice.append(marker,text);
+   choice.addEventListener('click',()=>pick(index));
+   $('choices').append(choice);
+ });
+ pick(0);
+ $('confirm').hidden=false;
+ $('hint').hidden=false;
+ $('hint-text').hidden=true;
+ $('hint-text').textContent=level.hint;
+ $('hint').setAttribute('aria-expanded','false');
+ $('advance').hidden=true;
+ renderHearts();
+ setMessage();
+ show('battle');
+ $('prompt').focus();
+}
+function animate(hit) {
+ const field = $('field');
+ field.dataset.hit = '';
+ void field.offsetWidth;
+ field.dataset.hit = hit;
+}
+function saveBest(done) {
+ if (done <= state.record) return;
+ state.record = done;
+ $('record').textContent = 'Récord: '+done+' de '+levels.length;
+ try {localStorage.setItem('tuxito-isla-record',String(done));} catch {}
+}
+function choose() {
+ if (state.phase !== 'turn') return;
+ const level=levels[state.round];
+ const picked=$('choices').children[state.index];
+ const correct=state.options[state.index]===level.good;
+ playSound(correct?'strike':'hit');
+ animate(correct?'win':'miss');
+ if (correct) {
+   picked.dataset.result='correct';
+   state.phase='cleared';
+   saveBest(state.round+1);
+   $('enemy-sprite').parentElement.dataset.faint='true';
+   [...$('choices').children].forEach(button=>button.disabled=true);
+   const zoneClear=levels[state.round+1] && levels[state.round+1].zone!==level.zone;
+   const recovery=zoneClear && state.hp<MAX_HEARTS;
+   if (zoneClear) playSound('checkpoint',.34);
+   if (recovery) {state.hp++;renderHearts();}
+   setMessage('¡'+level.enemy+' vencido! '+level.why+(recovery?' ¡Nueva zona! Recuperaste un corazón.':''),'win');
+   $('confirm').hidden=true;
+   $('hint').hidden=true;
+   $('hint-text').hidden=true;
+   $('advance').hidden=false;
+   $('advance').textContent=state.round+1===levels.length?'Ver resultado →':'Siguiente batalla →';
+   $('advance').focus();
+   return;
+ }
+ picked.dataset.result='wrong';picked.disabled=true;
+ state.tried.add(state.index);
+ state.hp--;
+ renderHearts();
+ if (state.hp===0) {
+   state.phase='defeated';
+   setMessage('El Glitch dio el último golpe.','miss');
+   [...$('choices').children].forEach(button=>button.disabled=true);
+   $('confirm').hidden=true;
+   $('hint').hidden=true;
+   $('hint-text').hidden=true;
+   $('advance').hidden=false;
+   $('advance').textContent='Ver resultado →';
+   $('advance').focus();
+   return;
+ }
+ setMessage('¡El Glitch te quitó un corazón! Devuelve el ataque con otra opción.','miss');
+ pick(state.options.findIndex((_, i) => !state.tried.has(i)),false,false);
+ $('confirm').focus();
+}
+function end(victory) {
+ if(victory) earn('battle');
+ state.phase='end';
+ playSound(victory?'victory':'defeat');
+ $('end-title').textContent=victory?'¡Servidor recuperado!':'Fin de la partida';
+ $('end-text').textContent=victory?'Venciste a los cinco Glitches.':'Llegaste a la batalla '+(state.round+1)+' de '+levels.length+'. Inténtalo otra vez.';
+ show('end');
+ $('end-title').focus();
+}
+function begin() {
+ mode='battle';
+ state.round=0;
+ state.hp=MAX_HEARTS;
+ playSound('launch');
+ renderLevel();
+}
+function navigate(moveFocus=false) {
+ const hash=window.location.hash;
+ const read=hash==='#guia'||/^#etapa-(?:[1-9]|10)$/.test(hash);
+ $('guia').hidden=!read;
+ $('jugar').hidden=read;
+ (read?$('guide-tab'):$('game-tab')).setAttribute('aria-current','page');
+ (read?$('game-tab'):$('guide-tab')).removeAttribute('aria-current');
+ if (read && hash!=='#guia') {
+   const detail=$(hash.slice(1));
+   if (detail) {
+     detail.open=true;
+     if (moveFocus) detail.querySelector('summary').focus();
+   }
+ } else if (moveFocus && read) $('guide-title').focus();
+}
+$('start').addEventListener('click',begin);
+$('retry').addEventListener('click',()=>mode==='maze'?startMaze():begin());
+$('confirm').addEventListener('click',choose);
+$('advance').addEventListener('click',()=>{
+ if (state.phase==='defeated') {end(false);return;}
+ if (state.phase!=='cleared') return;
+ if (state.round+1===levels.length) end(true);
+ else {state.round++;renderLevel();}
+});
+$('hint').addEventListener('click',()=>{
+ const hint=$('hint-text');
+ hint.hidden=!hint.hidden;
+ $('hint').setAttribute('aria-expanded',String(!hint.hidden));
+});
+$('sound').addEventListener('click',()=>{
+ state.sound=!state.sound;
+ $('sound').setAttribute('aria-pressed',String(state.sound));
+ $('sound').textContent=state.sound?'Sonido: encendido':'Sonido: apagado';
+ if (!state.sound && audioBus) audioBus.gain.value=0;
+ if (state.sound) playSound('choose');
+});
+document.addEventListener('keydown',event=>{
+ if (state.phase!=='turn'||$('battle').hidden||$('jugar').hidden||event.altKey||event.ctrlKey||event.metaKey) return;
+ const {key}=event;
+ const fromMove=event.target.closest?.('.move');
+ const withinBattle=event.target.closest?.('#battle') || event.target===document.body;
+ if (!withinBattle) return;
+ if (['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(key)) {
+   event.preventDefault();
+   const next=key==='ArrowRight'||key==='ArrowDown'?1:-1;
+   for (let offset=1;offset<=state.options.length;offset++) {
+     const index=(state.index+next*offset+state.options.length)%state.options.length;
+     if (!state.tried.has(index)) {pick(index,Boolean(fromMove));break;}
+   }
+ } else if (/^[1-3]$/.test(key)) {
+   event.preventDefault();
+   pick(Number(key)-1,Boolean(fromMove));
+ } else if (key==='Enter' && (fromMove || !event.target.closest?.('button, a'))) {
+   event.preventDefault();
+   choose();
+ }
+});
+$('game-tab').addEventListener('click',()=>{
+ state.phase='intro';
+ maze.phase='idle';
+ show('launch');
+});
+window.addEventListener('hashchange',()=>navigate(true));
+const mazeLevels = [2,3,5,7,8].map(index => allLevels[index]);
+const maze = { room:0, x:0, y:0, phase:'idle', answers:[], closed:new Set(), cells:[], labels:[] };
+const mazeLetters=['A','B','C'];
+const directions={ArrowUp:[0,-1],ArrowLeft:[-1,0],ArrowDown:[0,1],ArrowRight:[1,0]};
+let mode='battle';
+
+function startMaze() {
+ mode='maze';
+ state.phase='intro';
+ maze.room=0;
+ playSound('launch');
+ renderMaze();
+}
+function placeMazeAvatar(warp=false) {
+ const player=$('maze-avatar');
+ player.dataset.warp=String(warp);
+ player.style.left=((maze.x+.5)/11*100)+'%';
+ player.style.top=((maze.y+.5)/7*100)+'%';
+}
+function renderMaze() {
+ const rows=mazeMaps[maze.room];
+ const level=mazeLevels[maze.room];
+ maze.phase='walking';
+ maze.closed.clear();
+ maze.answers=shuffle([level.good,...level.other]);
+ maze.cells=[];
+ maze.labels=[];
+ $('maze-room').textContent='Sala '+(maze.room+1)+' de '+mazeMaps.length;
+ $('maze-prompt').textContent=level.prompt;
+ $('maze-tiles').replaceChildren();
+ $('maze-options').replaceChildren();
+ rows.forEach((row,y)=>[...row].forEach((tile,x)=>{
+   const cell=document.createElement('span');
+   cell.className='maze-cell';
+   if(tile==='#') cell.dataset.wall='true';
+   if(tile==='S'){maze.x=x;maze.y=y;}
+   if(mazeLetters.includes(tile)){
+     cell.dataset.door=tile;
+     cell.textContent=tile;
+     maze.cells[mazeLetters.indexOf(tile)]=cell;
+   }
+   $('maze-tiles').append(cell);
+ }));
+ maze.answers.forEach((answer,i)=>{
+   const item=document.createElement('li');
+   const key=document.createElement('span');
+   key.className='maze-key';
+   key.dataset.door=mazeLetters[i];
+   key.textContent=mazeLetters[i];
+   const text=document.createElement('span');
+   text.textContent=answer;
+   item.append(key,text);
+   maze.labels[i]=item;
+   $('maze-options').append(item);
+ });
+ $('maze-message').textContent='';
+ $('maze-message').dataset.kind='';
+ $('maze-next').hidden=true;
+ setMazeControls(true);
+ placeMazeAvatar(true);
+ show('maze');
+ $('maze-board').focus();
+}
+function setMazeControls(enabled) {
+ for(const id of ['walk-up','walk-left','walk-down','walk-right']) $(id).disabled=!enabled;
+}
+function walk(dx,dy) {
+ if(maze.phase!=='walking'||$('maze').hidden||$('jugar').hidden)return;
+ const x=maze.x+dx;
+ const y=maze.y+dy;
+ const tile=mazeMaps[maze.room][y]?.[x];
+ if(!tile||tile==='#')return;
+ const door=mazeLetters.indexOf(tile);
+ if(door===-1){
+   maze.x=x;maze.y=y;
+   placeMazeAvatar();
+   playSound('mazeStep');
+   return;
+ }
+ const message=$('maze-message');
+ if (maze.closed.has(door)) {
+   message.textContent='Esa puerta ya está cerrada. Busca otra.';
+   message.dataset.kind='miss';
+   return;
+ }
+ const level=mazeLevels[maze.room];
+ if(maze.answers[door]!==level.good) {
+   maze.closed.add(door);
+   maze.cells[door].dataset.status='wrong';
+   maze.labels[door].dataset.status='wrong';
+   message.textContent='Esa puerta no abre. Prueba otra respuesta.';
+   message.dataset.kind='miss';
+   playSound('mazeBump');
+   return;
+ }
+ maze.x=x;maze.y=y;
+ placeMazeAvatar();
+ maze.cells[door].dataset.status='right';
+ maze.phase='cleared';
+ setMazeControls(false);
+ message.textContent='¡Puerta correcta! '+level.why;
+ message.dataset.kind='win';
+ $('maze-next').hidden=false;
+ $('maze-next').textContent=maze.room+1===mazeMaps.length?'Ver resultado →':'Siguiente sala →';
+ $('maze-next').focus();
+ playSound('portal');
+}
+$('maze-start').addEventListener('click',startMaze);
+$('maze-next').addEventListener('click',()=>{
+ if(maze.phase!=='cleared')return;
+ if(maze.room+1===mazeMaps.length) {
+   maze.phase='won'; earn('maze');
+   playSound('victory');
+   $('end-title').textContent='¡Encontraste la salida!';
+   $('end-text').textContent='Abriste las cinco puertas del laberinto.';
+   show('end');
+   $('end-title').focus();
+ } else {maze.room++;renderMaze();}
+});
+for(const [name,[dx,dy]] of Object.entries(directions)) {
+ $('walk-'+name.slice(5).toLowerCase()).addEventListener('click',()=>walk(dx,dy));
+}
+document.addEventListener('keydown',event=>{
+ if(mode!=='maze'||$('maze').hidden||$('jugar').hidden||!directions[event.key]||event.altKey||event.ctrlKey||event.metaKey)return;
+ event.preventDefault();
+ walk(...directions[event.key]);
+});
+
+for (const id of ['intro-sprite','player-sprite','end-sprite','maze-avatar']) draw($(id),hero);
+if (state.record) $('record').textContent='Récord: '+state.record+' de '+levels.length;
+navigate();
+
+// Isla explorable: todos los retos se simulan dentro del navegador.
+const islandStops=[
+ {id:'battle',name:'Bosque Terminal',short:'⚔ Batallas',icon:'⚔',x:5,y:5,w:5,h:3,color:'#9172cc'},
+ {id:'maze',name:'Laberinto de Red',short:'🌀 Laberinto',icon:'🌀',x:24,y:5,w:5,h:3,color:'#558fc7'},
+ {id:'hotel',name:'Hotel DHCP',short:'🏨 DHCP',icon:'✉',x:15,y:4,w:5,h:3,color:'#e8ac56'},
+ {id:'guild',name:'Grupo Soporte',short:'👥 Grupos',icon:'👥',x:6,y:13,w:5,h:3,color:'#cc829f'},
+ {id:'network',name:'Torre de Datos',short:'📚 Datos',icon:'▤',x:24,y:13,w:5,h:3,color:'#659fa0'}
+];
+const islandState={x:15,y:11,completed:new Set(),path:[],target:null,frame:0,visible:false,stepAt:0};
+try {const saved=JSON.parse(localStorage.getItem('tuxito-isla-medallas')||'[]');if(Array.isArray(saved))saved.filter(id=>islandStops.some(s=>s.id===id)).forEach(id=>islandState.completed.add(id));}catch{}
+const islandCanvas=$('island'),ic=islandCanvas.getContext('2d');
+const heroImage=document.createElement('canvas');heroImage.width=32;heroImage.height=32;draw(heroImage,hero);
+let walkTimer;
+function earn(id){if(!islandStops.some(s=>s.id===id))return;islandState.completed.add(id);try{localStorage.setItem('tuxito-isla-medallas',JSON.stringify([...islandState.completed]));}catch{}renderBadges();}
+function renderBadges(){const badges=$('island-badges');badges.replaceChildren();islandStops.forEach(s=>{const badge=document.createElement('span');badge.className='medal'+(islandState.completed.has(s.id)?' earned':'');badge.textContent=s.icon;badge.title=s.name;badge.setAttribute('aria-label',s.name+(islandState.completed.has(s.id)?': recuperada':': pendiente'));badges.append(badge);});$('badge-total').textContent=islandState.completed.size+' / 5 medallas';$('island-caption').textContent=islandState.completed.size===5?'★ ¡ISLA RECUPERADA! Tienes las cinco medallas. ★':'Explora, juega y recupera la isla.';}
+function openIsland(){clearInterval(walkTimer);islandState.path=[];islandState.target=null;window.location.hash='jugar';navigate();show('world');mode='world';islandState.visible=true;renderBadges();paintIsland();islandCanvas.focus();}
+function rect(x,y,w,h,c){ic.fillStyle=c;ic.fillRect(x,y,w,h);}
+function tree(x,y){rect(x+11,y+25,9,14,'#55764a');rect(x+5,y+9,24,24,'#216a61');rect(x,y+5,32,20,'#278b70');rect(x+5,y,22,22,'#49ad73');rect(x+9,y+2,9,7,'#9adf8a');}
+function building(stop){const x=stop.x*32,y=stop.y*32;rect(x-77,y-69,158,111,'#205c7330');rect(x-72,y-66,144,94,'#f7eed9');rect(x-76,y-36,152,14,'#335f78');rect(x-68,y-16,136,42,'#cae1dc');rect(x-83,y-68,166,27,'#365976');rect(x-79,y-76,158,23,stop.color);rect(x-67,y-82,134,11,stop.color);rect(x-56,y-71,104,5,'#ffffff45');for(const d of [-49,30]){rect(x+d,y-18,24,23,'#4b83a1');rect(x+d+3,y-16,7,17,'#bcf7f1');}rect(x-14,y-8,29,36,'#284d67');rect(x-10,y-4,21,30,'#7fe0dc');rect(x+3,y+10,3,3,'#ffffae');rect(x-19,y+29,39,7,'#e8e5b7');ic.textAlign='center';ic.font='bold 16px Tahoma';ic.lineWidth=5;ic.strokeStyle='#f6ffff';ic.strokeText(stop.name,x,y-95);ic.fillStyle='#214c67';ic.fillText(stop.name,x,y-95);if(islandState.completed.has(stop.id)){ic.font='28px Tahoma';ic.fillText('★',x+70,y-67);}}
+function paintIsland(){if(!ic)return;ic.imageSmoothingEnabled=false;rect(0,0,960,576,'#69c5df');rect(25,36,910,506,'#3ba891');rect(39,45,880,479,'#85cb85');rect(51,51,854,458,'#a6d99b');for(let y=55;y<515;y+=32)for(let x=55;x<910;x+=32){if((x*7+y*3)%5===0)rect(x+7,y+12,4,3,'#81bd82');if((x+y)%7===0)rect(x+14,y+9,3,3,'#e7e79f');}rect(116,290,716,60,'#eee0ab');rect(460,151,58,292,'#eee0ab');for(const s of islandStops){rect(s.x*32-17,s.y*32+31,36,Math.max(0,320-(s.y*32+31)),'#eee0ab');if(s.y>8)rect(s.x*32-17,320,36,s.y*32-320+36,'#eee0ab');}rect(328,402,80,78,'#4ca5bf');rect(337,410,62,63,'#78d8e6');rect(346,420,27,3,'#b8f5ef');rect(371,450,18,3,'#b8f5ef');for(let x=60;x<910;x+=64){tree(x,42);tree(x,482);}for(let y=115;y<450;y+=64){tree(42,y);tree(865,y);}tree(288,172);tree(624,180);tree(295,385);tree(590,418);ic.fillStyle='#ffffff78';ic.beginPath();ic.ellipse(105,20,60,15,0,0,7);ic.fill();ic.beginPath();ic.ellipse(789,26,80,17,0,0,7);ic.fill();islandStops.forEach(building);const px=islandState.x*32,py=islandState.y*32;ic.fillStyle='#1f657d55';ic.beginPath();ic.ellipse(px+16,py+25,19,7,0,0,7);ic.fill();ic.drawImage(heroImage,px-7,py-20,46,46);ic.font='bold 13px Tahoma';ic.textAlign='center';ic.fillStyle='#244a62';ic.fillText('Tuxito',px+16,py-24);ic.font='bold 17px Tahoma';ic.fillStyle='#fff';ic.fillText('ISLA UBUNTU',480,565);}
+function validTile(x,y){if(x<2||x>27||y<3||y>14)return false;return !islandStops.some(s=>x>=s.x-2&&x<=s.x+2&&y>=s.y-2&&y<s.y+1);}
+function nearbyStop(){return islandStops.find(s=>Math.abs(islandState.x-s.x)+Math.abs(islandState.y-(s.y+1))<=1);}
+function worldWalk(dx,dy){if($('world').hidden||$('jugar').hidden)return;const x=islandState.x+dx,y=islandState.y+dy;if(!validTile(x,y))return;islandState.x=x;islandState.y=y;paintIsland();const near=nearbyStop();$('world-caption').textContent=near?'▼ '+near.name+' · pulsa Enter para entrar':'Sigue el camino. Puedes tocar un edificio.';}
+function findPath(tx,ty){if(!validTile(tx,ty))return[];const start=[islandState.x,islandState.y],q=[start],seen=new Set([start.join(',')]),prev=new Map();for(let i=0;i<q.length;i++){const [x,y]=q[i];if(x===tx&&y===ty){const path=[];let pos=[x,y];while(pos.join(',')!==start.join(',')){path.unshift(pos);pos=prev.get(pos.join(','));}return path;}for(const [dx,dy]of [[1,0],[-1,0],[0,1],[0,-1]]){const next=[x+dx,y+dy],key=next.join(',');if(!validTile(...next)||seen.has(key))continue;seen.add(key);prev.set(key,[x,y]);q.push(next);}}return[];}
+function travelTo(x,y,stop=null){clearInterval(walkTimer);islandState.path=findPath(x,y);islandState.target=stop;if(!islandState.path.length){if(stop&&islandState.x===x&&islandState.y===y)enterStop(stop);return;}walkTimer=setInterval(()=>{if($('world').hidden){clearInterval(walkTimer);return;}const next=islandState.path.shift();if(next){islandState.x=next[0];islandState.y=next[1];paintIsland();}if(!islandState.path.length){clearInterval(walkTimer);if(stop)enterStop(stop);}},65);}
+function enterStop(stop){clearInterval(walkTimer);islandState.path=[];if(stop.id==='battle'){begin();return;}if(stop.id==='maze'){startMaze();return;}show('minigame');mode='mini';$('mini-title').textContent=stop.name;if(stop.id==='hotel')startHotel();if(stop.id==='guild')startGuild();if(stop.id==='network')startData();}
+function enterNearby(){const near=nearbyStop();if(near)enterStop(near);else $('world-caption').textContent='Acércate a una puerta o toca uno de los destinos.';}
+islandStops.forEach(stop=>{const button=document.createElement('button');button.className='action';button.textContent=stop.short;button.addEventListener('click',()=>travelTo(stop.x,stop.y+1,stop));$('world-travel').append(button);});
+$('world-start').addEventListener('click',openIsland);$('island-nav').addEventListener('click',openIsland);$('mini-back').addEventListener('click',openIsland);$('end-world').addEventListener('click',openIsland);$('guide-world').addEventListener('click',openIsland);$('world-enter').addEventListener('click',enterNearby);$('world-home').addEventListener('click',()=>{clearInterval(walkTimer);show('launch');});
+document.querySelectorAll('[data-walk]').forEach(button=>button.addEventListener('click',()=>{clearInterval(walkTimer);worldWalk(...button.dataset.walk.split(',').map(Number));}));
+islandCanvas.addEventListener('click',event=>{const r=islandCanvas.getBoundingClientRect(),x=(event.clientX-r.left)*960/r.width,y=(event.clientY-r.top)*576/r.height;const stop=islandStops.find(s=>Math.abs(x-s.x*32)<85&&y>s.y*32-95&&y<s.y*32+50);if(stop)travelTo(stop.x,stop.y+1,stop);else travelTo(Math.floor(x/32),Math.floor(y/32));});
+document.addEventListener('keydown',event=>{if($('world').hidden||$('jugar').hidden||event.ctrlKey||event.metaKey||event.altKey)return;const moves={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0],w:[0,-1],s:[0,1],a:[-1,0],d:[1,0]};if(moves[event.key]){event.preventDefault();clearInterval(walkTimer);worldWalk(...moves[event.key]);}if((event.key==='Enter'||event.key==='e')&&event.target===islandCanvas){event.preventDefault();enterNearby();}});
+function miniNode(tag,className,text){const el=document.createElement(tag);if(className)el.className=className;if(text)el.textContent=text;return el;}
+function miniButton(text,fn,cls='action'){const b=miniNode('button',cls,text);b.addEventListener('click',fn);return b;}
+function miniStatus(text,good){const status=$('mini-status');status.textContent=text;if(good===undefined)delete status.dataset.good;else status.dataset.good=String(good);}
+function miniWin(id,text){earn(id);playSound('victory');const win=miniNode('div','mini-win');const symbol=miniNode('span','big','🏅');win.append(symbol,miniNode('h3','',text),miniButton('¡Volver a la isla!',openIsland,'action primary'));$('mini-body').replaceChildren(win);}
+let hotelIndex=0,hotelPhase='order';
+const hotelMessages=[['DISCOVER','¿Hay un servidor?','Cliente → servidor'],['OFFER','Te ofrezco una IP','Servidor → cliente'],['REQUEST','Solicito esa oferta','Cliente → servidor'],['ACK','Concesión confirmada','Servidor → cliente']];
+function startHotel(){hotelIndex=0;hotelPhase='order';renderHotel();}
+function renderHotel(){const body=$('mini-body');body.replaceChildren();const stage=miniNode('div','mini-stage');stage.innerHTML='<div class="mini-actor"><canvas width="32" height="32" id="hotel-hero"></canvas><b>Cliente</b></div><span class="packet-dot">✉</span><div class="mini-actor"><span class="icon">🏨</span><b>Servidor DHCP</b></div>';body.append(stage);draw($('hotel-hero'),hero);body.append(miniNode('div','speech-small',hotelIndex<4?hotelMessages[hotelIndex][1]:'¡Elige una IP libre del rango!'));const track=miniNode('div','packet-track');hotelMessages.forEach((m,i)=>{const slot=miniNode('div','packet-slot'+(i<hotelIndex?' ok':''),i<hotelIndex?m[0][0]:String(i+1));track.append(slot);});body.append(track);const choices=miniNode('div','packet-row');if(hotelIndex<4){shuffle(hotelMessages.map((m,i)=>({m,i}))).forEach(({m,i})=>{const b=miniButton(m[0],()=>pickHotel(i),'packet-card');b.disabled=i<hotelIndex;b.append(miniNode('small','',m[2]));choices.append(b);});}else{body.append(miniNode('p','mini-status','Red /24 · rango 192.168.10.100–200'));['192.168.10.0','192.168.10.101','192.168.10.255'].forEach(ip=>choices.append(miniButton(ip,()=>pickLease(ip),'packet-card')));}body.append(choices);const feedback=miniNode('p','mini-status');feedback.id='mini-status';feedback.setAttribute('role','status');body.append(feedback);}
+function pickHotel(index){if(hotelIndex>=4)return;if(index!==hotelIndex){miniStatus('Ese mensaje todavía no. ¡Prueba otro!',false);playSound('hit');return;}hotelIndex++;playSound('strike');renderHotel();if(hotelIndex===4){hotelPhase='lease';miniStatus('D → O → R → A. Ahora falta la dirección.',true);}else miniStatus('¡Paquete entregado! '+hotelMessages[hotelIndex-1][2],true);}
+function pickLease(ip){if(hotelPhase!=='lease')return;if(ip!=='192.168.10.101'){miniStatus(ip.endsWith('.0')?'.0 identifica la red. Busca una IP del rango.':'.255 es broadcast en esta red /24.',false);return;}hotelPhase='won';miniWin('hotel','¡Habitación .101 asignada!');}
+let guildSelected=new Set();
+function startGuild(){guildSelected=new Set();renderGuild();}
+function renderGuild(){const body=$('mini-body');body.replaceChildren();body.append(miniNode('div','speech-small','Ana y Luisa van a soporte. Pedro se queda en estudiantes.'));const people=miniNode('div','people');['Ana','Luisa','Pedro'].forEach((name,index)=>{const card=miniButton('',()=>toggleGuild(name),'person'+(guildSelected.has(name)?' selected':''));card.setAttribute('aria-pressed',String(guildSelected.has(name)));const canvas=document.createElement('canvas');canvas.width=32;canvas.height=32;draw(canvas,index===2?enemies[1]:hero);card.append(canvas,miniNode('strong','',name),miniNode('small','',guildSelected.has(name)?'estudiantes + soporte':'estudiantes'));people.append(card);});body.append(people);const zone=miniNode('div','group-zone','👥 SOPORTE: '+([...guildSelected].join(' + ')||'elige a tus integrantes'));body.append(zone);const actions=miniNode('div','mini-actions');actions.append(miniButton('✓ Confirmar equipo',validateGuild,'action primary'));body.append(actions);const status=miniNode('p','mini-status','Nadie debe perder su grupo estudiantes.');status.id='mini-status';status.setAttribute('role','status');body.append(status);}
+function toggleGuild(name){guildSelected.has(name)?guildSelected.delete(name):guildSelected.add(name);playSound('choose');renderGuild();}
+function validateGuild(){if(guildSelected.size!==2||!guildSelected.has('Ana')||!guildSelected.has('Luisa')){miniStatus('Revisa el equipo: Ana y Luisa; Pedro no entra en soporte.',false);return;}const body=$('mini-body');body.replaceChildren();body.append(miniNode('div','speech-small','¡Equipo formado! ¿Qué movimiento conserva los grupos?'));const row=miniNode('div','packet-row');['-G','-aG','groups'].forEach(option=>row.append(miniButton(option,()=>{if(option==='-aG')miniWin('guild','¡Soporte conserva sus grupos!');else miniStatus('Pista: la a añade sin reemplazar.',false);},'packet-card')));body.append(row);const status=miniNode('p','mini-status');status.id='mini-status';status.setAttribute('role','status');body.append(status);}
+let dataIndex=0,selectedData=null;
+const dataTokens=[{text:'Ana',cell:0},{text:'Sistemas Operativos',cell:1},{text:'Luis',cell:2},{text:'Redes',cell:3}];
+let dataPlaced=new Map();
+function startData(){dataIndex=0;selectedData=null;dataPlaced=new Map();renderData();}
+function renderData(){const body=$('mini-body');body.replaceChildren();const stage=miniNode('div','mini-stage');stage.innerHTML='<div class="mini-actor"><span class="icon">🖥️</span><b>Cliente</b></div><span class="packet-dot">→</span><div class="mini-actor"><span class="icon">🏰</span><b>Web + aplicación</b></div><span>⇄</span><div class="mini-actor"><span class="icon">📚</span><b>MariaDB</b></div>';body.append(stage);body.append(miniNode('div','speech-small','Toca un dato y colócalo en su columna.'));const table=miniNode('div','mini-db');table.append(miniNode('div','db-cell heading','ESTUDIANTE'),miniNode('div','db-cell heading','MATERIA'));for(let cell=0;cell<4;cell++){const b=miniButton(dataPlaced.get(cell)||'＋',()=>placeData(cell),'db-cell drop');b.setAttribute('aria-label','Fila '+(Math.floor(cell/2)+1)+', '+(cell%2?'materia':'estudiante'));if(dataPlaced.has(cell))b.disabled=true;table.append(b);}body.append(table);const options=miniNode('div','packet-row');shuffle(dataTokens.filter(t=>![...dataPlaced.values()].includes(t.text))).forEach(token=>{const b=miniButton(token.text,()=>{selectedData=token.text;document.querySelectorAll('.data-token').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));miniStatus('Ahora toca la casilla de '+(token.cell%2?'MATERIA.':'ESTUDIANTE.'));},'packet-card data-token');b.setAttribute('aria-pressed','false');options.append(b);});body.append(options);const status=miniNode('p','mini-status');status.id='mini-status';status.setAttribute('role','status');body.append(status);}
+function placeData(cell){if(dataPlaced.has(cell))return;if(!selectedData){miniStatus('Primero selecciona uno de los datos.',false);return;}const token=dataTokens.find(t=>t.text===selectedData);if((token.cell%2)!==(cell%2)){miniStatus('Ese dato pertenece a la otra columna.',false);return;}dataPlaced.set(cell,selectedData);selectedData=null;playSound('strike');if(dataPlaced.size===4){dataIndex=1;renderDataRoute();}else renderData();}
+const routeMessages=['El cliente pide ver los datos.','La web recibe la petición.','La aplicación consulta MariaDB.','MariaDB devuelve los datos.','La web responde al cliente.'];
+function renderDataRoute(){const body=$('mini-body');body.replaceChildren();body.append(miniNode('div','speech-small','¡Tabla lista! Sigue el viaje de la petición.'));const stage=miniNode('div','mini-stage');stage.innerHTML='<div class="mini-actor" id="route-client"><span class="icon">🖥️</span><b>Cliente</b></div><span class="packet-dot" id="route-packet">✉</span><div class="mini-actor" id="route-web"><span class="icon">🏰</span><b>Aplicación web</b></div><span>⇄</span><div class="mini-actor" id="route-db"><span class="icon">📚</span><b>MariaDB</b></div>';body.append(stage);const message=miniNode('p','speech-small',routeMessages[0]);message.id='route-message';message.setAttribute('aria-live','polite');body.append(message);const actions=miniNode('div','mini-actions');const next=miniButton('▶ Enviar paquete',()=>{dataIndex++;if(dataIndex>5){miniWin('network','¡Datos entregados al cliente!');return;}const active=['route-client','route-web','route-db','route-db','route-client'][dataIndex-1];['route-client','route-web','route-db'].forEach(id=>$(id).classList.toggle('glow',id===active));$('route-packet').classList.toggle('return',dataIndex>=4);$('route-message').textContent=routeMessages[dataIndex-1];next.textContent=dataIndex===5?'🏅 Recibir medalla':'▶ Siguiente salto';playSound('choose');},'action primary');actions.append(next);body.append(actions);}
+let diagramIndex=0;
+const diagramSteps=[['client','El cliente pide información.'],['web','La aplicación recibe la petición.'],['data','La aplicación consulta MariaDB.'],['web','MariaDB devuelve datos a la aplicación.'],['client','La web responde al navegador.']];
+function diagramStep(index){diagramIndex=index;document.querySelectorAll('[id^="diagram-"]').forEach(e=>e.classList.remove('active'));$('diagram-'+diagramSteps[index][0]).classList.add('active');$('diagram-text').textContent=diagramSteps[index][1];}
+$('diagram-next').addEventListener('click',()=>{diagramStep(diagramIndex);diagramIndex=(diagramIndex+1)%diagramSteps.length;playSound('choose');});[['client',0],['web',1],['data',2]].forEach(([name,index])=>$('diagram-'+name).addEventListener('click',()=>diagramStep(index)));
+$('world-reset').addEventListener('click',()=>{islandState.completed.clear();try{localStorage.removeItem('tuxito-isla-medallas');}catch{}islandState.x=15;islandState.y=11;openIsland();});
+renderBadges();paintIsland();
 </script>
 </body>
 </html>
