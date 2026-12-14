@@ -1,38 +1,32 @@
-# Ubuntu Quest: servicios en Ubuntu Server
+# Tuxito: Isla Ubuntu
 
-**Estudiante:** Luis Anthony Illescas Montalván  
-**Asignatura:** Sistemas Operativos  
-**Docente:** Joaquín Pérez
+**Luis Anthony Illescas Montalván · Sistemas Operativos · Docente: Joaquín Pérez**
 
-Preparé una página breve para repasar la presentación de servicios de Ubuntu Server. Incluye cliente y servidor, terminal, red, usuarios y grupos, MariaDB y DHCP.
+Juego de exploración con personajes pixelados, sonidos, batallas y cinco medallas. Basado en la presentación de servicios de Ubuntu Server.
 
-## Abrir la página
+Descarga `servicios_ubuntu_interactivo.html` y ábrelo con doble clic. Funciona sin internet.
 
-Descarga `servicios_ubuntu_interactivo.html` y ábrelo en el navegador. Es un archivo autónomo: no necesita instalar dependencias ni tener internet para usar el contenido y los juegos. Los enlaces a las fuentes sí requieren internet.
+## Cómo jugar
 
-## Qué incluye
+- Pulsa **Explorar isla**. Camina con las flechas o WASD. También puedes tocar el mapa o los destinos.
+- Acércate a una puerta y pulsa **Enter** o **Entrar**.
+- **Bosque Terminal:** vence a cinco Glitches con comandos y servicios.
+- **Laberinto de Red:** recorre cinco salas y encuentra la puerta correcta.
+- **Hotel DHCP:** entrega Discover, Offer, Request y ACK en orden; elige una IP del rango.
+- **Grupo Soporte:** reúne a Ana y Luisa sin quitarles su grupo anterior.
+- **Torre de Datos:** coloca nombres y materias en una tabla y sigue una petición.
+- **Mapa visual:** diagrama interactivo con explicaciones de una frase.
 
-- Seis tarjetas con lo esencial y comandos que se pueden desplegar.
-- Un diagrama por pasos del recorrido navegador → servidor web/aplicación → MariaDB y su respuesta.
-- Hotel DHCP: ordenar Discover, Offer, Request y ACK.
-- Terminal Quest: seis misiones de comandos simulados, con pistas.
-- Rescate del aula: cinco casos sobre servicios, red y grupos.
-- Un guion corto para explicar mientras un compañero participa.
+Las medallas se guardan en el navegador si permite almacenamiento local. **Nueva aventura** las reinicia. **Sonido** permite apagar los efectos.
 
-Los errores se explican y permiten reintentar. Cada juego tiene reinicio. Se pueden usar con ratón, pantalla táctil o teclado (Tab y Enter). No hay temporizadores, cuentas ni conexión a servicios reales.
+## Para exponer
 
-## Para la exposición
+Mi compañero juega mientras explico cada acción: DHCP entrega configuración de red; los grupos organizan usuarios; MariaDB administra tablas; el cliente pide información y el servidor responde.
 
-Primero explico cliente y servidor, después recorro el diagrama y finalmente mi compañero juega. Si debo demostrar un despliegue real, abro la página mediante la IP del Ubuntu Server y compruebo el servicio en la terminal. Abrir un archivo con doble clic solo demuestra que el HTML funciona localmente.
+Los servicios son simulados y no se ejecutan comandos reales. Para demostrar el servidor, abre el HTML desde la dirección HTTP de Ubuntu y comprueba el servicio por separado.
 
-La página es estática y no utiliza MariaDB realmente. La base de datos aparece como contenido de estudio y en el modelo del diagrama. La terminal de los juegos no ejecuta órdenes en el equipo. El progreso se reinicia al recargar.
+## Comprobaciones
 
-## Referencias
+Se completaron en Chrome las cinco batallas, las cinco salas del laberinto, DHCP, grupos y datos hasta obtener las cinco medallas. Sintaxis JavaScript y elementos HTML revisados. Se compara el texto completo del editor de GitHub con el archivo local antes de guardarlo.
 
-- [Presentación de clase: Servicios Ubuntu Server](https://www.canva.com/design/DAHdtksLbEc/yaCqnrbyo3rartwCMYwjzA/view?embed).
-- [Ubuntu: administración de usuarios](https://ubuntu.com/server/docs/security-users/).
-- [Ubuntu: DHCP](https://ubuntu.com/server/docs/network-dhcp/).
-- [MariaDB: CREATE USER](https://mariadb.com/docs/server/reference/sql-statements/account-management-sql-statements/create-user).
-- [RFC 2131: DHCP](https://www.rfc-editor.org/rfc/rfc2131.html).
-
-Elaborado con apoyo de IA. Se agregan archivos nuevos sin reemplazar Tuxito ni el informe anterior.
+[Presentación de clase: Servicios Ubuntu Server](https://www.canva.com/design/DAHdtksLbEc/yaCqnrbyo3rartwCMYwjzA/view?embed). Desarrollo con apoyo de IA a partir del juego Tuxito anterior.
