@@ -1,0 +1,19 @@
+{
+  "ruta": "/presentacion/",
+  "directorio": "/var/www/ubuntu-aula",
+  "nginx_sintaxis_valida": true,
+  "biblioteca_sigue_respondiendo": true,
+  "deploylab_conservado": true,
+  "firewall_sin_cambios": true,
+  "backup_nginx": "/root/biblioteca-config-inicial/nginx-antes-ubuntu-aula-20261214T155231Z",
+  "sha256_html": "9d945459ecbf67570334761c29ad039812ae98777cf3dd1016351f7d0b6012a2",
+  "archivo_bytes": 114235,
+  "fecha_utc": "20261214T155231Z",
+  "diapositivas": 24,
+  "bloques": [
+    "Información necesaria",
+    "Diagramas explicativos",
+    "Juegos de evaluación"
+  ],
+  "url": "http://192.168.21.188/presentacion/"
+}

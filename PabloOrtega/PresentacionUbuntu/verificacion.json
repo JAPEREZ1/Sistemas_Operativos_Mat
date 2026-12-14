@@ -1,0 +1,296 @@
+{
+  "url_probada": "http://192.168.21.188/presentacion/",
+  "resultados": [
+    {
+      "prueba": "La presentación inicia en portada y tiene 24 diapositivas",
+      "correcta": true
+    },
+    {
+      "prueba": "Las 24 diapositivas se muestran sin desbordamiento horizontal",
+      "correcta": true
+    },
+    {
+      "prueba": "Funcionan botones, flechas, Home y End",
+      "correcta": true
+    },
+    {
+      "prueba": "El guion de exposición se puede abrir y cerrar",
+      "correcta": true
+    },
+    {
+      "prueba": "El índice permite saltar a una diapositiva concreta",
+      "correcta": true
+    },
+    {
+      "prueba": "La navegación respeta los tres bloques de la pizarra",
+      "correcta": true
+    },
+    {
+      "prueba": "El minilaboratorio explica comandos con salidas simuladas",
+      "correcta": true
+    },
+    {
+      "prueba": "El interactivo rwx calcula correctamente 770 y 700",
+      "correcta": true
+    },
+    {
+      "prueba": "El diagrama web reproduce la petición y el camino de regreso",
+      "correcta": true
+    },
+    {
+      "prueba": "El diagrama de permisos distingue grupo y otros",
+      "correcta": true
+    },
+    {
+      "prueba": "La simulación DHCP completa Discover, Offer, Request y ACK",
+      "correcta": true
+    },
+    {
+      "prueba": "Relacionar conceptos permite errores y completa las seis parejas",
+      "correcta": true
+    },
+    {
+      "prueba": "El juego de permisos explica los fallos y no premia una partida insuficiente",
+      "correcta": true
+    },
+    {
+      "prueba": "El juego de permisos se puede repetir y superar con cuatro aciertos",
+      "correcta": true
+    },
+    {
+      "prueba": "La trivia no repite preguntas ni completa la misión con cero aciertos",
+      "correcta": true
+    },
+    {
+      "prueba": "La trivia puede superarse y el resultado global suma 300 XP sin duplicar",
+      "correcta": true
+    },
+    {
+      "prueba": "Los resultados y la diapositiva actual se conservan al recargar",
+      "correcta": true
+    },
+    {
+      "prueba": "Se puede descargar un único HTML",
+      "correcta": true
+    },
+    {
+      "prueba": "Los resultados pueden reiniciarse para otra demostración",
+      "correcta": true
+    },
+    {
+      "prueba": "El modo de pantalla completa se activa y se puede abandonar",
+      "correcta": true
+    },
+    {
+      "prueba": "Las 24 diapositivas se adaptan a móvil sin desbordamiento horizontal",
+      "correcta": true
+    },
+    {
+      "prueba": "Se puede jugar por interacción táctil en un móvil",
+      "correcta": true
+    },
+    {
+      "prueba": "El HTML descargado y los juegos funcionan sin conexión a Ubuntu",
+      "correcta": true
+    },
+    {
+      "prueba": "No se produjeron errores JavaScript",
+      "correcta": true
+    }
+  ],
+  "errores_javascript": [],
+  "disposicion_escritorio": [
+    {
+      "diapositiva": 1,
+      "body": true,
+      "horizontal": true,
+      "scrollHeight": 739,
+      "height": 739,
+      "title": true
+    },
+    {
+      "diapositiva": 2,
+      "body": true,
+      "horizontal": true,
+      "scrollHeight": 739,
+      "height": 739,
+      "title": true
+    },
+    {
+      "diapositiva": 3,
+      "body": true,
+      "horizontal": true,
+      "scrollHeight": 739,
+      "height": 739,
+      "title": true
+    },
+    {
+      "diapositiva": 4,
+      "body": true,
+      "horizontal": true,
+      "scrollHeight": 739,
+      "height": 739,
+      "title": true
+    },
+    {
+      "diapositiva": 5,
+      "body": true,
+      "horizontal": true,
+      "scrollHeight": 739,
+      "height": 739,
+      "title": true
+    },
+    {
+      "diapositiva": 6,
+      "body": true,
+      "horizontal": true,
+      "scrollHeight": 739,
+      "height": 739,
+      "title": true
+    },
+    {
+      "diapositiva": 7,
+      "body": true,
+      "horizontal": true,
+      "scrollHeight": 739,
+      "height": 739,
+      "title": true
+    },
+    {
+      "diapositiva": 8,
+      "body": true,
+      "horizontal": true,
+      "scrollHeight": 739,
+      "height": 739,
+      "title": true
+    },
+    {
+      "diapositiva": 9,
+      "body": true,
+      "horizontal": true,
+      "scrollHeight": 739,
+      "height": 739,
+      "title": true
+    },
+    {
+      "diapositiva": 10,
+      "body": true,
+      "horizontal": true,
+      "scrollHeight": 739,
+      "height": 739,
+      "title": true
+    },
+    {
+      "diapositiva": 11,
+      "body": true,
+      "horizontal": true,
+      "scrollHeight": 739,
+      "height": 739,
+      "title": true
+    },
+    {
+      "diapositiva": 12,
+      "body": true,
+      "horizontal": true,
+      "scrollHeight": 739,
+      "height": 739,
+      "title": true
+    },
+    {
+      "diapositiva": 13,
+      "body": true,
+      "horizontal": true,
+      "scrollHeight": 739,
+      "height": 739,
+      "title": true
+    },
+    {
+      "diapositiva": 14,
+      "body": true,
+      "horizontal": true,
+      "scrollHeight": 739,
+      "height": 739,
+      "title": true
+    },
+    {
+      "diapositiva": 15,
+      "body": true,
+      "horizontal": true,
+      "scrollHeight": 739,
+      "height": 739,
+      "title": true
+    },
+    {
+      "diapositiva": 16,
+      "body": true,
+      "horizontal": true,
+      "scrollHeight": 739,
+      "height": 739,
+      "title": true
+    },
+    {
+      "diapositiva": 17,
+      "body": true,
+      "horizontal": true,
+      "scrollHeight": 739,
+      "height": 739,
+      "title": true
+    },
+    {
+      "diapositiva": 18,
+      "body": true,
+      "horizontal": true,
+      "scrollHeight": 739,
+      "height": 739,
+      "title": true
+    },
+    {
+      "diapositiva": 19,
+      "body": true,
+      "horizontal": true,
+      "scrollHeight": 739,
+      "height": 739,
+      "title": true
+    },
+    {
+      "diapositiva": 20,
+      "body": true,
+      "horizontal": true,
+      "scrollHeight": 739,
+      "height": 739,
+      "title": true
+    },
+    {
+      "diapositiva": 21,
+      "body": true,
+      "horizontal": true,
+      "scrollHeight": 739,
+      "height": 739,
+      "title": true
+    },
+    {
+      "diapositiva": 22,
+      "body": true,
+      "horizontal": true,
+      "scrollHeight": 739,
+      "height": 739,
+      "title": true
+    },
+    {
+      "diapositiva": 23,
+      "body": true,
+      "horizontal": true,
+      "scrollHeight": 739,
+      "height": 739,
+      "title": true
+    },
+    {
+      "diapositiva": 24,
+      "body": true,
+      "horizontal": true,
+      "scrollHeight": 739,
+      "height": 739,
+      "title": true
+    }
+  ]
+}
