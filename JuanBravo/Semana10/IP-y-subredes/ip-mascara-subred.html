@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La dirección y la máscara · IP y subredes explicadas</title>
+<style>
+  :root{
+    --bg:#0d1117; --bg2:#131a24; --card:#18212e; --card2:#202b3b; --line:#2c3a4f;
+    --ink:#e8edf5; --mute:#98a6bb; --red:#5eb1ff; --host:#ff8a3d; --verde:#40d39c; --rojo:#ff6161; --amarillo:#ffd36a; --violeta:#b38cff;
+    --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink);line-height:1.6}
+  a{color:var(--red)}
+  code,pre,.mono{font-family:var(--mono)}
+  code{background:var(--card2);padding:.08rem .35rem;border-radius:5px;font-size:.9em}
+  pre{background:#080b10;border:1px solid var(--line);border-radius:10px;padding:.9rem 1rem;overflow-x:auto;font-size:.86rem;margin:.6rem 0}
+  button{font:inherit;cursor:pointer;border:0;border-radius:9px;padding:.55rem 1.1rem;background:var(--host);color:#201005;font-weight:650}
+  button.sec{background:var(--card2);color:var(--ink);border:1px solid var(--line);font-weight:500}
+  button:disabled{opacity:.45;cursor:default}
+  input[type=text]{font:inherit;font-family:var(--mono);background:#080b10;color:var(--ink);border:1px solid var(--line);border-radius:9px;padding:.55rem .8rem;width:100%;max-width:300px}
+  input[type=range]{width:100%;accent-color:var(--host)}
+  .r{color:var(--red)} .h{color:var(--host)} .ok{color:var(--verde)} .bad{color:var(--rojo)} .mute{color:var(--mute)} .am{color:var(--amarillo)}
+
+  /* Portada */
+  .hero{min-height:90vh;display:grid;place-items:center;text-align:center;padding:3rem 1.2rem;position:relative;overflow:hidden;
+        background:radial-gradient(ellipse at 15% 15%,#14304d 0,transparent 55%),radial-gradient(ellipse at 85% 85%,#43260f 0,transparent 50%),var(--bg)}
+  .hero h1{font-size:clamp(2rem,5.5vw,3.4rem);line-height:1.1;margin:.6rem 0}
+  .hero h1 span{background:linear-gradient(90deg,var(--red),var(--host));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero p{color:var(--mute);max-width:640px;margin:0 auto 1.4rem;font-size:1.1rem}
+  .tag{display:inline-block;border:1px solid var(--line);background:var(--card);color:var(--host);border-radius:999px;padding:.2rem .8rem;font-size:.85rem}
+  .pizarra{display:inline-block;background:#e9eef3;color:#1d2b3a;border-radius:14px;padding:1.2rem 1.8rem 1.4rem;margin:1.6rem 0;box-shadow:0 10px 40px rgba(0,0,0,.45);text-align:left;font-family:"Comic Sans MS","Segoe Print","Bradley Hand",cursive;position:relative}
+  .pizarra .ip{font-size:clamp(2rem,6vw,3.2rem);color:#b3262b;letter-spacing:.04em}
+  .pizarra .ip b{font-weight:400;color:#1f4fb0}
+  .pizarra .mk{font-size:clamp(1.6rem,4.6vw,2.4rem);color:#1f4fb0}
+  .pizarra .nota{font-size:1rem;color:#1f4fb0;display:block;margin-bottom:.2rem}
+  .pizarra .nota2{font-size:1rem;color:#b3262b;margin-left:.6rem}
+  .pizarra .cidr{color:#b3262b;margin-right:.8rem}
+  .bitsrun{font-family:var(--mono);font-size:.8rem;color:var(--mute);letter-spacing:.1em;opacity:.8;margin-top:.6rem;white-space:nowrap;overflow:hidden}
+
+  nav.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;scrollbar-width:none;height:52px;overflow-y:hidden;gap:.35rem;overflow-x:auto;padding:.55rem .9rem;background:rgba(13,17,23,.93);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+  nav.top a{white-space:nowrap;color:var(--ink);text-decoration:none;font-size:.88rem;padding:.3rem .75rem;border-radius:8px;background:var(--card)}
+  nav.top a:hover{background:var(--card2)}
+  nav.top a.juego{background:var(--host);color:#201005;font-weight:650}
+
+  main{max-width:1020px;margin:0 auto;padding:0 1.2rem 4rem}
+  section{padding:3rem 0 1rem;scroll-margin-top:56px}
+  .juego{scroll-margin-top:120px}
+  h2{font-size:clamp(1.5rem,3vw,2rem);margin:0 0 .3rem}
+  h2 small{display:block;font-size:.85rem;color:var(--host);font-weight:600;letter-spacing:.08em;text-transform:uppercase}
+  h3{margin:1.4rem 0 .4rem}
+  .lead{color:var(--mute);max-width:760px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1rem;margin-top:1rem}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:1.1rem 1.2rem}
+  .card h3{margin-top:0;font-size:1.08rem}
+  .card .ico{font-size:1.6rem}
+  .clave{border-left:4px solid var(--amarillo);background:linear-gradient(90deg,#2b2614,var(--card));border-radius:10px;padding:.9rem 1.1rem;margin:1rem 0}
+  .clave b{color:var(--amarillo)}
+  table{width:100%;border-collapse:collapse;margin:.8rem 0;font-size:.92rem}
+  th,td{border-bottom:1px solid var(--line);padding:.45rem .6rem;text-align:left}
+  th{color:var(--mute);font-weight:600}
+  td.mono{font-family:var(--mono)}
+  tr.hl td{background:#1d2a1f}
+
+  /* bits */
+  .bits{display:grid;grid-template-columns:repeat(4,1fr);gap:.6rem;margin:1rem 0}
+  .oct{display:grid;grid-template-columns:repeat(8,1fr);gap:3px}
+  .bit{aspect-ratio:1;display:grid;place-items:center;border-radius:5px;font-family:var(--mono);font-size:clamp(.6rem,1.6vw,.95rem);font-weight:700;transition:background .25s,color .25s}
+  .bit.n{background:#16314d;color:var(--red);border:1px solid #2a5f94}
+  .bit.hh{background:#3d2514;color:var(--host);border:1px solid #8a4b1f}
+  .octlbl{text-align:center;font-family:var(--mono);font-size:.85rem;color:var(--mute);margin-top:.2rem}
+  .leyenda{display:flex;gap:1rem;flex-wrap:wrap;font-size:.88rem;color:var(--mute)}
+  .leyenda i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:.35rem;vertical-align:-1px}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.6rem;margin-top:.8rem}
+  .stat{background:var(--card2);border-radius:10px;padding:.6rem .8rem}
+  .stat span{display:block;font-size:.78rem;color:var(--mute)}
+  .stat b{font-family:var(--mono);font-size:1rem}
+
+  .and{font-family:var(--mono);font-size:clamp(.62rem,1.7vw,.95rem);background:#080b10;border:1px solid var(--line);border-radius:10px;padding:1rem;overflow-x:auto;line-height:1.9}
+  .and .fila{display:flex;gap:1rem;white-space:nowrap}
+  .and .et{width:7.5rem;color:var(--mute);flex:none}
+  .and .sep{border-top:2px solid var(--mute);margin:.2rem 0}
+
+  .topo{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:.8rem;overflow-x:auto}
+  .topo svg{width:100%;min-width:640px;height:auto;display:block}
+  .topo .dev{cursor:pointer}
+  .topo .dev:hover rect,.topo .dev.sel rect{stroke:var(--amarillo);stroke-width:2.5}
+  .info-dev{min-height:3.2rem;margin-top:.6rem;background:var(--card2);border-radius:10px;padding:.6rem .9rem;font-size:.93rem}
+
+  .barra{display:flex;height:64px;border-radius:10px;overflow:hidden;border:1px solid var(--line);margin:.8rem 0}
+  .barra div{flex:1;display:grid;place-items:center;font-family:var(--mono);font-size:clamp(.55rem,1.4vw,.8rem);border-right:2px solid var(--bg);text-align:center;line-height:1.2;padding:0 2px;animation:aparece .35s}
+  @keyframes aparece{from{opacity:0;transform:scaleY(.6)}to{opacity:1;transform:none}}
+  .btns{display:flex;gap:.4rem;flex-wrap:wrap}
+  .btns button.on{outline:2px solid var(--amarillo)}
+
+  /* Calculadora */
+  .calc{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin-top:.8rem}
+  .calc div{background:var(--card2);border-radius:9px;padding:.5rem .8rem}
+  .calc span{display:block;font-size:.78rem;color:var(--mute)}
+  .calc b{font-family:var(--mono)}
+  @media (max-width:600px){.calc{grid-template-columns:1fr}}
+
+  /* Juegos */
+  .marcador{position:sticky;top:58px;z-index:10;display:flex;gap:.6rem;flex-wrap:wrap;align-items:center;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:.55rem .9rem;margin:1rem 0;font-size:.92rem}
+  .marcador b{font-family:var(--mono)}
+  .juego{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:1.2rem;margin:1rem 0}
+  .juego h3{margin-top:0}
+  .juego .pregunta{font-size:1.12rem;margin:.6rem 0}
+  .toggles{display:grid;grid-template-columns:repeat(8,1fr);gap:.4rem;margin:.8rem 0}
+  .tg{display:flex;flex-direction:column;align-items:center;gap:.25rem}
+  .tg small{font-family:var(--mono);color:var(--mute);font-size:.75rem}
+  .tg button{width:100%;aspect-ratio:1/1.2;max-width:60px;font-family:var(--mono);font-size:1.3rem;background:#16202d;color:var(--mute);border:1px solid var(--line);padding:0}
+  .tg button.on{background:var(--red);color:#06121f;border-color:var(--red);box-shadow:0 0 14px rgba(94,177,255,.5)}
+  .meta{display:flex;justify-content:space-between;flex-wrap:wrap;gap:.6rem;font-family:var(--mono)}
+  .opciones{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:.5rem;margin:.6rem 0}
+  .opciones button{background:var(--card2);color:var(--ink);border:1px solid var(--line);font-family:var(--mono);font-weight:500;text-align:left}
+  .opciones button:hover:not(:disabled){border-color:var(--red)}
+  .opciones button.bien{background:#123326;border-color:var(--verde);color:var(--verde);opacity:1}
+  .opciones button.mal{background:#3a1717;border-color:var(--rojo);color:var(--rojo);opacity:1}
+  .feedback{min-height:2.6rem;border-radius:10px;padding:.55rem .85rem;margin:.5rem 0;font-size:.95rem;display:none}
+  .feedback.si{display:block;background:#123326;border:1px solid #1f6b4c}
+  .feedback.no{display:block;background:#3a1717;border:1px solid #7a2a2a}
+  .par{display:flex;gap:.8rem;flex-wrap:wrap;align-items:center;font-family:var(--mono);font-size:1.15rem;margin:.6rem 0}
+  .par span{background:#080b10;border:1px solid var(--line);border-radius:8px;padding:.35rem .7rem}
+  .progreso{height:6px;background:var(--card2);border-radius:99px;overflow:hidden;margin:.4rem 0 .8rem}
+  .progreso div{height:100%;background:linear-gradient(90deg,var(--red),var(--host));width:0;transition:width .3s}
+  .resultado{text-align:center;padding:1.4rem;background:linear-gradient(135deg,#14304d,#43260f);border-radius:16px;margin-top:1rem;display:none}
+  .resultado .nota{font-size:3.2rem;font-weight:800;font-family:var(--mono)}
+  footer{text-align:center;color:var(--mute);font-size:.85rem;padding:2rem 1rem;border-top:1px solid var(--line)}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div>
+    <span class="tag">Sistemas Operativos · Semana 10</span>
+    <h1>La <span>dirección</span> y la <span>máscara</span></h1>
+    <p>Cómo se lee una IP, para qué sirve la máscara de subred y cómo saber quién está en tu misma red. Con diagramas y juegos para evaluarte.</p>
+    <div class="pizarra" aria-label="192.168.10.0 barra 24, máscara 255.255.255.0">
+      <span class="nota">↙ ¡Esta es una IP!</span>
+      <div class="ip">192<b>.</b>168<b>.</b>10<b>.</b>0</div>
+      <div class="mk"><span class="cidr">/24</span>255.255.255.0 <span class="nota2">← máscara de subred</span></div>
+    </div>
+    <div class="bitsrun" id="bitsrun">11000000.10101000.00001010.00000000</div>
+    <p style="margin-top:1.4rem"><button onclick="location.hash='#info'">Empezar</button> <button class="sec" onclick="location.hash='#juegos'">Ir directo a los juegos</button></p>
+  </div>
+</header>
+
+<nav class="top">
+  <a href="#info">1 · Info necesaria</a>
+  <a href="#bits">2 · Los 32 bits</a>
+  <a href="#and">3 · La operación AND</a>
+  <a href="#topo">4 · Diagrama de red</a>
+  <a href="#dividir">5 · Dividir una red</a>
+  <a href="#ubuntu">6 · En Ubuntu</a>
+  <a href="#calc">7 · Calculadora</a>
+  <a href="#juegos" class="juego">🎮 Evaluación</a>
+</nav>
+
+<main>
+
+<!-- 1. INFO -->
+<section id="info">
+  <h2><small>Info necesaria</small>Lo que hay que saber sí o sí</h2>
+  <p class="lead">Piensa en una red como un barrio: la IP es la dirección completa de una casa, y la máscara te dice qué parte de esa dirección es el nombre de la calle y qué parte es el número de la casa.</p>
+
+  <div class="grid">
+    <div class="card"><div class="ico">🏠</div><h3>¿Qué es una IP?</h3>
+      <p>Es la dirección de un equipo dentro de una red. En IPv4 son <b>32 bits</b> escritos como <b>4 octetos</b> separados por puntos. Cada octeto va de <code>0</code> a <code>255</code> porque 8 bits dan 256 combinaciones.</p>
+      <p class="mono"><span class="r">192.168.10</span>.<span class="h">25</span></p></div>
+    <div class="card"><div class="ico">🛣️</div><h3>Parte de red y parte de host</h3>
+      <p>Toda IP tiene dos partes. La <span class="r">parte de red</span> es la "calle": todos los equipos de la misma red la comparten. La <span class="h">parte de host</span> es el "número de casa": identifica a cada equipo y no se puede repetir.</p></div>
+    <div class="card"><div class="ico">🎭</div><h3>La máscara de subred</h3>
+      <p>Es otro número de 32 bits que marca dónde termina la red. Los bits en <b>1</b> son red y los bits en <b>0</b> son host. Por eso <code>255</code> (11111111) significa "este octeto es de red" y <code>0</code> significa "este es de los equipos".</p></div>
+    <div class="card"><div class="ico">✂️</div><h3>Notación CIDR: /24</h3>
+      <p>La barra es un atajo: cuenta cuántos <b>unos</b> tiene la máscara. <code>/24</code> = 24 unos = <code>255.255.255.0</code>. Se escribe pegado a la IP: <code>192.168.10.0/24</code>.</p></div>
+    <div class="card"><div class="ico">📍</div><h3>Direcciones que no se asignan</h3>
+      <p>En cada red, la <b>primera</b> dirección (host todo en 0) es la <b>dirección de red</b>, y la <b>última</b> (host todo en 1) es el <b>broadcast</b>, que sirve para hablarle a todos a la vez. Ninguna de las dos se le da a un equipo.</p>
+      <p class="mono">.0 red · .1 a .254 equipos · .255 broadcast</p></div>
+    <div class="card"><div class="ico">🚪</div><h3>Puerta de enlace (gateway)</h3>
+      <p>Es la IP del router dentro de tu red, casi siempre la <code>.1</code>. Si el destino <b>no</b> está en tu red, el paquete se le entrega al gateway para que lo saque. Si está en tu red, va directo.</p></div>
+  </div>
+
+  <h3>La fórmula de los equipos</h3>
+  <p>Si quedan <b>h</b> bits para host, la red tiene <code>2<sup>h</sup></code> direcciones, y se le restan 2 (red y broadcast):</p>
+  <pre>hosts utilizables = 2^(32 − CIDR) − 2
+
+/24 → 2^8 − 2 = 256 − 2 = <span class="ok">254 equipos</span>
+/26 → 2^6 − 2 =  64 − 2 =  <span class="ok">62 equipos</span>
+/30 → 2^2 − 2 =   4 − 2 =   <span class="ok">2 equipos</span>  (enlaces entre routers)</pre>
+
+  <h3>Máscaras más usadas</h3>
+  <table>
+    <tr><th>CIDR</th><th>Máscara</th><th>Direcciones</th><th>Equipos</th><th>Salto (bloque)</th></tr>
+    <tr><td class="mono">/8</td><td class="mono">255.0.0.0</td><td>16 777 216</td><td>16 777 214</td><td>—</td></tr>
+    <tr><td class="mono">/16</td><td class="mono">255.255.0.0</td><td>65 536</td><td>65 534</td><td>—</td></tr>
+    <tr class="hl"><td class="mono">/24</td><td class="mono">255.255.255.0</td><td>256</td><td>254</td><td>256</td></tr>
+    <tr><td class="mono">/25</td><td class="mono">255.255.255.128</td><td>128</td><td>126</td><td>128</td></tr>
+    <tr><td class="mono">/26</td><td class="mono">255.255.255.192</td><td>64</td><td>62</td><td>64</td></tr>
+    <tr><td class="mono">/27</td><td class="mono">255.255.255.224</td><td>32</td><td>30</td><td>32</td></tr>
+    <tr><td class="mono">/28</td><td class="mono">255.255.255.240</td><td>16</td><td>14</td><td>16</td></tr>
+    <tr><td class="mono">/30</td><td class="mono">255.255.255.252</td><td>4</td><td>2</td><td>4</td></tr>
+  </table>
+
+  <h3>IPs privadas y especiales</h3>
+  <div class="grid">
+    <div class="card"><h3>🔒 Privadas (solo dentro de una red local)</h3>
+      <p class="mono">10.0.0.0/8<br>172.16.0.0/12<br>192.168.0.0/16</p>
+      <p class="mute">No salen a internet tal cual: el router las traduce (NAT) a su IP pública. Por eso millones de casas usan 192.168.1.x sin chocar.</p></div>
+    <div class="card"><h3>✨ Especiales</h3>
+      <p><code>127.0.0.1</code> loopback: el propio equipo (<i>localhost</i>).<br>
+      <code>169.254.x.x</code> el equipo no consiguió IP por DHCP y se puso una sola.<br>
+      <code>0.0.0.0</code> "cualquier dirección" (por ejemplo, una app escuchando en todas las interfaces).</p></div>
+  </div>
+
+  <div class="clave"><b>Para no olvidar:</b> dos equipos están en la <b>misma red</b> si, al aplicar la máscara, les sale la <b>misma dirección de red</b>. Si están en la misma red se hablan directo; si no, necesitan un router.</div>
+</section>
+
+<!-- 2. BITS -->
+<section id="bits">
+  <h2><small>Diagrama explicativo</small>Los 32 bits, con la máscara encima</h2>
+  <p class="lead">Mueve el control para cambiar el <b>/CIDR</b>. Las casillas <span class="r">azules</span> son la parte de red y las <span class="h">naranjas</span> son la parte de host. Mira cómo cambian la máscara y la cantidad de equipos.</p>
+  <div class="card">
+    <label for="sl" style="display:flex;justify-content:space-between"><span>Prefijo</span><b class="mono am" id="slv">/24</b></label>
+    <input type="range" id="sl" min="8" max="30" value="24">
+    <div class="bits" id="bitsMask"></div>
+    <div class="leyenda"><span><i style="background:var(--red)"></i>bit de red (1 en la máscara)</span><span><i style="background:var(--host)"></i>bit de host (0 en la máscara)</span></div>
+    <div class="stats">
+      <div class="stat"><span>Máscara</span><b id="stMask"></b></div>
+      <div class="stat"><span>Bits de red / host</span><b id="stBits"></b></div>
+      <div class="stat"><span>Direcciones</span><b id="stDir"></b></div>
+      <div class="stat"><span>Equipos utilizables</span><b id="stHosts" class="ok"></b></div>
+    </div>
+  </div>
+  <div class="clave"><b>Truco:</b> los valores que puede tener un octeto de máscara son solo 9: 0, 128, 192, 224, 240, 248, 252, 254 y 255. Cada uno suma un bit más desde la izquierda: 128, +64, +32, +16…</div>
+</section>
+
+<!-- 3. AND -->
+<section id="and">
+  <h2><small>Diagrama explicativo</small>Cómo se saca la dirección de red: AND</h2>
+  <p class="lead">El equipo compara bit a bit la IP con la máscara: <b>1 AND 1 = 1</b>, todo lo demás da 0. Donde la máscara tiene 1 se "copia" la IP; donde tiene 0, se borra. Lo que queda es la dirección de red. Escribe una IP y usa el prefijo de arriba.</p>
+  <div class="card">
+    <label>IP del equipo: <input type="text" id="andIp" value="192.168.10.37"></label>
+    <div class="and" id="andBox" style="margin-top:.8rem"></div>
+    <p id="andTxt" style="margin-bottom:0"></p>
+  </div>
+</section>
+
+<!-- 4. TOPO -->
+<section id="topo">
+  <h2><small>Diagrama explicativo</small>La red 192.168.10.0/24 dibujada</h2>
+  <p class="lead">Toca cada equipo para ver su IP y qué hace. A la derecha hay <b>otra red</b> (192.168.20.0/24): para llegar a ella hay que pasar por el router.</p>
+  <div class="topo">
+    <svg viewBox="0 0 900 430" role="img" aria-label="Diagrama de dos redes conectadas por un router">
+      <defs>
+        <marker id="fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#ffd36a"/></marker>
+      </defs>
+      <!-- nubes de red -->
+      <rect x="20" y="150" width="520" height="265" rx="22" fill="#11263b" stroke="#2a5f94" stroke-dasharray="6 5"/>
+      <text x="40" y="178" fill="#5eb1ff" font-family="monospace" font-size="15" font-weight="700">Red 192.168.10.0/24</text>
+      <text x="40" y="198" fill="#98a6bb" font-family="monospace" font-size="12">máscara 255.255.255.0</text>
+      <rect x="610" y="150" width="270" height="265" rx="22" fill="#33200f" stroke="#8a4b1f" stroke-dasharray="6 5"/>
+      <text x="628" y="178" fill="#ff8a3d" font-family="monospace" font-size="15" font-weight="700">Red 192.168.20.0/24</text>
+      <!-- internet -->
+      <g class="dev" data-k="inet"><rect x="370" y="10" width="160" height="50" rx="25" fill="#202b3b" stroke="#2c3a4f"/><text x="450" y="41" text-anchor="middle" fill="#e8edf5" font-size="15">🌐 Internet</text></g>
+      <!-- router -->
+      <line x1="450" y1="60" x2="450" y2="95" stroke="#98a6bb" stroke-width="2"/>
+      <g class="dev" data-k="router"><rect x="380" y="95" width="140" height="50" rx="10" fill="#202b3b" stroke="#2c3a4f"/><text x="450" y="126" text-anchor="middle" fill="#e8edf5" font-size="15">📡 Router</text></g>
+      <line x1="430" y1="145" x2="270" y2="240" stroke="#5eb1ff" stroke-width="2"/>
+      <line x1="500" y1="145" x2="745" y2="240" stroke="#ff8a3d" stroke-width="2"/>
+      <text x="372" y="125" text-anchor="end" fill="#5eb1ff" font-family="monospace" font-size="12">.10.1 (gateway) ◀</text>
+      <text x="528" y="125" fill="#ff8a3d" font-family="monospace" font-size="12">▶ .20.1 (gateway)</text>
+      <!-- switch -->
+      <g class="dev" data-k="switch"><rect x="200" y="240" width="140" height="40" rx="8" fill="#202b3b" stroke="#2c3a4f"/><text x="270" y="266" text-anchor="middle" fill="#e8edf5" font-size="14">🔀 Switch</text></g>
+      <line x1="215" y1="280" x2="95" y2="330" stroke="#5eb1ff" stroke-width="2"/>
+      <line x1="250" y1="280" x2="215" y2="330" stroke="#5eb1ff" stroke-width="2"/>
+      <line x1="290" y1="280" x2="335" y2="330" stroke="#5eb1ff" stroke-width="2"/>
+      <line x1="325" y1="280" x2="455" y2="330" stroke="#5eb1ff" stroke-width="2"/>
+      <g class="dev" data-k="pc1"><rect x="40" y="330" width="110" height="62" rx="10" fill="#16314d" stroke="#2a5f94"/><text x="95" y="356" text-anchor="middle" fill="#e8edf5" font-size="14">💻 PC 1</text><text x="95" y="378" text-anchor="middle" fill="#5eb1ff" font-family="monospace" font-size="12">.10.10</text></g>
+      <g class="dev" data-k="pc2"><rect x="160" y="330" width="110" height="62" rx="10" fill="#16314d" stroke="#2a5f94"/><text x="215" y="356" text-anchor="middle" fill="#e8edf5" font-size="14">💻 PC 2</text><text x="215" y="378" text-anchor="middle" fill="#5eb1ff" font-family="monospace" font-size="12">.10.11</text></g>
+      <g class="dev" data-k="srv"><rect x="280" y="330" width="110" height="62" rx="10" fill="#16314d" stroke="#2a5f94"/><text x="335" y="356" text-anchor="middle" fill="#e8edf5" font-size="14">🐧 Ubuntu</text><text x="335" y="378" text-anchor="middle" fill="#5eb1ff" font-family="monospace" font-size="12">.10.20</text></g>
+      <g class="dev" data-k="bc"><rect x="400" y="330" width="110" height="62" rx="10" fill="#202b3b" stroke="#2c3a4f" stroke-dasharray="4 3"/><text x="455" y="356" text-anchor="middle" fill="#e8edf5" font-size="14">📢 Todos</text><text x="455" y="378" text-anchor="middle" fill="#ffd36a" font-family="monospace" font-size="12">.10.255</text></g>
+      <g class="dev" data-k="pc3"><rect x="690" y="240" width="110" height="62" rx="10" fill="#3d2514" stroke="#8a4b1f"/><text x="745" y="266" text-anchor="middle" fill="#e8edf5" font-size="14">💻 PC 3</text><text x="745" y="288" text-anchor="middle" fill="#ff8a3d" font-family="monospace" font-size="12">.20.15</text></g>
+      <g class="dev" data-k="imp"><rect x="690" y="330" width="110" height="62" rx="10" fill="#3d2514" stroke="#8a4b1f"/><text x="745" y="356" text-anchor="middle" fill="#e8edf5" font-size="14">🖨️ Impresora</text><text x="745" y="378" text-anchor="middle" fill="#ff8a3d" font-family="monospace" font-size="12">.20.30</text></g>
+      <line x1="745" y1="302" x2="745" y2="330" stroke="#ff8a3d" stroke-width="2"/>
+      <!-- paquete animado -->
+      <path id="ruta" d="M95 330 L215 280 L270 240 L430 145 L500 145 L745 240" fill="none" stroke="none"/>
+      <circle r="8" fill="#ffd36a" id="paquete" opacity="0"><animateMotion id="anim" dur="2.6s" begin="indefinite" fill="freeze"><mpath href="#ruta"/></animateMotion></circle>
+    </svg>
+    <div class="info-dev" id="infoDev">👆 Toca un equipo del diagrama.</div>
+    <p style="margin:.6rem 0 0"><button class="sec" id="btnPaq">▶ Enviar un paquete de PC 1 a PC 3</button></p>
+  </div>
+</section>
+
+<!-- 5. DIVIDIR -->
+<section id="dividir">
+  <h2><small>Diagrama explicativo</small>Dividir una red en subredes</h2>
+  <p class="lead">Si le "prestas" bits de host a la red, la /24 se parte en pedazos iguales. Cada bit prestado duplica las subredes y reduce a la mitad los equipos de cada una. El tamaño de cada pedazo es el <b>salto</b>: 256 − el último octeto de la máscara.</p>
+  <div class="card">
+    <div class="btns" id="divBtns"></div>
+    <div class="barra" id="barra"></div>
+    <p id="divTxt" class="mono" style="margin:0;font-size:.9rem"></p>
+  </div>
+</section>
+
+<!-- 6. UBUNTU -->
+<section id="ubuntu">
+  <h2><small>Sistema operativo</small>Verlo y configurarlo en Ubuntu Server</h2>
+  <p class="lead">Todo lo anterior aparece en la terminal. Estos son los comandos para ver la IP, la máscara y el gateway de un servidor, y para dejarle una IP fija.</p>
+  <h3>¿Qué IP tengo?</h3>
+  <pre>$ ip a
+2: enp0s1: &lt;BROADCAST,MULTICAST,UP,LOWER_UP&gt; mtu 1500
+    inet <span class="r">192.168.10.20</span>/<span class="am">24</span> brd <span class="h">192.168.10.255</span> scope global enp0s1
+         └── IP del equipo  └── máscara /24   └── broadcast de la red</pre>
+  <h3>¿Cuál es mi gateway?</h3>
+  <pre>$ ip route
+default via <span class="ok">192.168.10.1</span> dev enp0s1        ← todo lo que no es de mi red va al router
+192.168.10.0/24 dev enp0s1 proto kernel   ← mi red: se entrega directo</pre>
+  <h3>Dejar una IP fija con netplan</h3>
+  <p>En un servidor conviene que la IP no cambie (así nginx, SSH y los usuarios siempre lo encuentran). Se edita <code>/etc/netplan/50-cloud-init.yaml</code>:</p>
+  <pre>network:
+  version: 2
+  ethernets:
+    enp0s1:
+      dhcp4: false
+      addresses: [<span class="r">192.168.10.20</span>/<span class="am">24</span>]      # IP + máscara en CIDR
+      routes:
+        - to: default
+          via: <span class="ok">192.168.10.1</span>             # gateway
+      nameservers:
+        addresses: [1.1.1.1, 8.8.8.8]    # DNS</pre>
+  <pre>$ sudo netplan try      # la prueba y, si pierdes la conexión, vuelve atrás sola
+$ sudo netplan apply    # la deja aplicada
+$ ping -c 3 192.168.10.1   # ¿llego al gateway?
+$ hostname -I              # muestra solo las IPs</pre>
+  <div class="clave"><b>Error típico:</b> poner <code>192.168.10.20</code> sin <code>/24</code>, o un gateway que no está en la misma red (por ejemplo <code>192.168.1.1</code> con IP <code>192.168.10.20/24</code>). El gateway <b>siempre</b> tiene que estar dentro de tu red.</div>
+</section>
+
+<!-- 7. CALC -->
+<section id="calc">
+  <h2><small>Laboratorio</small>Calculadora de subred</h2>
+  <p class="lead">Escribe cualquier IP con su prefijo (por ejemplo <code>192.168.10.77/27</code> o <code>10.4.200.9/20</code>) y comprueba tus cálculos.</p>
+  <div class="card">
+    <input type="text" id="calcIn" value="192.168.10.77/27">
+    <div class="calc" id="calcOut"></div>
+  </div>
+</section>
+
+<!-- 8. JUEGOS -->
+<section id="juegos">
+  <h2><small>Juegos de evaluación</small>¿Ya lo entendiste? Demuéstralo</h2>
+  <p class="lead">Son tres juegos que suben de dificultad. Cada acierto suma puntos y al final se calcula tu nota sobre 10. Las preguntas cambian en cada partida.</p>
+
+  <div class="marcador">
+    <span>⚡ Binario: <b id="m1">0/5</b></span>
+    <span>🧭 ¿Misma red?: <b id="m2">0/8</b></span>
+    <span>🧮 Subneteador: <b id="m3">0/8</b></span>
+    <span style="margin-left:auto">Nota: <b id="mNota" class="am">—</b></span>
+  </div>
+
+  <!-- J1 -->
+  <div class="juego" id="j1">
+    <h3>⚡ Juego 1 · Interruptores binarios</h3>
+    <p class="mute" style="margin-top:0">Cada octeto son 8 interruptores que valen 128, 64, 32, 16, 8, 4, 2 y 1. Enciende los necesarios para formar el número. Son 5 rondas.</p>
+    <div class="progreso"><div id="p1"></div></div>
+    <div class="meta"><span>Forma el número: <b class="am" id="j1obj" style="font-size:1.6rem">—</b></span><span>Llevas: <b id="j1suma">0</b></span></div>
+    <div class="toggles" id="j1tg"></div>
+    <div class="feedback" id="j1fb"></div>
+    <button id="j1btn">Comenzar</button> <button class="sec" id="j1ok" disabled>Comprobar</button>
+  </div>
+
+  <!-- J2 -->
+  <div class="juego" id="j2">
+    <h3>🧭 Juego 2 · ¿Están en la misma red?</h3>
+    <p class="mute" style="margin-top:0">Te doy dos IPs con la misma máscara. Decide si se hablan directo (misma red) o si necesitan el router. Son 8 rondas.</p>
+    <div class="progreso"><div id="p2"></div></div>
+    <div class="par" id="j2par"><span>—</span></div>
+    <div class="opciones" id="j2op" style="grid-template-columns:1fr 1fr">
+      <button disabled data-v="1">✅ Misma red: se hablan directo</button>
+      <button disabled data-v="0">🚪 Redes distintas: pasan por el router</button>
+    </div>
+    <div class="feedback" id="j2fb"></div>
+    <button id="j2btn">Comenzar</button>
+  </div>
+
+  <!-- J3 -->
+  <div class="juego" id="j3">
+    <h3>🧮 Juego 3 · El subneteador</h3>
+    <p class="mute" style="margin-top:0">Preguntas de examen: máscara, CIDR, dirección de red, broadcast, cantidad de equipos e IPs válidas. Son 8 preguntas.</p>
+    <div class="progreso"><div id="p3"></div></div>
+    <div class="pregunta" id="j3q">—</div>
+    <div class="opciones" id="j3op"></div>
+    <div class="feedback" id="j3fb"></div>
+    <button id="j3btn">Comenzar</button>
+  </div>
+
+  <div class="resultado" id="final">
+    <div>Tu nota</div>
+    <div class="nota" id="fNota">0</div>
+    <div id="fRango" style="font-size:1.2rem;font-weight:700"></div>
+    <p id="fTxt" class="mute"></p>
+    <button onclick="reiniciarTodo()">Volver a jugar</button>
+  </div>
+</section>
+</main>
+
+<footer>Sistemas Operativos · Semana 10 · Direccionamiento IP y máscara de subred · Juan Alejandro Bravo Peñarreta</footer>
+
+<script>
+/* ---------- utilidades IP ---------- */
+const ip2n = s => s.split('.').reduce((a,o)=>(a*256)+(+o),0)>>>0;
+const n2ip = n => [24,16,8,0].map(s=>(n>>>s)&255).join('.');
+const mascara = c => c===0?0:(0xFFFFFFFF<<(32-c))>>>0;
+const bin8 = o => o.toString(2).padStart(8,'0');
+const binIp = n => n2ip(n).split('.').map(o=>bin8(+o)).join('.');
+const red = (ip,c) => (ip & mascara(c))>>>0;
+const bcast = (ip,c) => (red(ip,c) | (~mascara(c)>>>0))>>>0;
+const hostsDe = c => c>=31 ? (c===31?2:1) : Math.pow(2,32-c)-2;
+const fmt = n => n.toLocaleString('es');
+const valida = s => /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.test(s) && s.split('.').every(o=>+o<=255);
+const rnd = (a,b) => a + Math.floor(Math.random()*(b-a+1));
+const pick = arr => arr[Math.floor(Math.random()*arr.length)];
+const mezclar = arr => { for(let i=arr.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]]} return arr; };
+const $ = id => document.getElementById(id);
+
+/* ---------- portada: bits corriendo ---------- */
+(function(){
+  const el=$('bitsrun'); const base='11000000.10101000.00001010.00000000';
+  let t=0; setInterval(()=>{t++; el.textContent=base.split('').map((ch,i)=> ch==='.'?'.':((i+t)%17===0? (ch==='1'?'0':'1') : ch)).join('');},180);
+})();
+
+/* ---------- 2. bits ---------- */
+const sl=$('sl');
+function pintarBits(){
+  const c=+sl.value; $('slv').textContent='/'+c;
+  let h=''; for(let o=0;o<4;o++){ h+='<div><div class="oct">'; let val=0;
+    for(let b=0;b<8;b++){ const i=o*8+b, esRed=i<c; if(esRed) val+=128>>b; h+=`<div class="bit ${esRed?'n':'hh'}">${esRed?1:0}</div>`; }
+    h+=`</div><div class="octlbl">${val}</div></div>`; }
+  $('bitsMask').innerHTML=h;
+  $('stMask').textContent=n2ip(mascara(c));
+  $('stBits').textContent=c+' / '+(32-c);
+  $('stDir').textContent=fmt(Math.pow(2,32-c));
+  $('stHosts').textContent=fmt(hostsDe(c));
+  pintarAnd();
+}
+sl.addEventListener('input',pintarBits);
+
+/* ---------- 3. AND ---------- */
+function pintarAnd(){
+  const s=$('andIp').value.trim(), c=+sl.value, box=$('andBox');
+  if(!valida(s)){ box.innerHTML='<span class="bad">Escribe una IP válida, por ejemplo 192.168.10.37</span>'; $('andTxt').textContent=''; return; }
+  const ip=ip2n(s), m=mascara(c), r=red(ip,c);
+  const colorea = (n,esMask) => binIp(n).split('').map((ch,i)=>{ if(ch==='.') return '.'; const pos=i-Math.floor(i/9); return `<span class="${pos<c?'r':'h'}">${ch}</span>`;}).join('');
+  box.innerHTML=`<div class="fila"><span class="et">IP</span><span>${colorea(ip)}</span><span class="mute">${n2ip(ip)}</span></div>
+  <div class="fila"><span class="et">AND máscara</span><span>${colorea(m)}</span><span class="mute">${n2ip(m)} (/${c})</span></div>
+  <div class="sep"></div>
+  <div class="fila"><span class="et am">= Red</span><span>${colorea(r)}</span><span class="am">${n2ip(r)}</span></div>`;
+  $('andTxt').innerHTML=`El equipo <b class="mono">${n2ip(ip)}</b> pertenece a la red <b class="mono am">${n2ip(r)}/${c}</b>. Su broadcast es <b class="mono">${n2ip(bcast(ip,c))}</b>.`;
+}
+$('andIp').addEventListener('input',pintarAnd);
+
+/* ---------- 4. topología ---------- */
+const devs={
+  inet:'🌐 <b>Internet</b>: aquí se usan IPs públicas. El router traduce (NAT) las IPs privadas de adentro a su IP pública.',
+  router:'📡 <b>Router</b>: tiene una IP en cada red (<code>192.168.10.1</code> y <code>192.168.20.1</code>). Es la puerta de enlace: une redes distintas.',
+  switch:'🔀 <b>Switch</b>: conecta a los equipos de la <b>misma</b> red. No mira IPs, solo reparte dentro de la red.',
+  pc1:'💻 <b>PC 1</b> · IP <code>192.168.10.10</code> · máscara <code>255.255.255.0</code> · gateway <code>192.168.10.1</code>. Red: 192.168.10.0.',
+  pc2:'💻 <b>PC 2</b> · IP <code>192.168.10.11</code>. Misma red que PC 1 (192.168.10.0/24): se hablan directo por el switch.',
+  srv:'🐧 <b>Ubuntu Server</b> · IP fija <code>192.168.10.20/24</code>. Los PC de esta red entran a su página con <code>http://192.168.10.20</code> sin pasar por el router.',
+  bc:'📢 <b>Broadcast</b> <code>192.168.10.255</code>: no es un equipo. Un mensaje a esta dirección le llega a todos los de la red (lo usa, por ejemplo, DHCP para pedir IP).',
+  pc3:'💻 <b>PC 3</b> · IP <code>192.168.20.15/24</code>. Su red es 192.168.20.0, distinta a la de PC 1: para hablarle, PC 1 tiene que mandar el paquete a su gateway.',
+  imp:'🖨️ <b>Impresora</b> · <code>192.168.20.30</code>. Está en la red 20. Desde la red 10 solo se llega a través del router.'
+};
+document.querySelectorAll('.dev').forEach(g=>g.addEventListener('click',()=>{
+  document.querySelectorAll('.dev').forEach(x=>x.classList.remove('sel')); g.classList.add('sel');
+  $('infoDev').innerHTML=devs[g.dataset.k];
+}));
+$('btnPaq').addEventListener('click',()=>{
+  const p=$('paquete'); p.setAttribute('opacity','1'); $('anim').beginElement();
+  $('infoDev').innerHTML='📦 PC 1 aplica su máscara: 192.168.<b>20</b>.15 no es de la red 192.168.<b>10</b>.0 → lo manda al <b>gateway 192.168.10.1</b> → el router lo pasa a la red 20 → llega a PC 3.';
+  setTimeout(()=>p.setAttribute('opacity','0'),3200);
+});
+
+/* ---------- 5. dividir ---------- */
+const colores=['#16314d','#3d2514','#123326','#2d1f45','#3a3214','#3a1730','#14343a','#2a2a2a','#16314d','#3d2514','#123326','#2d1f45','#3a3214','#3a1730','#14343a','#2a2a2a'];
+function dividir(c){
+  document.querySelectorAll('#divBtns button').forEach(b=>b.classList.toggle('on',+b.dataset.c===c));
+  const n=Math.pow(2,c-24), salto=256/n; let h='';
+  for(let i=0;i<n;i++){ const a=i*salto, b=a+salto-1;
+    h+=`<div style="background:${colores[i]}">${n<=4?'red ':''}.${a}<br>${n<=8?'a ':''}.${b}</div>`; }
+  $('barra').innerHTML=h;
+  $('divTxt').innerHTML=`/${c} → máscara ${n2ip(mascara(c))} · <span class="am">${n} subred${n>1?'es':''}</span> de ${salto} direcciones · <span class="ok">${hostsDe(c)} equipos</span> cada una · salto = 256 − ${256-salto} = ${salto}`;
+}
+[24,25,26,27,28].forEach(c=>{const b=document.createElement('button'); b.className='sec'; b.dataset.c=c; b.textContent='/'+c+(c>24?' ('+(c-24)+' bit'+(c>25?'s':'')+' prestado'+(c>25?'s':'')+')':''); b.onclick=()=>dividir(c); $('divBtns').appendChild(b);});
+
+/* ---------- 7. calculadora ---------- */
+function calcular(){
+  const v=$('calcIn').value.trim(), m=v.match(/^([\d.]+)\s*\/\s*(\d{1,2})$/), out=$('calcOut');
+  if(!m||!valida(m[1])||+m[2]<1||+m[2]>32){ out.innerHTML='<div style="grid-column:1/-1"><span class="bad">Formato: IP/prefijo, por ejemplo 192.168.10.77/27</span></div>'; return; }
+  const ip=ip2n(m[1]), c=+m[2], r=red(ip,c), b=bcast(ip,c);
+  const priv = (ip>>>24)===10 || ((ip>>>24)===172 && ((ip>>>16)&255)>=16 && ((ip>>>16)&255)<=31) || ((ip>>>16)===((192<<8)|168));
+  const filas=[
+    ['Máscara',n2ip(mascara(c))],['Dirección de red',n2ip(r)+'/'+c],
+    ['Primer equipo',c>=31?'—':n2ip(r+1)],['Último equipo',c>=31?'—':n2ip(b-1)],
+    ['Broadcast',n2ip(b)],['Equipos utilizables',fmt(hostsDe(c))],
+    ['Tipo',priv?'🔒 Privada':'🌐 Pública (o especial)'],['¿La IP es un equipo válido?', c>=31?'—':(ip===r?'❌ Es la dirección de red':ip===b?'❌ Es el broadcast':'✅ Sí')],
+    ['IP en binario',binIp(ip)],['Máscara en binario',binIp(mascara(c))]
+  ];
+  out.innerHTML=filas.map(([k,v])=>`<div><span>${k}</span><b>${v}</b></div>`).join('');
+}
+$('calcIn').addEventListener('input',calcular);
+
+/* ---------- JUEGOS ---------- */
+const puntos={j1:0,j2:0,j3:0}, hechos={j1:false,j2:false,j3:false}, TOT={j1:5,j2:8,j3:8};
+function marcador(){
+  $('m1').textContent=puntos.j1+'/5'; $('m2').textContent=puntos.j2+'/8'; $('m3').textContent=puntos.j3+'/8';
+  const t=puntos.j1+puntos.j2+puntos.j3, nota=Math.round(t/21*100)/10;
+  $('mNota').textContent = (hechos.j1||hechos.j2||hechos.j3)? nota.toFixed(1)+'/10' : '—';
+  if(hechos.j1&&hechos.j2&&hechos.j3){
+    $('final').style.display='block'; $('fNota').textContent=nota.toFixed(1);
+    const [r,txt]= nota>=9?['🏆 Administrador de red','Dominas IP, máscara y subredes. Podrías configurar la red de un laboratorio.']:
+                   nota>=7?['🥈 Técnico de redes','Lo tienes claro. Repasa la tabla de máscaras y el salto para no fallar en los /26 y /27.']:
+                   nota>=5?['🥉 Aprendiz','Vas bien. Vuelve a los diagramas de los 32 bits y de la operación AND.']:
+                           ['📚 A repasar','Empieza por la sección de info necesaria y prueba la calculadora antes de volver a jugar.'];
+    $('fRango').textContent=r; $('fTxt').textContent=txt+' ('+t+' de 21 aciertos)';
+    $('final').scrollIntoView({behavior:'smooth',block:'center'});
+  }
+}
+function fb(id,ok,html){ const e=$(id); e.className='feedback '+(ok?'si':'no'); e.innerHTML=(ok?'✅ ':'❌ ')+html; }
+
+/* J1 */
+let j1={ronda:0,obj:0,on:[]};
+const pesos=[128,64,32,16,8,4,2,1];
+pesos.forEach((p,i)=>{ const d=document.createElement('div'); d.className='tg'; d.innerHTML=`<button disabled data-i="${i}">0</button><small>${p}</small>`; $('j1tg').appendChild(d); });
+$('j1tg').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b||b.disabled) return; const i=+b.dataset.i; j1.on[i]=!j1.on[i]; b.classList.toggle('on',j1.on[i]); b.textContent=j1.on[i]?1:0; $('j1suma').textContent=j1.on.reduce((a,v,k)=>a+(v?pesos[k]:0),0); });
+function j1nueva(){
+  j1.ronda++; j1.on=Array(8).fill(false);
+  const pool=[192,168,10,255,224,172,100,63,240,127,200,248,1,17,252];
+  j1.obj = j1.ronda<=2 ? pick(pool) : rnd(1,254);
+  $('j1obj').textContent=j1.obj; $('j1suma').textContent=0;
+  document.querySelectorAll('#j1tg button').forEach(b=>{b.disabled=false;b.classList.remove('on');b.textContent=0;});
+  $('j1ok').disabled=false; $('j1btn').style.display='none'; $('j1fb').className='feedback';
+  $('p1').style.width=((j1.ronda-1)/5*100)+'%';
+}
+$('j1btn').onclick=()=>{ if(j1.ronda>=5||$('j1btn').textContent==='Jugar otra vez'){ j1.ronda=0; puntos.j1=0; hechos.j1=false; marcador(); } j1nueva(); };
+$('j1ok').onclick=()=>{
+  const suma=j1.on.reduce((a,v,k)=>a+(v?pesos[k]:0),0), ok=suma===j1.obj;
+  if(ok) puntos.j1++;
+  fb('j1fb',ok, ok?`¡Exacto! ${j1.obj} = <code>${bin8(j1.obj)}</code>`:`Formaste ${suma}. ${j1.obj} en binario es <code>${bin8(j1.obj)}</code> = ${pesos.filter((p,k)=>bin8(j1.obj)[k]==='1').join(' + ')}`);
+  document.querySelectorAll('#j1tg button').forEach(b=>b.disabled=true); $('j1ok').disabled=true;
+  $('p1').style.width=(j1.ronda/5*100)+'%';
+  if(j1.ronda<5){ $('j1btn').textContent='Siguiente'; } else { $('j1btn').textContent='Jugar otra vez'; hechos.j1=true; }
+  $('j1btn').style.display=''; marcador();
+};
+
+/* J2 */
+let j2={ronda:0,resp:null};
+function j2nueva(){
+  j2.ronda++;
+  const c=pick([24,24,25,26,26,27,28,16]);
+  const base=pick([ip2n('192.168.0.0')+rnd(0,255)*256, ip2n('10.0.0.0')+rnd(0,255)*65536+rnd(0,255)*256, ip2n('172.16.0.0')+rnd(0,15)*65536+rnd(0,255)*256]);
+  const r=red(base+rnd(0,255),c), tam=Math.pow(2,32-c);
+  const host = rr => (rr + rnd(1,tam-2))>>>0;
+  const a=host(r); let b;
+  if(Math.random()<.5) { do{ b=host(r);}while(b===a); }
+  else { const otra = Math.random()<.5 && c>24 ? (r + tam*pick([1,-1]))>>>0 : (r + (c>=24?256:65536)*pick([1,2]))>>>0; b=host(red(otra,c)); }
+  j2.resp = red(a,c)===red(b,c) ? 1:0; j2.a=a; j2.b=b; j2.c=c;
+  $('j2par').innerHTML=`<span>${n2ip(a)}</span><span>${n2ip(b)}</span><span class="am">/${c} · ${n2ip(mascara(c))}</span>`;
+  document.querySelectorAll('#j2op button').forEach(x=>{x.disabled=false;x.className='';});
+  $('j2btn').style.display='none'; $('j2fb').className='feedback';
+  $('p2').style.width=((j2.ronda-1)/8*100)+'%';
+}
+$('j2op').addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b||b.disabled) return;
+  const ok=+b.dataset.v===j2.resp; if(ok) puntos.j2++;
+  document.querySelectorAll('#j2op button').forEach(x=>{x.disabled=true; if(+x.dataset.v===j2.resp) x.classList.add('bien');}); if(!ok) b.classList.add('mal');
+  const ra=red(j2.a,j2.c), rb=red(j2.b,j2.c);
+  fb('j2fb',ok,`Red de la primera: <code>${n2ip(ra)}</code> · red de la segunda: <code>${n2ip(rb)}</code> → ${ra===rb?'son la <b>misma</b>, se hablan directo.':'son <b>distintas</b>, necesitan el router.'}`);
+  $('p2').style.width=(j2.ronda/8*100)+'%';
+  if(j2.ronda<8){ $('j2btn').textContent='Siguiente'; } else { $('j2btn').textContent='Jugar otra vez'; hechos.j2=true; }
+  $('j2btn').style.display=''; marcador();
+});
+$('j2btn').onclick=()=>{ if($('j2btn').textContent==='Jugar otra vez'){ j2.ronda=0; puntos.j2=0; hechos.j2=false; marcador(); } j2nueva(); };
+
+/* J3 */
+let j3={ronda:0,ok:null,exp:''};
+function opcionesUnicas(correcta, distractores, generador){
+  const set=[correcta]; for(const d of distractores){ if(set.length>=4) break; if(d!=null && !set.includes(d)) set.push(d); }
+  let guard=0; while(set.length<4 && guard++<50){ const g=generador(); if(!set.includes(g)) set.push(g); }
+  return mezclar(set);
+}
+function j3pregunta(){
+  const tipos=['mask','cidr','hosts','red','bcast','valida','red','bcast'];
+  const tipo = tipos[(j3.ronda-1)%tipos.length];
+  const c=pick([24,25,26,27,28,30]); const ip=(ip2n('192.168.'+rnd(0,50)+'.0')+rnd(1,254))>>>0;
+  const r=red(ip,c), b=bcast(ip,c), tam=Math.pow(2,32-c);
+  const rMask=()=>n2ip(mascara(rnd(20,30)));
+  switch(tipo){
+    case 'mask': return {q:`¿Qué máscara corresponde a <b>/${c}</b>?`, ok:n2ip(mascara(c)), op:opcionesUnicas(n2ip(mascara(c)),[n2ip(mascara(c-1)),n2ip(mascara(c+1)),n2ip(mascara(c-8))],rMask), exp:`/${c} son ${c} unos: ${binIp(mascara(c))} = ${n2ip(mascara(c))}`};
+    case 'cidr': { const m=n2ip(mascara(c)); return {q:`La máscara <b>${m}</b> en notación CIDR es…`, ok:'/'+c, op:opcionesUnicas('/'+c,['/'+(c-1),'/'+(c+1),'/'+(c-8)],()=>'/'+rnd(16,30)), exp:`Se cuentan los unos: ${binIp(mascara(c))} → ${c}.`}; }
+    case 'hosts': { const h=hostsDe(c); return {q:`¿Cuántos equipos se pueden conectar en una red <b>/${c}</b>?`, ok:String(h), op:opcionesUnicas(String(h),[String(tam),String(tam-1),String(h*2+2)],()=>String(rnd(2,300))), exp:`2^${32-c} − 2 = ${tam} − 2 = ${h}. Se restan la dirección de red y el broadcast.`}; }
+    case 'red': return {q:`¿Cuál es la <b>dirección de red</b> de <code>${n2ip(ip)}/${c}</code>?`, ok:n2ip(r), op:opcionesUnicas(n2ip(r),[n2ip(ip), n2ip((r+tam)>>>0), n2ip(b), n2ip(red(ip,24))],()=>n2ip((r+rnd(1,4)*tam)>>>0)), exp:`El salto es ${tam}: la .${n2ip(ip).split('.')[3]} cae en el bloque que empieza en .${n2ip(r).split('.')[3]}, así que la red es ${n2ip(r)}.`};
+    case 'bcast': return {q:`¿Cuál es el <b>broadcast</b> de <code>${n2ip(ip)}/${c}</code>?`, ok:n2ip(b), op:opcionesUnicas(n2ip(b),[n2ip(r), n2ip((b-1)>>>0), n2ip((b+tam)>>>0), n2ip(bcast(ip,24))],()=>n2ip((b+rnd(1,4)*tam)>>>0)), exp:`Es la última del bloque: red ${n2ip(r)} + ${tam} − 1 = ${n2ip(b)}.`};
+    case 'valida': { const ok=n2ip((r+rnd(1,tam-2))>>>0); return {q:`¿Cuál IP se le puede asignar a un equipo de la red <code>${n2ip(r)}/${c}</code>?`, ok, op:opcionesUnicas(ok,[n2ip(r), n2ip(b), n2ip((b+rnd(2,Math.max(2,tam-2)))>>>0)],()=>n2ip((b+rnd(2,200))>>>0)), exp:`El rango válido es ${n2ip(r+1)} a ${n2ip(b-1)}. La .${n2ip(r).split('.')[3]} es la red y la .${n2ip(b).split('.')[3]} el broadcast.`}; }
+  }
+}
+function j3nueva(){
+  j3.ronda++; const p=j3pregunta(); j3.ok=p.ok; j3.exp=p.exp;
+  $('j3q').innerHTML=`<span class="mute">${j3.ronda}/8 ·</span> ${p.q}`;
+  $('j3op').innerHTML=p.op.map(o=>`<button data-v="${o}">${o}</button>`).join('');
+  $('j3btn').style.display='none'; $('j3fb').className='feedback';
+  $('p3').style.width=((j3.ronda-1)/8*100)+'%';
+}
+$('j3op').addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b||b.disabled) return;
+  const ok=b.dataset.v===j3.ok; if(ok) puntos.j3++;
+  document.querySelectorAll('#j3op button').forEach(x=>{x.disabled=true; if(x.dataset.v===j3.ok) x.classList.add('bien');}); if(!ok) b.classList.add('mal');
+  fb('j3fb',ok,j3.exp);
+  $('p3').style.width=(j3.ronda/8*100)+'%';
+  if(j3.ronda<8){ $('j3btn').textContent='Siguiente'; } else { $('j3btn').textContent='Jugar otra vez'; hechos.j3=true; }
+  $('j3btn').style.display=''; marcador();
+});
+$('j3btn').onclick=()=>{ if($('j3btn').textContent==='Jugar otra vez'){ j3.ronda=0; puntos.j3=0; hechos.j3=false; marcador(); } j3nueva(); };
+
+function reiniciarTodo(){
+  for(const k in puntos){puntos[k]=0; hechos[k]=false;}
+  j1.ronda=0; j2.ronda=0; j3.ronda=0;
+  ['j1btn','j2btn','j3btn'].forEach(id=>{$(id).textContent='Comenzar'; $(id).style.display='';});
+  ['p1','p2','p3'].forEach(id=>$(id).style.width='0');
+  ['j1fb','j2fb','j3fb'].forEach(id=>$(id).className='feedback');
+  $('j1ok').disabled=true; document.querySelectorAll('#j1tg button').forEach(b=>{b.disabled=true;b.classList.remove('on');b.textContent=0;});
+  $('j1obj').textContent='—'; $('j1suma').textContent=0; $('j2par').innerHTML='<span>—</span>'; $('j3q').textContent='—'; $('j3op').innerHTML='';
+  document.querySelectorAll('#j2op button').forEach(x=>{x.disabled=true;x.className='';});
+  $('final').style.display='none'; marcador();
+  $('j1').scrollIntoView({behavior:'smooth'});
+}
+
+/* inicio */
+pintarBits(); dividir(26); calcular();
+</script>
+</body>
+</html>
