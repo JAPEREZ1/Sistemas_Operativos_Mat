@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Iniciar sesión{% endblock %}
+
+{% block content %}
+<section class="login-wrap">
+  <div class="login-card card">
+    <div class="login-head">
+      <span class="login-logo" aria-hidden="true">JO</span>
+      <p class="eyebrow">Sistema de Gestión de Inventario</p>
+      <h1>Panel de administración</h1>
+      <p class="muted">Ingresa con tus credenciales para administrar los productos.</p>
+    </div>
+
+    <form method="post" action="{{ url_for('login') }}" class="form" novalidate>
+      <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+
+      <div class="field">
+        <label for="usuario">Usuario</label>
+        <input
+          type="text"
+          id="usuario"
+          name="usuario"
+          value="{{ usuario }}"
+          autocomplete="username"
+          placeholder="Tu usuario de administrador"
+          maxlength="60"
+          required
+          autofocus
+        >
+      </div>
+
+      <div class="field">
+        <label for="contrasena">Contraseña</label>
+        <input
+          type="password"
+          id="contrasena"
+          name="contrasena"
+          autocomplete="current-password"
+          placeholder="Tu contraseña"
+          maxlength="200"
+          required
+        >
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-block">Iniciar sesión</button>
+    </form>
+
+    <p class="login-foot">
+      <span class="dot" aria-hidden="true"></span>
+      Administradora: <strong>Jessica Ortiz</strong>
+    </p>
+  </div>
+</section>
+{% endblock %}

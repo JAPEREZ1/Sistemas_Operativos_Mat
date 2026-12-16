@@ -1,0 +1,145 @@
+{% extends "base.html" %}
+{% block title %}{% if modo == 'crear' %}Nuevo producto{% else %}Editar producto{% endif %}{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <p class="eyebrow">Panel de administración</p>
+    <h1>{% if modo == 'crear' %}Nuevo producto{% else %}Editar producto{% endif %}</h1>
+    <p class="muted">
+      {% if modo == 'crear' %}
+        Completa los datos del producto. Los campos marcados con * son obligatorios.
+      {% else %}
+        Actualiza los datos del producto. Los campos marcados con * son obligatorios.
+      {% endif %}
+    </p>
+  </div>
+  <a class="btn btn-ghost" href="{{ url_for('productos') }}">&larr; Volver a productos</a>
+</div>
+
+<section class="card form-card">
+  <form
+    method="post"
+    action="{% if modo == 'crear' %}{{ url_for('nuevo_producto') }}{% else %}{{ url_for('editar_producto', producto_id=producto.id) }}{% endif %}"
+    class="form"
+    novalidate
+  >
+    <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+
+    <div class="form-grid">
+      <div class="field">
+        <label for="codigo">Código *</label>
+        <input
+          type="text"
+          id="codigo"
+          name="codigo"
+          value="{{ valores.codigo }}"
+          placeholder="EJ: PROD-001"
+          maxlength="20"
+          required
+          class="uppercase"
+          autofocus
+        >
+        <small class="hint">Entre 2 y 20 caracteres. Letras, números, guion o guion bajo.</small>
+      </div>
+
+      <div class="field">
+        <label for="categoria_id">Categoría *</label>
+        <select id="categoria_id" name="categoria_id" required>
+          <option value="">Selecciona una categoría</option>
+          {% for categoria in categorias %}
+            <option value="{{ categoria.id }}" {% if valores.categoria_id == categoria.id|string %}selected{% endif %}>
+              {{ categoria.nombre }}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="field field-full">
+        <label for="nombre">Nombre del producto *</label>
+        <input
+          type="text"
+          id="nombre"
+          name="nombre"
+          value="{{ valores.nombre }}"
+          placeholder="Ej: Arroz extra 1 kg"
+          minlength="2"
+          maxlength="80"
+          required
+        >
+        <small class="hint">Entre 2 y 80 caracteres.</small>
+      </div>
+
+      <div class="field">
+        <label for="precio">Precio unitario ($) *</label>
+        <input
+          type="number"
+          id="precio"
+          name="precio"
+          value="{{ valores.precio }}"
+          placeholder="0.00"
+          min="0"
+          max="1000000"
+          step="0.01"
+          inputmode="decimal"
+          required
+        >
+        <small class="hint">Usa punto o coma para los decimales. No puede ser negativo.</small>
+      </div>
+
+      <div class="field">
+        <label for="stock">Stock actual *</label>
+        <input
+          type="number"
+          id="stock"
+          name="stock"
+          value="{{ valores.stock }}"
+          placeholder="0"
+          min="0"
+          max="1000000"
+          step="1"
+          inputmode="numeric"
+          required
+        >
+        <small class="hint">Cantidad de unidades disponibles (entero, 0 o más).</small>
+      </div>
+
+      <div class="field">
+        <label for="stock_minimo">Stock mínimo *</label>
+        <input
+          type="number"
+          id="stock_minimo"
+          name="stock_minimo"
+          value="{{ valores.stock_minimo }}"
+          placeholder="1"
+          min="0"
+          max="1000000"
+          step="1"
+          inputmode="numeric"
+          required
+        >
+        <small class="hint">Se mostrará una alerta cuando el stock sea igual o menor.</small>
+      </div>
+
+      <div class="field field-full">
+        <label for="descripcion">Descripción <span class="optional">(opcional)</span></label>
+        <textarea
+          id="descripcion"
+          name="descripcion"
+          rows="3"
+          maxlength="300"
+          placeholder="Detalles breves del producto, marca, presentación, etc."
+        >{{ valores.descripcion }}</textarea>
+        <small class="hint">Máximo 300 caracteres.</small>
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">
+        {% if modo == 'crear' %}Guardar producto{% else %}Guardar cambios{% endif %}
+      </button>
+      <a href="{{ url_for('productos') }}" class="btn btn-ghost">Cancelar</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

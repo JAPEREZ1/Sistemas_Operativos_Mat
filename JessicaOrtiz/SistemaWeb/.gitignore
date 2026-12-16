@@ -1,0 +1,19 @@
+# Datos locales (base de datos SQLite y clave de sesión)
+datos/
+*.db
+*.sqlite3
+.secret_key
+
+# Entorno virtual y caché de Python
+venv/
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+
+# Variables de entorno con credenciales
+.env
+
+# Archivos del sistema
+.DS_Store
+Thumbs.db

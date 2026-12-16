@@ -1,0 +1,11 @@
+#!/bin/bash
+# Copia de seguridad diaria de la base de datos SQLite.
+# Uso desde cron: 0 2 * * * /usr/local/bin/sistemaweb-backup
+set -e
+
+DB=/var/lib/sistemaweb/inventario.db
+DEST=/var/backups/sistemaweb
+mkdir -p "$DEST"
+
+sqlite3 "$DB" ".backup '$DEST/inventario-$(date +%F_%H%M).db'"
+find "$DEST" -name 'inventario-*.db' -mtime +7 -delete

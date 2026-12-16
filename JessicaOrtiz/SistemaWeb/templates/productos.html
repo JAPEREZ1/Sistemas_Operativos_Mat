@@ -1,0 +1,163 @@
+{% extends "base.html" %}
+{% block title %}Productos{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <p class="eyebrow">Panel de administración</p>
+    <h1>Productos</h1>
+    <p class="muted">Gestiona el inventario: crea, edita, busca y elimina productos.</p>
+  </div>
+  <a class="btn btn-primary" href="{{ url_for('nuevo_producto') }}">+ Nuevo producto</a>
+</div>
+
+<section class="stats-grid" aria-label="Resumen del inventario">
+  <article class="stat-card">
+    <span class="stat-label">Productos registrados</span>
+    <strong class="stat-value">{{ resumen.total_productos }}</strong>
+    <span class="stat-hint">{{ total_categorias }} categorías disponibles</span>
+  </article>
+  <article class="stat-card">
+    <span class="stat-label">Unidades en stock</span>
+    <strong class="stat-value">{{ resumen.total_unidades }}</strong>
+    <span class="stat-hint">Suma de todas las existencias</span>
+  </article>
+  <article class="stat-card {% if resumen.stock_bajo > 0 %}stat-card-warn{% endif %}">
+    <span class="stat-label">Productos con stock bajo</span>
+    <strong class="stat-value">{{ resumen.stock_bajo }}</strong>
+    <span class="stat-hint">Stock igual o menor al mínimo</span>
+  </article>
+  <article class="stat-card">
+    <span class="stat-label">Valor del inventario</span>
+    <strong class="stat-value">$ {{ resumen.valor_inventario|moneda }}</strong>
+    <span class="stat-hint">Precio por unidades en stock</span>
+  </article>
+</section>
+
+<section class="card filters-card">
+  <form method="get" action="{{ url_for('productos') }}" class="filters">
+    <div class="field field-grow">
+      <label for="q">Buscar</label>
+      <input
+        type="search"
+        id="q"
+        name="q"
+        value="{{ filtros.q }}"
+        placeholder="Código, nombre o descripción"
+        maxlength="80"
+      >
+    </div>
+
+    <div class="field">
+      <label for="categoria">Categoría</label>
+      <select id="categoria" name="categoria">
+        <option value="">Todas las categorías</option>
+        {% for categoria in categorias %}
+          <option value="{{ categoria.id }}" {% if filtros.categoria == categoria.id|string %}selected{% endif %}>
+            {{ categoria.nombre }}
+          </option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="stock">Estado del stock</label>
+      <select id="stock" name="stock">
+        <option value="">Todos</option>
+        <option value="bajo" {% if filtros.stock == 'bajo' %}selected{% endif %}>Stock bajo</option>
+        <option value="agotado" {% if filtros.stock == 'agotado' %}selected{% endif %}>Agotados</option>
+      </select>
+    </div>
+
+    <div class="filters-actions">
+      <button type="submit" class="btn btn-secondary">Filtrar</button>
+      {% if filtros.q or filtros.categoria or filtros.stock %}
+        <a href="{{ url_for('productos') }}" class="btn btn-ghost">Limpiar</a>
+      {% endif %}
+    </div>
+  </form>
+</section>
+
+<section class="card table-card">
+  {% if productos %}
+    <div class="table-meta">
+      Mostrando <strong>{{ productos|length }}</strong>
+      {% if productos|length == 1 %}producto{% else %}productos{% endif %}
+      {% if filtros.q or filtros.categoria or filtros.stock %}con los filtros aplicados{% endif %}
+    </div>
+
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Código</th>
+            <th>Producto</th>
+            <th>Categoría</th>
+            <th class="num">Precio</th>
+            <th>Stock</th>
+            <th class="num">Valor</th>
+            <th class="actions-col">Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for producto in productos %}
+          <tr>
+            <td data-label="Código"><span class="code-tag">{{ producto.codigo }}</span></td>
+            <td data-label="Producto">
+              <div class="product-cell">
+                <strong>{{ producto.nombre }}</strong>
+                {% if producto.descripcion %}
+                  <small>{{ producto.descripcion }}</small>
+                {% endif %}
+              </div>
+            </td>
+            <td data-label="Categoría">
+              <span class="category-tag">{{ producto.categoria_nombre }}</span>
+            </td>
+            <td data-label="Precio" class="num">$ {{ producto.precio|moneda }}</td>
+            <td data-label="Stock">
+              {% if producto.stock == 0 %}
+                <span class="badge badge-danger">Agotado · 0</span>
+              {% elif producto.stock <= producto.stock_minimo %}
+                <span class="badge badge-warn">Stock bajo · {{ producto.stock }}</span>
+              {% else %}
+                <span class="badge badge-ok">{{ producto.stock }} unidades</span>
+              {% endif %}
+              <small class="min-stock">Mínimo: {{ producto.stock_minimo }}</small>
+            </td>
+            <td data-label="Valor" class="num">$ {{ (producto.precio * producto.stock)|moneda }}</td>
+            <td data-label="Acciones" class="actions-col">
+              <div class="row-actions">
+                <a class="btn btn-secondary btn-sm" href="{{ url_for('editar_producto', producto_id=producto.id) }}">Editar</a>
+                <form
+                  method="post"
+                  action="{{ url_for('eliminar_producto', producto_id=producto.id) }}"
+                  class="inline-form"
+                  data-confirm="¿Seguro que deseas eliminar el producto «{{ producto.nombre }}»? Esta acción no se puede deshacer."
+                >
+                  <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+                  <button type="submit" class="btn btn-danger btn-sm">Eliminar</button>
+                </form>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <div class="empty-icon" aria-hidden="true">📦</div>
+      {% if filtros.q or filtros.categoria or filtros.stock %}
+        <h2>No hay productos que coincidan</h2>
+        <p class="muted">Prueba con otros filtros o limpia la búsqueda.</p>
+        <a href="{{ url_for('productos') }}" class="btn btn-secondary">Limpiar filtros</a>
+      {% else %}
+        <h2>Aún no hay productos registrados</h2>
+        <p class="muted">Registra tu primer producto para empezar a controlar el inventario.</p>
+        <a href="{{ url_for('nuevo_producto') }}" class="btn btn-primary">+ Registrar primer producto</a>
+      {% endif %}
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

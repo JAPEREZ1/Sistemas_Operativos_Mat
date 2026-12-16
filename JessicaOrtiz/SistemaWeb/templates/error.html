@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Error {{ codigo }}{% endblock %}
+
+{% block content %}
+<section class="error-wrap">
+  <div class="card error-card">
+    <span class="error-code">{{ codigo }}</span>
+    <h1>{{ titulo }}</h1>
+    <p class="muted">{{ mensaje }}</p>
+    <a class="btn btn-primary" href="{{ url_for('productos') if admin_logged else url_for('login') }}">
+      {% if admin_logged %}Volver a productos{% else %}Volver al inicio de sesión{% endif %}
+    </a>
+  </div>
+</section>
+{% endblock %}
