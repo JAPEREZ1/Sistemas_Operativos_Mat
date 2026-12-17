@@ -45,7 +45,7 @@ Las diez pruebas de la actualización pasaron dentro de Ubuntu: retos nuevos, di
 
 Configuré la IPv4 fija `192.168.1.2/24` por Netplan, conservando la dirección que ya usaba la VM. El archivo `90-tuxito-static.yaml` tiene permiso 600; `netplan get` muestra `dhcp4: false` y `ip -4 a` muestra duración permanente. Apliqué el cambio con `netplan try`, comprobé el juego desde Windows y lo confirmé. No se modificó el router; su rango DHCP sigue sin verificarse, por lo que falta confirmar la exclusión o reserva de esta dirección para evitar que se asigne a otro equipo.
 
-El arranque automático y la persistencia se comprobaron antes de este cambio de red: después de recuperar un error de VirtualBox, Ubuntu volvió a arrancar y el juego se inició solo. La partida conservó una sala y los 1000 puntos; el servidor marcó el tiempo agotado tras los 40 minutos. La comprobación de otro reinicio con la IP fija queda pendiente mientras termina una actualización automática de Ubuntu.
+El arranque automático y la persistencia se comprobaron antes de este cambio de red: después de recuperar un error de VirtualBox, Ubuntu volvió a arrancar y el juego se inició solo. La partida conservó una sala y los 1000 puntos; el servidor marcó el tiempo agotado tras los 40 minutos. El reinicio con la IP fija también se comprobó: Ubuntu volvió a la pantalla de inicio de sesión y el juego abrió desde Windows en la misma dirección, sin arrancar manualmente la aplicación. El apodo anterior siguió registrado. Después creé EntregaLuisFinal, superé CPU Express y recargué: se conservaron 1 de 5 salas y 1000 puntos.
 
 ## Ejecutar las pruebas
 
