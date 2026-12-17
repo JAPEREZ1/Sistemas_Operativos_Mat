@@ -163,13 +163,15 @@ La actualización del código con el instalador conserva la base de datos y el a
 
 - El servicio `tuxito-escape` y Nginx mostraron `active`. El juego respondió en `http://192.168.1.2` por el puerto 80.
 - UFW mostró estado activo y reglas de SSH y HTTP.
-- Las ocho pruebas se ejecutaron con el Python del entorno virtual de producción y finalizaron con `OK`.
+- Después de reemplazar los cinco juegos, actualicé el código con `git pull` y ejecuté otra vez `sudo SKIP_PACKAGES=1 bash deploy/deploy.sh`.
+- Las diez pruebas de la actualización se ejecutaron con el Python del entorno virtual de producción y finalizaron con `OK`, incluida la simulación de diez jugadores concurrentes.
+- Desde Windows abrí el nuevo tren CPU, superé la sala y recargué: la partida `UbuntuNuevosLuis` conservó una sala completada y 1000 puntos.
 - La partida `PruebaServidorLuis` conservó la primera sala completada al recargar desde Windows.
 - Netplan mantiene `dhcp4: true` y `dhcp6: true` en `00-installer-config.yaml`; falta una IP autorizada fuera del rango DHCP o una reserva en el router.
 - Se guardó la fecha corregida en el reloj de la VM con `sudo hwclock --systohc --utc`.
 - El primer reinicio esperó una actualización automática y VirtualBox presentó un error de memoria. Después de cerrar el error y volver a arrancar la misma VM, el juego inició automáticamente sin entrar a la consola. Conservó la sala completada, los 1000 puntos y el vencimiento de la partida.
 
-[Ver las cuatro capturas reales](evidencias/README.md).
+[Ver las capturas reales del despliegue y los juegos nuevos](evidencias/README.md).
 
 ## Datos conservados después del nuevo arranque
 
