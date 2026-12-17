@@ -35,9 +35,11 @@ Las sesiones están firmadas; las operaciones de escritura verifican un token CS
 
 ## Estado comprobado
 
-El juego se probó localmente con una partida completa de cinco salas y recarga entre salas. Las ocho pruebas automatizadas pasaron, incluyendo diez jugadores concurrentes, vencimiento del reloj, bloqueo de saltos, pistas, persistencia, ranking, CSV y borrado administrativo.
+Desplegué el juego en Ubuntu Server con Gunicorn en `127.0.0.1:8010`, Nginx en el puerto 80 y el servicio `tuxito-escape` activo y habilitado. UFW quedó activo permitiendo SSH y HTTP. Desde Windows abrí `http://192.168.1.2`, superé la primera sala y comprobé que el avance seguía después de recargar.
 
-El despliegue y sus evidencias deben comprobarse en el Ubuntu Server del estudiante. No se presentan pruebas locales como capturas de systemd o UFW.
+Las ocho pruebas también pasaron dentro de Ubuntu en 8,327 segundos, incluyendo diez jugadores concurrentes, reloj, persistencia, pistas y administración. Las [capturas reales](evidencias/README.md) muestran estas comprobaciones.
+
+Para completar la entrega falta configurar una IP fija autorizada fuera del rango DHCP o una reserva en el router. Después de recuperar un error de memoria de VirtualBox, Ubuntu volvió a arrancar y el juego se inició automáticamente sin iniciar sesión en la consola. La partida conservó la primera sala y los 1000 puntos; el servidor marcó el tiempo agotado porque habían transcurrido los 40 minutos.
 
 ## Ejecutar las pruebas
 
