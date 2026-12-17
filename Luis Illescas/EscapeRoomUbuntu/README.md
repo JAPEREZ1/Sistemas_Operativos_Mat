@@ -10,13 +10,17 @@ Creé un escape room con el estilo de Tuxito. El jugador entra con un apodo y re
 
 | Sala | Reto |
 |---|---|
-| Bosque de permisos | Formar los permisos de un cofre usando lectura, escritura y ejecución. |
-| Fantasma de los procesos | Encontrar al padre de un proceso zombi en una tabla. |
-| Puente de la red | Elegir una IP disponible dentro del rango indicado. |
-| Torre de los servicios | Formar un comando de systemctl. |
-| Núcleo de memoria | Traducir una dirección con una tabla de páginas y marcos. |
+| CPU Express | Armar un tren de trabajos siguiendo SJF: primero los más cortos. |
+| Cablemanía | Unir con cables el navegador, Nginx, Gunicorn, Flask y SQLite. |
+| Aduana de paquetes | Llevar cada puerto a la zona pública o interna. |
+| Ruta del respaldo | Girar tuberías para llevar la copia a otro disco. |
+| Rompe el bloqueo | Liberar y repartir recursos para terminar dos procesos. |
 
 Hay un mapa para caminar con flechas o WASD. También se puede tocar la sala disponible, lo que facilita jugar desde el celular. El botón de sonido activa efectos locales; no se descargan imágenes, fuentes o sonidos de Internet.
+
+Los cinco juegos reemplazan los retos anteriores. Se juega tocando piezas, conectando, clasificando y girando: no hay que escribir respuestas. En el último reto Flask reproduce los movimientos y rechaza tomar recursos ocupados o ejecutar procesos sin los dos recursos necesarios.
+
+La versión nueva pasó diez pruebas locales, incluyendo diez jugadores simultáneos. También completé las cinco salas desde el navegador, con 1000 puntos, cero errores y cero pistas, y revisé el primer tablero a 390 píxeles de ancho.
 
 ## Partidas y puntaje
 
@@ -37,7 +41,7 @@ Las sesiones están firmadas; las operaciones de escritura verifican un token CS
 
 Desplegué el juego en Ubuntu Server con Gunicorn en `127.0.0.1:8010`, Nginx en el puerto 80 y el servicio `tuxito-escape` activo y habilitado. UFW quedó activo permitiendo SSH y HTTP. Desde Windows abrí `http://192.168.1.2`, superé la primera sala y comprobé que el avance seguía después de recargar.
 
-Las ocho pruebas también pasaron dentro de Ubuntu en 8,327 segundos, incluyendo diez jugadores concurrentes, reloj, persistencia, pistas y administración. Las [capturas reales](evidencias/README.md) muestran estas comprobaciones.
+Las ocho pruebas de la versión anterior también pasaron dentro de Ubuntu en 8,327 segundos, incluyendo diez jugadores concurrentes, reloj, persistencia, pistas y administración. Las [capturas reales](evidencias/README.md) muestran esas comprobaciones. La actualización de los cinco juegos tiene diez pruebas locales; esta comprobación es distinta de la ejecución anterior en Ubuntu.
 
 Para completar la entrega falta configurar una IP fija autorizada fuera del rango DHCP o una reserva en el router. Después de recuperar un error de memoria de VirtualBox, Ubuntu volvió a arrancar y el juego se inició automáticamente sin iniciar sesión en la consola. La partida conservó la primera sala y los 1000 puntos; el servidor marcó el tiempo agotado porque habían transcurrido los 40 minutos.
 
