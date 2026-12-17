@@ -68,3 +68,19 @@ Netplan generate validó el archivo. Apliqué netplan try, abrí de nuevo el jue
 No se modificó el router Nokia. El rango DHCP no pudo comprobarse: queda pendiente confirmar que esta dirección se excluya de sus asignaciones o reservarla en el router. Al llevar la VM al instituto, se revisará la dirección y la puerta de enlace de esa otra red.
 
 ![IP fija en Netplan y dirección permanente](https://github.com/user-attachments/assets/ece8f564-85a3-4aad-b724-b650929331f2)
+
+
+## Reinicio final con la IP fija
+
+El reinicio terminó correctamente y Ubuntu volvió a la pantalla de inicio de sesión. Sin entrar a la consola ni ejecutar la aplicación, abrí el juego desde Windows en la misma dirección http://192.168.1.2. El apodo anterior UbuntuNuevosLuis seguía registrado.
+
+Después creé EntregaLuisFinal, superé CPU Express y recargué. Se conservaron 1 de 5 salas y 1000 puntos.
+
+### Ubuntu después del reinicio
+
+![Comprobación final después del reinicio](https://github.com/user-attachments/assets/3aa1842b-2ee0-4db8-b2e1-3a2c8d770b24)
+
+
+### Juego funcionando y partida conservada al recargar
+
+![Comprobación final después del reinicio](https://github.com/user-attachments/assets/cab86a36-e513-450f-984b-d1c0c15e0540)
