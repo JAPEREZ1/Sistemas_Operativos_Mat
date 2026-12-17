@@ -1,0 +1,18 @@
+[Unit]
+Description=SistemaWeb - Gestion de Inventario (Jessica Ortiz)
+After=network.target
+
+[Service]
+User=sistemaweb
+Group=sistemaweb
+WorkingDirectory=/opt/sistemaweb
+EnvironmentFile=/etc/sistemaweb.env
+ExecStart=/opt/sistemaweb/venv/bin/gunicorn --workers 2 --bind 127.0.0.1:8000 app:app
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/sistemaweb
+
+[Install]
+WantedBy=multi-user.target
