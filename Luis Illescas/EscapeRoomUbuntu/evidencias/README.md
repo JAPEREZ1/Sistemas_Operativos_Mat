@@ -57,3 +57,14 @@ Desde Windows abrí el nuevo tren CPU en http://192.168.1.2, superé la primera 
 ### Diez pruebas de la versión nueva en Ubuntu
 
 ![Comprobación real de Ubuntu](https://github.com/user-attachments/assets/f384b39a-493b-48cd-8f5c-11e86deb5c4a)
+
+
+## IP fija mediante Netplan
+
+Guardé la configuración anterior en /home/luis/netplan-respaldo-tuxito-ip y añadí /etc/netplan/90-tuxito-static.yaml con permiso 600. Conservé 192.168.1.2/24, que era la dirección asignada a esta VM, y la puerta de enlace 192.168.1.1.
+
+Netplan generate validó el archivo. Apliqué netplan try, abrí de nuevo el juego desde Windows y confirmé la configuración. Netplan get mostró dhcp4: false y la dirección fija; ip -4 a mostró valid_lft forever y preferred_lft forever.
+
+No se modificó el router Nokia. El rango DHCP no pudo comprobarse: queda pendiente confirmar que esta dirección se excluya de sus asignaciones o reservarla en el router. Al llevar la VM al instituto, se revisará la dirección y la puerta de enlace de esa otra red.
+
+![IP fija en Netplan y dirección permanente](https://github.com/user-attachments/assets/ece8f564-85a3-4aad-b724-b650929331f2)
