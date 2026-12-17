@@ -1,0 +1,528 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ruta 10 · Servicios en Ubuntu Server</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f3e9;color:#14283c;font:17px/1.55 "Segoe UI",sans-serif}
+main,nav,footer{width:min(1060px,92%);margin:auto}nav,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+nav{padding:16px 0}a{color:inherit}nav a{text-decoration:none;font-weight:650}nav a:hover{text-decoration:underline}
+.logo{font:italic 900 23px Arial;letter-spacing:-1px;margin-right:auto}.logo b{color:#c13c1d}
+.hero,#carrera{background:#12253a;color:white;border-radius:20px;overflow:hidden}
+.hero{display:grid;grid-template-columns:1fr 1fr;align-items:center;background:#12253a}
+.intro{padding:clamp(22px,4vw,46px)}h1,h2,h3,p{margin:0 0 12px}h1,h2,h3{line-height:1.06;letter-spacing:-.04em}
+h1{font-size:clamp(40px,5.5vw,70px)}h1 em{color:#ffb35d;font-style:normal}
+h2{font-size:clamp(29px,4vw,44px)}h3{font-size:24px}
+.tag,.stats{font:700 13px/1.5 Consolas,monospace;letter-spacing:.09em;text-transform:uppercase}
+.tag{color:#944124}.intro .tag,#carrera .tag{color:#83e6db}
+button,.cta{font:inherit;font-weight:700;border:none;border-radius:9px;padding:12px 18px;cursor:pointer;background:#ffbd61;color:#132337;text-decoration:none;display:inline-block}
+.cta{margin-top:10px}button:hover,.cta:hover{filter:brightness(1.08)}:focus-visible{outline:4px solid #22bdb4;outline-offset:4px}
+canvas{width:100%;display:block}.hero canvas{height:100%;object-fit:cover}
+#guia{padding:44px 0 18px}.flow,.pair,.lanes{display:grid;gap:12px}.flow{grid-template-columns:1fr auto 1fr auto 1fr;align-items:center;margin:22px 0}
+.flow div,.panel,details{background:#fffef9;border:1px solid #d5d6cc;border-radius:14px;padding:20px}
+.flow strong{display:block;font-size:1.15em}.flow span{font-weight:bold;color:#a33a1f;text-align:center}
+.pair,.lanes{grid-template-columns:repeat(2,minmax(0,1fr))}.panel{padding:clamp(18px,3vw,28px)}
+code,pre,.mono{font:600 .93em/1.55 Consolas,monospace;overflow-wrap:anywhere}code{color:#944124}
+pre{white-space:pre-wrap;background:#152d40;color:#a7eee3;padding:16px;border-radius:10px;font-weight:400}
+details{margin:12px 0}summary{cursor:pointer;font-weight:750;font-size:19px}details p{margin-top:12px}
+.net{background:#d6eee6;border-color:#add3c5}.scale{display:flex;overflow:hidden;border-radius:7px;margin:16px 0 4px}
+.scale span{height:14px;background:#91b3b2}.scale span:nth-child(2){background:#117269}
+input{width:100%;accent-color:#a4391b;cursor:pointer}output{display:block;font-weight:650;margin-top:6px}
+#carrera{margin:22px 0;padding:clamp(16px,3vw,32px);scroll-margin:10px}.stats{color:#ffcd85}
+.track{border-radius:12px;overflow:hidden;position:relative;margin:10px 0}.track canvas{height:clamp(170px,29vh,300px)}
+#question{font-size:clamp(21px,3vw,29px);margin:12px 0;letter-spacing:-.02em}
+.lanes button{background:#e8f5f4;min-height:60px;overflow-wrap:anywhere;padding:10px;transition:transform .12s,background .15s,filter .15s}
+.lanes button:last-child{background:#ffce93}
+.lanes button:not(:disabled):active{transform:scale(.98)}
+.lanes .good{background:#8fe7b7!important}.lanes .bad{background:#ff9b9b!important}
+#feedback{margin-top:12px;min-height:1.5em}#reset{background:transparent;color:white;text-decoration:underline;font-size:15px}
+progress{display:block;width:100%;height:9px;accent-color:#6ee1c6;margin:10px 0}
+footer{padding:15px 0 32px;font-size:14px}li{margin-bottom:8px}[hidden]{display:none!important}
+@media(max-width:720px){.hero,.pair,.flow{grid-template-columns:1fr}.hero canvas{height:210px}.flow{gap:5px}.flow div{padding:12px}.flow span{transform:rotate(90deg)}nav{font-size:15px}.intro{padding-bottom:20px}.lanes{gap:7px}.stats{letter-spacing:0}.lanes button{font-size:15px}}
+</style></head>
+<body><nav><a class="logo" href="#inicio">RUTA <b>10</b></a><a href="#guia">Guía</a><a href="#red">Red</a><a href="#carrera">Carrera</a></nav>
+<main id="inicio">
+<section class="hero"><div class="intro"><p class="tag">Sistemas operativos · Semana 10</p><h1>Servicios en <em>Ubuntu Server</em></h1><p>¿Cómo recibe tu PC una dirección y consigue abrir una página? Sigue el recorrido y después elige el carril correcto para esquivar los errores y avanzar.</p><a class="cta" href="#carrera">Ir a la carrera →</a></div><canvas id="cover" width="640" height="540" aria-hidden="true"></canvas></section>
+<section id="guia"><p class="tag">Cliente y servidor</p><h2>¿Quién pide y quién responde?</h2>
+<p>Al abrir una web, tu navegador actúa como <b>cliente</b>. El equipo que atiende la petición es el <b>servidor</b>. Un <b>servicio</b> es el programa que realiza ese trabajo, como Apache.</p>
+<div class="flow"><div><strong>1 · Navegador</strong>Pide la página del aula.</div><span>→</span><div><strong>2 · Apache</strong>Recibe la petición en Ubuntu.</div><span>→</span><div><strong>3 · Navegador</strong>Recibe y muestra el HTML.</div></div>
+<div class="pair" id="red"><article class="panel"><h3>Cuatro datos para conectarte</h3>
+<p><b>IP</b> · Identifica una interfaz del equipo. Por ejemplo, <code>192.168.10.101</code>.</p>
+<p><b>Máscara</b> · Separa la red de la parte que identifica al equipo. Con <code>255.255.255.0</code> o <code>/24</code>, los tres primeros números indican la red.</p>
+<p><b>Gateway</b> · Puerta de enlace para llegar a otras redes.</p>
+<p><b>DNS</b> · Traduce un nombre como <code>example.org</code> a una dirección IP.</p>
+<p>Una <b>IP fija</b> facilita encontrar un servidor en la misma dirección. Una IP automática puede cambiar cuando se renueva su asignación.</p></article>
+<article class="panel net"><p class="tag">Diagrama interactivo</p><h3>¿Puede asignarla DHCP?</h3><p>DHCP entrega una IP disponible y puede indicar la máscara, la puerta de enlace y el DNS. En clase usamos la interfaz <b>enp0s8</b> y el intervalo verde de <b>.100 a .200</b>.</p>
+<label for="host">Cambia el último número de la IP</label>
+<div class="scale" aria-hidden="true"><span style="flex:100"></span><span style="flex:101"></span><span style="flex:55"></span></div>
+<div class="row mono"><span>.0</span><span>.100</span><span>.200</span><span>.255</span></div>
+<input id="host" type="range" min="0" max="255" value="101"><output id="result" for="host"></output>
+<p>Prueba .0, .101 y .255. Observa qué cambia aunque la máscara siga igual.</p></article></div>
+<details open><summary>Terminal · Cómo darle instrucciones a Ubuntu</summary>
+<p>La terminal espera un comando. Si ves el símbolo <code>$</code> al inicio, escribe solo lo que viene después. <code>ip addr</code> muestra las direcciones de red.</p>
+<p><code>pwd</code> indica dónde estás. <code>ls</code> muestra el contenido. <code>mkdir aula</code> crea la carpeta y <code>cd aula</code> te lleva a ella.</p>
+<pre>sudo apt install apache2
+systemctl status apache2
+nano notas.txt</pre>
+<p><b>sudo</b> pide permisos elevados para ese comando. <b>apt</b> instala paquetes, <b>systemctl</b> revisa o controla servicios y <b>nano</b> edita texto. Si sudo pide tu contraseña, la terminal oculta lo que escribes.</p></details>
+<details><summary>Usuarios y permisos · ¿Quién puede entrar?</summary>
+<p>Creamos las cuentas de Ana, Luisa y Pedro con <code>sudo adduser</code> seguido del nombre. Para agrupar a Ana y Luisa usamos estos comandos.</p>
+<pre>sudo groupadd soporte
+sudo usermod -aG soporte ana
+sudo usermod -aG soporte luisa
+groups ana</pre>
+<p><code>-a</code> conserva los grupos que ya tenía la cuenta y <code>-G</code> indica los grupos adicionales. <code>groups ana</code> permite comprobar el resultado.</p>
+<p>Al ejecutar <code>ls -l</code>, el primer signo de <code>-rwxrwx---</code> indica un archivo normal. Lee el resto en tres bloques.</p>
+<div class="flow"><div><strong>Dueña · Ana</strong><code>rwx</code></div><span>·</span><div><strong>Grupo · soporte</strong><code>rwx</code></div><span>·</span><div><strong>Otros</strong><code>---</code></div></div>
+<p><b>r</b> permite leer, <b>w</b> escribir y <b>x</b> ejecutar un archivo o entrar en una carpeta. Si Pedro solo pertenece a «otros», aquí carece de permisos.</p></details>
+<details><summary>MariaDB · ¿Cómo se organizan los datos?</summary>
+<p>Una base de datos organiza información en tablas. En una tabla de alumnos, cada <b>fila</b> representa a una persona y cada <b>columna</b> guarda un dato, como el nombre.</p>
+<p><code>sudo apt install mariadb-server</code> instala el motor y <code>sudo mariadb</code> abre la consola SQL. Allí cada instrucción termina en <code>;</code>.</p>
+<pre>CREATE DATABASE aula;
+CREATE USER 'ana'@'localhost' IDENTIFIED BY 'TU_CLAVE_PRIVADA';
+GRANT ALL ON aula.* TO 'ana'@'localhost';</pre>
+<p>El ejemplo crea la base, crea una cuenta local de MariaDB y le concede permisos sobre <code>aula.*</code>. Sustituye el marcador por una contraseña privada. La cuenta de MariaDB es independiente de la cuenta Linux.</p></details></section>
+<section id="carrera" tabindex="-1"><div class="row"><p class="tag">Carrera de repaso</p><span id="score" class="stats"></span></div>
+<h2 id="question"></h2><progress id="progress" value="0" max="10" aria-label="Preguntas respondidas"></progress>
+<div class="track"><canvas id="road" width="1000" height="300" aria-label="Pista con dos carriles. El auto cambia de carril para esquivar errores y avanzar."></canvas></div>
+<div class="lanes"><button id="left"></button><button id="right"></button></div>
+<div role="status" id="feedback"></div><div class="row"><button id="next" hidden>Continuar →</button><button id="again" hidden>Practicar errores</button><button id="reset">Nueva carrera</button></div>
+</section></main>
+<footer class="row"><span>Kevin Alexis Patiño Muñoz · Sistemas Operativos</span><a href="https://eva.sudamericano.edu.ec/course/view.php?id=244&amp;section=10#tabs-tree-start">Presentación de la semana 10 ↗</a></footer>
+<script>
+const $=id=>document.getElementById(id);
+const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function address(){
+ const n=Number($('host').value);
+ let description='Es una dirección de equipo fuera del rango automático de clase.';
+ if(n===0) description='Identifica a toda la red /24. Se reserva para la red.';
+ else if(n===255) description='Es la dirección de difusión (broadcast) para todos los equipos de esta red.';
+ else if(n>=100 && n<=200) description='Está en el rango DHCP. Puede entregarse si está libre.';
+ $('result').textContent='192.168.10.'+n+' · '+description;
+}
+$('host').oninput=address;
+address();
+
+// Paisaje y pista en perspectiva con obstáculos de error y efecto de esquive.
+function paint(canvas, lane, distance, finish=false, state=null){
+ const ctx=canvas.getContext('2d'),w=canvas.width,h=canvas.height;
+ const rect=(x,y,width,height,color)=>{ctx.fillStyle=color;ctx.fillRect(x,y,width,height)};
+ function shape(color,points){
+  ctx.fillStyle=color;ctx.beginPath();
+  points.forEach(([x,y])=>ctx.lineTo(x,y));ctx.closePath();ctx.fill();
+ }
+ function roundRect(x,y,rw,rh,r,fill,stroke,lw=2){
+  ctx.beginPath();
+  ctx.moveTo(x+r,y);ctx.lineTo(x+rw-r,y);ctx.quadraticCurveTo(x+rw,y,x+rw,y+r);
+  ctx.lineTo(x+rw,y+rh-r);ctx.quadraticCurveTo(x+rw,y+rh,x+rw-r,y+rh);
+  ctx.lineTo(x+r,y+rh);ctx.quadraticCurveTo(x,y+rh,x,y+rh-r);
+  ctx.lineTo(x,y+r);ctx.quadraticCurveTo(x,y,x+r,y);ctx.closePath();
+  if(fill){ctx.fillStyle=fill;ctx.fill();}
+  if(stroke){ctx.lineWidth=lw;ctx.strokeStyle=stroke;ctx.stroke();}
+ }
+
+ ctx.save();
+ if(state && state.shake>0.01){
+  ctx.translate((Math.random()-.5)*14*state.shake,(Math.random()-.5)*9*state.shake);
+ }
+
+ const sky=ctx.createLinearGradient(0,0,0,h*.51);
+ sky.addColorStop(0,'#355092');sky.addColorStop(.63,'#ee7970');sky.addColorStop(1,'#ffc671');
+ rect(0,0,w,h,sky);
+ ctx.fillStyle='#ffe39c';ctx.beginPath();ctx.arc(w*.56,h*.32,h*.185,0,Math.PI*2);ctx.fill();
+ for(let i=0;i<5;i++)rect(w*.34,h*(.32+.035*i),w*.45,2+i,'#ff9874');
+ for(let j=0;j<2;j++){
+  const peaks=[[0,h]];
+  for(let i=0;i<=32;i++)peaks.push([i*w/32,h*(.47-(.04+.23*Math.abs(i/16-1))*(.62+.35*Math.sin(5*i+j*3))+.04*j)]);
+  shape(j?'#453964':'#765177',[...peaks,[w,h]]);
+ }
+
+ const horizon=h*.48;
+ rect(0,horizon,w,h,'#bf5a43');
+ const px=(r,z)=>w*(.5+r*(.045+.46*z));
+ const py=z=>horizon+z*(h-horizon);
+ function strip(a,b,c,d,color){
+  shape(color,[[px(a,c),py(c)],[px(b,c),py(c)],[px(b,d),py(d)],[px(a,d),py(d)]]);
+ }
+ strip(-1,1,0,1,'#263044');
+ for(const side of [-1,1]){
+  strip(side*.96,side,0,1,'#fff4db');
+  for(let i=0;i<11;i++){
+   const z=((i+distance%1)/11)**2;
+   strip(side*.96,side,z,Math.min(1,z+.09*z+.012),'#ed6947');
+   if(i%2===0){
+    const x=w*(.5+side*(.08+.52*z));
+    rect(x,horizon+(h-horizon)*z-h*.11*z,2+4*z,h*.11*z,'#ffde92');
+   }
+  }
+ }
+ for(let i=0;i<8;i++){
+  const z=((i+distance%1)/8)**2;
+  strip(-.014,.014,z,Math.min(1,z+.12*z+.012),'#fff4db');
+ }
+
+ if(finish){
+  for(let i=0;i<20;i++)for(let j=0;j<2;j++)strip(-1+i*.1,-.9+i*.1,.43+j*.075,.505+j*.075,(i+j)%2?'white':'#101422');
+ }
+
+ // Marcas luminosas en el asfalto bajo el auto.
+ if(state && state.phase!=='finish' && state.obsZ>=0.04 && state.obsZ<=1.15){
+  const z=state.obsZ,z0=Math.max(0.02,z-.06),z1=Math.min(1,z+.06);
+  if(state.phase==='idle'){
+   for(const r of [-.5,.5])strip(r-.34,r+.34,z0,z1,'rgba(131,230,219,0.16)');
+  }else{
+   const safeR=state.goodLane?.5:-.5;
+   strip(safeR-.38,safeR+.38,z0,z1,'rgba(72,235,168,0.28)');
+   strip(-safeR-.38,-safeR+.38,z0,z1,'rgba(255,75,65,0.28)');
+  }
+ }
+
+ function drawObstacles(){
+  if(!state || state.phase==='finish')return;
+  const z=state.obsZ;
+  if(z<0.05 || z>1.25)return;
+  const s=.18+1.05*z,cy=py(z);
+  const pulse=reducedMotion?1:.88+.12*Math.sin(performance.now()*.008);
+
+  if(state.phase==='idle'){
+   for(let idx=0;idx<2;idx++){
+    const cx=px(idx?0.48:-0.48,z),bw=112*s,bh=42*s;
+    ctx.save();ctx.translate(cx,cy-bh*.55);
+    ctx.globalAlpha=Math.min(1,z*3.5)*pulse;
+    roundRect(-bw/2,-bh/2,bw,bh,8*s,'rgba(18,37,58,0.9)','#83e6db',Math.max(1.5,2.5*s));
+    ctx.fillStyle='#ffe2a1';
+    ctx.font=`800 ${Math.max(10,Math.round(18*s))}px Consolas,monospace`;
+    ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillText(idx?'→ ?':'? ←',0,1);
+    ctx.restore();
+   }
+   return;
+  }
+
+  const safeR=state.goodLane?0.48:-0.48,errR=-safeR;
+
+  // Portal verde de camino libre.
+  {
+   const cx=px(safeR,z),bw=128*s,bh=44*s;
+   ctx.save();ctx.translate(cx,cy-bh*.45);
+   ctx.globalAlpha=z>0.95?Math.max(0,1-(z-0.95)*3.5):1;
+   roundRect(-bw/2,-bh/2,bw,bh,9*s,'rgba(17,114,105,0.9)','#6ee1c6',Math.max(2,3*s));
+   ctx.fillStyle='#d9fff1';
+   ctx.font=`800 ${Math.max(10,Math.round(17*s))}px "Segoe UI",sans-serif`;
+   ctx.textAlign='center';ctx.textBaseline='middle';
+   ctx.fillText('✓ AVANZA',0,1);
+   ctx.restore();
+  }
+
+  // Barrera roja de ERROR en el carril equivocado.
+  {
+   const cx=px(errR,z),bw=142*s,bh=66*s;
+   const wobble=(state.phase==='hit' && z>0.55 && !reducedMotion)?Math.sin(performance.now()*.08)*6*s:0;
+   ctx.save();ctx.translate(cx+wobble,cy-bh*.48);
+   ctx.globalAlpha=z>1.0?Math.max(0,1-(z-1.0)*4):1;
+   ctx.fillStyle='rgba(0,0,0,0.35)';
+   ctx.fillRect(-bw*.48,bh*.35,bw*.96,10*s);
+   roundRect(-bw/2,-bh/2,bw,bh,9*s,'#b3241c','#ff9a76',Math.max(2,3*s));
+   const stripeY=bh*.18,stripeH=bh*.26;
+   ctx.save();
+   ctx.beginPath();ctx.rect(-bw*.46,stripeY,bw*.92,stripeH);ctx.clip();
+   ctx.fillStyle='#ffbd4a';ctx.fillRect(-bw*.46,stripeY,bw*.92,stripeH);
+   ctx.fillStyle='#2a1215';
+   for(let k=-bw;k<bw;k+=22*s){
+    ctx.beginPath();
+    ctx.moveTo(k,stripeY);ctx.lineTo(k+11*s,stripeY);
+    ctx.lineTo(k+3*s,stripeY+stripeH);ctx.lineTo(k-8*s,stripeY+stripeH);
+    ctx.closePath();ctx.fill();
+   }
+   ctx.restore();
+   ctx.fillStyle='#fff4f2';
+   ctx.font=`900 ${Math.max(11,Math.round(20*s))}px Consolas,monospace`;
+   ctx.textAlign='center';ctx.textBaseline='middle';
+   ctx.fillText('⚠ ERROR',0,-bh*.12);
+   ctx.restore();
+  }
+ }
+
+ function drawCar(){
+  const bob=(state && !reducedMotion)?Math.sin(distance*13)*(state.speed>5?2.2:1.1):0;
+  const tilt=state?Math.max(-0.11,Math.min(0.11,state.steer*0.09)):0;
+  ctx.save();
+  ctx.translate(w*(.5+lane*.19),h*.81+bob);
+  ctx.rotate(tilt);
+  const scale=Math.min(h/300,w/580);
+  ctx.scale(scale,scale);
+
+  if(state && state.boost>0.05){
+   const fLen=18+32*state.boost*(reducedMotion?1:.75+.25*Math.sin(performance.now()*.06));
+   for(const ex of [-34,24]){
+    const grad=ctx.createLinearGradient(ex,14,ex,14+fLen);
+    grad.addColorStop(0,'#e8fffb');grad.addColorStop(.45,'#4ef2c2');grad.addColorStop(1,'rgba(78,242,194,0)');
+    ctx.fillStyle=grad;
+    ctx.beginPath();ctx.moveTo(ex,14);ctx.lineTo(ex+10,14);ctx.lineTo(ex+5,14+fLen);ctx.closePath();ctx.fill();
+   }
+  }
+
+  rect(-54,17,108,12,'#171a2d');
+  for(const x of [-49,29])rect(x,1,20,25,'#111725');
+  shape('#ffac36',[[-52,15],[-50,-9],[-35,-14],[-24,-34],[24,-34],[35,-14],[50,-9],[52,15]]);
+  shape('#25436b',[[-29,-14],[-21,-30],[21,-30],[29,-14]]);
+  rect(-49,-6,98,21,'#e75427');rect(-48,11,96,6,'#82312a');
+  const tailColor=(state && state.phase==='hit' && !reducedMotion && Math.sin(performance.now()*.02)>0)?'#ff3b30':'#ffe2a1';
+  rect(-43,-4,23,9,tailColor);rect(20,-4,23,9,tailColor);rect(-12,3,24,10,'#fff6ce');
+  rect(-45,-17,90,5,'#39243d');rect(-38,-14,5,8,'#39243d');rect(33,-14,5,8,'#39243d');
+  ctx.restore();
+ }
+
+ // Orden 3D: el obstáculo pasa delante cuando rebasa al auto.
+ if(!state || state.obsZ<0.64){drawObstacles();drawCar();}
+ else{drawCar();drawObstacles();}
+
+ if(state && state.particles.length){
+  for(const p of state.particles){
+   ctx.save();
+   ctx.globalAlpha=Math.max(0,p.life/p.maxLife);
+   ctx.fillStyle=p.color;
+   ctx.fillRect(p.x-p.size/2,p.y-p.size/2,p.size,p.size);
+   ctx.restore();
+  }
+ }
+
+ if(state && state.boost>0.08){
+  ctx.save();
+  ctx.strokeStyle=`rgba(131,230,219,${0.32*state.boost})`;
+  ctx.lineWidth=2;
+  for(let i=0;i<10;i++){
+   const side=i%2?-1:1,ang=(0.25+0.11*i)*side;
+   ctx.beginPath();
+   ctx.moveTo(w*.5+Math.sin(ang)*w*.22,horizon+Math.cos(ang)*12);
+   ctx.lineTo(w*.5+Math.sin(ang)*w*.56,horizon+Math.cos(ang)*h*.55);
+   ctx.stroke();
+  }
+  ctx.restore();
+ }
+
+ if(state && state.flash>0.01){
+  ctx.fillStyle=state.phase==='hit'?`rgba(255,65,54,${state.flash*.45})`:`rgba(92,240,180,${state.flash*.28})`;
+  ctx.fillRect(0,0,w,h);
+ }
+
+ if(state && state.bannerLife>0.01){
+  const alpha=Math.min(1,state.bannerLife*2.2),rise=(1-state.bannerLife)*22;
+  ctx.save();
+  ctx.globalAlpha=alpha;
+  ctx.translate(w*(.5+lane*.19),h*.48-rise);
+  roundRect(-115,-20,230,40,10,'rgba(18,37,58,0.92)',state.bannerColor,2.5);
+  ctx.fillStyle=state.bannerColor;
+  ctx.font='900 20px "Segoe UI",sans-serif';
+  ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.fillText(state.bannerText,0,1);
+  ctx.restore();
+ }
+
+ ctx.restore();
+}
+
+paint($('cover'),-.5,0);
+
+const bank=[
+ ['Cuando abres una página web, ¿quién envía la petición?','El cliente (navegador)','El servidor','Tu navegador actúa como cliente y solicita la página al servidor.'],
+ ['¿Qué servicio atiende y entrega páginas web en Ubuntu Server?','Apache','MariaDB','Apache responde a las peticiones web. MariaDB gestiona bases de datos.'],
+ ['¿Qué comando muestra la ruta de la carpeta donde estás ubicado?','pwd','mkdir','pwd te muestra tu ubicación actual. mkdir crea una carpeta nueva.'],
+ ['¿Qué comando muestra las direcciones IP del equipo?','ip addr','ls','ip addr lista las interfaces de red y sus direcciones IP. ls muestra archivos.'],
+ ['¿Con qué herramienta instalas el paquete de Apache en Ubuntu?','apt','nano','apt instala programas y paquetes. nano sirve para editar archivos de texto.'],
+ ['¿Qué comando revisa si el servicio Apache está funcionando?','systemctl','cd','Con systemctl status apache2 puedes comprobar si el servicio está activo.'],
+ ['¿Qué servicio traduce un nombre web (como example.org) a una dirección IP?','DNS','DHCP','DNS traduce nombres a direcciones IP. DHCP entrega la configuración de red.'],
+ ['¿Qué dato de red necesitas para salir hacia otras redes o Internet?','Gateway','Máscara','El Gateway (puerta de enlace) conecta tu red local con otras redes.'],
+ ['¿Qué máscara de subred equivale al prefijo /24?','255.255.255.0','255.255.0.0','En /24 los tres primeros bloques (24 bits) identifican la red: 255.255.255.0.'],
+ ['En 192.168.10.0/24, ¿qué dirección identifica a toda la red?','192.168.10.0','192.168.10.101','Con /24, la dirección terminada en .0 representa a toda la red, no a un equipo.'],
+ ['Si DHCP reparte del .100 al .200, ¿qué IP puede asignar a un equipo?','192.168.10.145','192.168.10.210','.145 está dentro del rango permitido (.100 a .200) y puede entregarse si está libre.'],
+ ['Al añadir un usuario al grupo "soporte", ¿qué opción conserva sus otros grupos?','usermod -aG','usermod -G','La opción -a (append) agrega el nuevo grupo sin borrar los que ya tenía.'],
+ ['En los permisos -rwxrwx---, ¿qué puede hacer el grupo de "otros"?','Nada (ninguno)','Solo leer','Los tres últimos caracteres (---) pertenecen a "otros": no tienen ningún permiso.'],
+ ['¿Qué permiso te permite entrar o abrir una carpeta?','x (ejecución)','w (escritura)','En carpetas, la x permite entrar y acceder a su contenido. La w permite modificarlo.'],
+ ['¿Qué sistema organiza la información en tablas con filas y columnas?','MariaDB','Apache','MariaDB es el gestor de bases de datos por tablas. Apache sirve páginas web.'],
+ ['¿Qué instrucción SQL otorga permisos a un usuario en MariaDB?','GRANT','CREATE DATABASE','GRANT concede privilegios sobre una base o tabla. CREATE DATABASE crea la base.'],
+ ['¿Qué comando antepones para ejecutar una acción como administrador?','sudo','nano','sudo ejecuta el comando con permisos elevados (normalmente como root).'],
+ ['¿Cuál es la dirección de difusión (broadcast) en la red 192.168.10.0/24?','192.168.10.255','192.168.10.1','En una red /24, la dirección .255 es el broadcast y envía datos a todos los equipos.']
+];
+
+const race={
+ phase:'idle',lane:0,steer:0,distance:0,speed:2.8,obsZ:0.20,
+ goodLane:0,chosenSide:0,resolveT:0,triggered:false,
+ boost:0,shake:0,flash:0,bannerText:'',bannerColor:'#73f5c0',bannerLife:0,
+ particles:[],lastTime:0
+};
+
+function spawnSparks(x,y,count,colors,spread=1){
+ if(reducedMotion)return;
+ for(let i=0;i<count;i++){
+  const ang=Math.random()*Math.PI*2,spd=(60+Math.random()*190)*spread;
+  const maxLife=0.35+Math.random()*0.45;
+  race.particles.push({
+   x,y,vx:Math.cos(ang)*spd,vy:Math.sin(ang)*spd-40,
+   size:4+Math.random()*5,color:colors[i%colors.length],life:maxLife,maxLife
+  });
+ }
+}
+
+function tick(now){
+ if(!race.lastTime)race.lastTime=now;
+ const dt=Math.min(0.05,(now-race.lastTime)/1000);
+ race.lastTime=now;
+
+ let targetLane=0;
+ if(race.phase==='idle'){
+  race.speed+=(2.8-race.speed)*Math.min(1,dt*4);
+  race.obsZ=0.20+Math.sin(now*0.004)*0.012;
+ }else if(race.phase==='dodge'){
+  race.resolveT=Math.min(1,race.resolveT+dt/0.92);
+  const t=race.resolveT;
+  targetLane=t<0.78?(race.chosenSide?1:-1):0;
+  race.obsZ=0.20+(0.65*t+0.35*t*t)*1.06;
+  if(race.obsZ>=0.58 && !race.triggered){
+   race.triggered=true;
+   race.boost=1.0;race.speed=10.5;race.flash=0.35;
+   race.bannerText='¡ESQUIVADO!';race.bannerColor='#73f5c0';race.bannerLife=1.0;
+   const road=$('road');
+   spawnSparks(road.width*(.5+race.lane*.19),road.height*.84,18,['#73f5c0','#ffe2a1','#83e6db'],1.2);
+  }
+  if(t>=1)race.speed+=(3.6-race.speed)*Math.min(1,dt*3);
+ }else if(race.phase==='hit'){
+  race.resolveT=Math.min(1,race.resolveT+dt/0.92);
+  const t=race.resolveT;
+  targetLane=race.chosenSide?1:-1;
+  if(t<0.42){
+   race.obsZ=0.20+(t/0.42)*0.40;
+  }else{
+   if(!race.triggered){
+    race.triggered=true;
+    race.shake=1.0;race.flash=0.6;race.speed=0.25;
+    race.bannerText='¡ERROR!';race.bannerColor='#ff7b72';race.bannerLife=1.0;
+    const road=$('road');
+    spawnSparks(road.width*(.5+race.lane*.19),road.height*.76,24,['#ff5c4d','#ffbd4a','#fff0c2'],1.5);
+   }
+   race.obsZ=0.60-Math.sin(Math.min(1,(t-0.42)/0.58)*Math.PI)*0.04;
+  }
+ }else if(race.phase==='finish'){
+  targetLane=0;
+  race.speed+=(1.2-race.speed)*Math.min(1,dt*2.5);
+ }
+
+ const prevLane=race.lane;
+ race.lane+=(targetLane-race.lane)*Math.min(1,dt*11);
+ race.steer=(race.lane-prevLane)/Math.max(0.001,dt)*0.18;
+ race.distance+=race.speed*dt;
+ race.boost=Math.max(0,race.boost-dt*1.15);
+ race.shake=Math.max(0,race.shake-dt*2.6);
+ race.flash=Math.max(0,race.flash-dt*2.0);
+ race.bannerLife=Math.max(0,race.bannerLife-dt*0.95);
+
+ for(let i=race.particles.length-1;i>=0;i--){
+  const p=race.particles[i];
+  p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=260*dt;p.life-=dt;
+  if(p.life<=0)race.particles.splice(i,1);
+ }
+
+ paint($('road'),race.lane,race.distance,race.phase==='finish',race);
+ requestAnimationFrame(tick);
+}
+
+let questions,index,points,streak,errors,correct,locked;
+function shuffle(items){
+ const copy=[...items];
+ for(let i=copy.length-1;i>0;i--){
+  const j=Math.floor(Math.random()*(i+1));
+  [copy[i],copy[j]]=[copy[j],copy[i]];
+ }
+ return copy;
+}
+function stats(){
+ $('score').textContent='Aciertos '+points+'/'+questions.length+' · Racha '+streak;
+}
+function start(list){
+ questions=list;index=points=streak=0;errors=[];
+ $('progress').max=list.length;
+ $('again').hidden=true;
+ show();
+}
+function show(){
+ locked=false;correct=Math.random()<.5?0:1;
+ const q=questions[index];
+ $('question').textContent=(index+1)+'. '+q[0];
+ $('progress').value=index;
+ $('next').hidden=true;
+ $('feedback').textContent='Elige el carril correcto con ← → o toca una respuesta para esquivar el error.';
+ ['left','right'].forEach((id,i)=>{
+  const b=$(id);b.disabled=false;b.className='';b.hidden=false;
+  b.textContent=(i?'→ ':'← ')+q[i===correct?1:2];
+ });
+ race.phase='idle';race.obsZ=0.20;race.boost=0;race.shake=0;race.flash=0;race.bannerLife=0;
+ if(reducedMotion){race.lane=0;paint($('road'),0,0,false,race);}
+ stats();
+}
+function choose(side){
+ if(locked||race.phase==='finish')return;
+ locked=true;
+ const good=side===correct;
+ if(good){points++;streak++;}else{streak=0;errors.push(questions[index]);}
+ const q=questions[index];
+ ['left','right'].forEach((id,i)=>{
+  $(id).disabled=true;
+  $(id).className=i===correct?'good':'bad';
+ });
+ $('feedback').textContent=(good?'¡Esquivado! Avanzas · ':'¡Chocaste con el error! Respuesta correcta: '+q[1]+'. ')+q[3];
+ $('progress').value=index+1;
+ $('next').textContent=index+1===questions.length?'Cruzar la meta':'Siguiente pregunta →';
+ $('next').hidden=false;stats();
+
+ race.phase=good?'dodge':'hit';
+ race.goodLane=correct;
+ race.chosenSide=side;
+ race.resolveT=0;
+ race.triggered=false;
+ race.obsZ=0.20;
+ const road=$('road');
+ spawnSparks(road.width*(.5+race.lane*.19),road.height*.85,8,['#ffde92','#fff4db'],0.9);
+
+ if(reducedMotion){
+  race.lane=side?1:-1;
+  race.obsZ=good?0.92:0.60;
+  race.boost=good?0.6:0;
+  race.bannerText=good?'¡ESQUIVADO!':'¡ERROR!';
+  race.bannerColor=good?'#73f5c0':'#ff7b72';
+  race.bannerLife=1;
+  paint($('road'),race.lane,race.distance,false,race);
+ }
+ $('next').focus({preventScroll:true});
+}
+$('left').onclick=()=>choose(0);$('right').onclick=()=>choose(1);
+$('next').onclick=()=>{
+ if(!locked||race.phase==='finish')return;
+ index++;
+ if(index<questions.length){show();$('carrera').focus({preventScroll:true});return;}
+ race.phase='finish';
+ race.bannerText=points===questions.length?'¡META PERFECTA!':'¡META!';
+ race.bannerColor='#ffe2a1';race.bannerLife=1.4;
+ if(points===questions.length){
+  const road=$('road');
+  spawnSparks(road.width*.5,road.height*.45,36,['#73f5c0','#ffbd61','#ff7b72','#83e6db'],1.8);
+ }
+ if(reducedMotion)paint($('road'),0,race.distance,true,race);
+ $('question').textContent='¡Meta! '+points+' de '+questions.length+' aciertos';
+ $('next').hidden=$('left').hidden=$('right').hidden=true;
+ $('again').hidden=!errors.length;
+ $('feedback').textContent=errors.length?'Repasa las preguntas que fallaste. En la siguiente vuelta cambiará el orden.':'¡Vuelta perfecta! Prueba otra selección de preguntas.';
+};
+$('again').onclick=()=>start(shuffle(errors));
+$('reset').onclick=()=>start(shuffle(bank).slice(0,10));
+document.addEventListener('keydown',event=>{
+ if(event.repeat||event.target.tagName==='INPUT'||event.altKey||event.ctrlKey||event.metaKey)return;
+ const rect=$('road').getBoundingClientRect();
+ if(rect.bottom<0||rect.top>innerHeight)return;
+ if(['ArrowLeft','ArrowRight'].includes(event.key)){
+  event.preventDefault();choose(event.key==='ArrowRight'?1:0);
+ }
+});
+start(shuffle(bank).slice(0,10));
+if(!reducedMotion)requestAnimationFrame(tick);
+</script></body></html>
