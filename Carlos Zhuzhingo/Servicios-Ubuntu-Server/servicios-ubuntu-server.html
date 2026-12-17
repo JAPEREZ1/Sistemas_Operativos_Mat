@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Servicios en Ubuntu Server · Guía interactiva</title>
+<meta name="description" content="Guía de terminal, red, permisos y servicios en Ubuntu Server, con diagramas y juegos de evaluación.">
+<style>
+:root{color-scheme:light;--ink:#22243c;--muted:#515671;--night:#20233e;--paper:#fff;--base:#f5f5fb;--line:#dcddec;--purple:#483978;--soft:#efecfb;--amber:#ffbc86;--good:#205b41;--bad:#8f332d;font:16px/1.55 "Segoe UI",system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--base);color:var(--ink)}a{color:var(--purple);text-underline-offset:.22em}button,select,input{font:inherit}button,select{min-height:2.7rem}button{cursor:pointer}a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #755dc0;outline-offset:3px}[hidden]{display:none!important}.wrap{width:min(1050px,calc(100% - 2rem));margin:auto}h1,h2,h3,p{margin-top:0}h2,h3{line-height:1.18}h2{font-size:clamp(1.8rem,4.4vw,2.85rem);letter-spacing:-.045em;margin-bottom:.55rem}h3{margin-bottom:.55rem}p:last-child{margin-bottom:0}.intro{max-width:68ch;color:var(--muted);margin-bottom:1.4rem}code{font-family:Consolas,monospace;overflow-wrap:anywhere}
+header{background:var(--night);color:var(--paper)}.top{display:flex;align-items:center;justify-content:space-between;gap:.6rem 1.4rem;flex-wrap:wrap;padding:1rem 0;border-bottom:1px solid #555674}.top strong{font-size:.92rem}.top nav{display:flex;gap:.65rem 1.15rem;flex-wrap:wrap}.top a{color:#fff;font-size:.93rem}.top a:focus-visible,.hero a:focus-visible{outline-color:var(--amber)}.hero{padding:clamp(2.8rem,7vw,5.5rem) 0;display:grid;grid-template-columns:1.35fr 1fr;align-items:end;gap:2rem}.hero h1{font-size:clamp(2.75rem,7vw,5.5rem);letter-spacing:-.075em;line-height:.99;margin:0;color:#fff;max-width:12ch}.hero h1 span{color:var(--amber)}.hero p{max-width:38ch;color:#f0eeff;font-size:1.08rem;margin:0 0 1rem}.hero a{color:var(--amber);font-weight:650}
+main{padding:2.8rem 0 3rem}main>section+section{margin-top:3.1rem}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.9rem}.panel,figure,article.game{margin:0;padding:1.15rem 1.25rem;background:var(--paper);border:1px solid var(--line);border-radius:.65rem}.panel{border-inline-start:4px solid #7765a5}.panel p,.panel dd,figcaption,.game>p{color:var(--muted)}.panel h3{font-size:1.1rem}.panel dl{margin:.6rem 0 0;display:grid;grid-template-columns:max-content 1fr;column-gap:.85rem;row-gap:.3rem}.panel dt{font-weight:700}.panel dd{margin:0}.example{margin-top:.85rem;padding:.8rem .9rem;background:var(--soft);border-radius:.35rem;color:var(--ink);overflow:auto}.example code{font-size:.9rem}.example p{margin:0}.example p+p{margin-top:.35rem}
+.figures{display:grid;gap:.85rem}figure .flow{list-style:none;padding:0;display:grid;gap:.65rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr));margin:.95rem 0}.flow li{background:var(--soft);border-top:3px solid #7765a5;padding:.65rem .75rem;border-radius:.38rem;min-width:0}.flow b,.flow span{display:block}.flow span{font-size:.93rem;color:var(--muted)}figcaption{font-size:.94rem}.table-wrap{overflow:auto;margin:.65rem 0}table{width:100%;border-collapse:collapse;text-align:left}th,td{padding:.55rem .7rem;border-bottom:1px solid var(--line)}th{background:var(--soft)}th code{font-weight:800}.figure-grid{align-items:start}
+.game h3{font-size:1.28rem}.game fieldset{border:0;margin:.75rem 0 0;padding:0;min-inline-size:0}.game legend{font-weight:750;margin-bottom:.45rem}.quiz-options{display:grid;gap:.5rem}.option{display:flex;align-items:baseline;gap:.6rem;padding:.5rem .65rem;background:#f6f4fc;border:1px solid var(--line);border-radius:.35rem;cursor:pointer}.option input{accent-color:var(--purple)}.option:has(input:checked){border-color:#7866ab;background:var(--soft)}.option.valid{border-color:#69917c}.option.invalid{border-color:#b46158}.buttons{display:flex;flex-wrap:wrap;gap:.55rem;margin-top:.85rem}.button{border:1px solid var(--purple);background:var(--purple);color:#fff;padding:.5rem .8rem;border-radius:.38rem;font-weight:700}.button.secondary{background:var(--paper);color:var(--purple)}.button:hover{filter:brightness(.92)}.button:disabled{opacity:.55;cursor:default}.feedback{margin:.8rem 0 0;padding:.55rem .7rem;background:var(--soft);border-inline-start:3px solid #7765a5;min-height:2.7rem}.feedback.good{color:var(--good);background:#ebf7ef;border-color:var(--good)}.feedback.bad{color:var(--bad);background:#fff0ed;border-color:var(--bad)}.progress{font-size:.92rem;font-weight:700}.match-row{display:grid;grid-template-columns:minmax(7rem,.45fr) minmax(0,1fr);align-items:center;gap:.5rem .7rem;padding:.45rem 0}.match-row select{width:100%;background:#f6f4fc;border:1px solid #aaa7bf;border-radius:.35rem;padding:.4rem;color:var(--ink)}.match-row output{grid-column:2;color:var(--muted);font-size:.88rem}.match-row output:empty{display:none}.source-note{font-size:.92rem;margin-top:.8rem}footer{border-top:1px solid var(--line);padding:1.2rem 0;color:var(--muted);font-size:.9rem}
+@media(max-width:740px){.hero,.grid{grid-template-columns:1fr}.hero{gap:1.05rem}.hero h1{max-width:14ch}}@media(max-width:410px){.match-row{grid-template-columns:1fr}.match-row output{grid-column:1}.panel dl{grid-template-columns:1fr}.panel dd+dt{margin-top:.35rem}}@media print{header{background:#fff;color:#000}.hero h1,.hero h1 span,.hero p,.hero a,.top a{color:#000}.hero{padding:1rem 0}.top nav,.buttons{display:none}}
+</style>
+</head>
+<body>
+<header id="inicio"><div class="wrap">
+  <div class="top"><strong>Sistemas Operativos</strong><nav aria-label="Secciones"><a href="#informacion">Información</a><a href="#diagramas">Diagramas</a><a href="#evaluacion">Evaluación</a></nav></div>
+  <div class="hero"><h1>Servicios en <span>Ubuntu Server</span></h1><div><p>Terminal, red, permisos y servicios.</p><a href="https://www.canva.com/design/DAHdtksLbEc/yaCqnrbyo3rartwCMYwjzA/view?embed">Presentación de Joaquín Pérez</a></div></div>
+</div></header>
+<main class="wrap">
+<section id="informacion" aria-labelledby="info-title">
+  <h2 id="info-title">Información esencial</h2>
+  <p class="intro">El cliente pide. El servidor responde.</p>
+  <div class="grid">
+    <div class="panel"><h3>Terminal</h3><dl>
+      <dt><code>ip addr</code></dt><dd>Ver IP</dd>
+      <dt><code>pwd</code> / <code>ls -l</code></dt><dd>Ruta / permisos</dd>
+      <dt><code>cd</code> / <code>mkdir</code></dt><dd>Entrar / crear carpeta</dd>
+      <dt><code>apt</code> / <code>nano</code></dt><dd>Paquetes / edición</dd>
+      <dt><code>systemctl</code></dt><dd>Gestionar servicios</dd>
+    </dl></div>
+    <div class="panel"><h3>Red</h3><dl>
+      <dt>IP y máscara</dt><dd>Dirección y red</dd>
+      <dt>Gateway</dt><dd>Salida a otras redes</dd>
+      <dt>DNS</dt><dd>Nombres a IP</dd>
+      <dt>DHCP</dt><dd>IP automática</dd>
+    </dl></div>
+    <div class="panel"><h3>Acceso</h3><dl>
+      <dt><code>sudo</code></dt><dd>Permisos de administrador</dd>
+      <dt><code>usermod -aG</code></dt><dd>Añade un grupo</dd>
+      <dt><code>rwx</code></dt><dd>Leer, escribir, ejecutar</dd>
+    </dl></div>
+    <div class="panel"><h3>Servicios y datos</h3><p><strong>En clase:</strong> Apache y MariaDB.</p><p><strong>En Biblioteca Aula:</strong> nginx, Flask y SQLite.</p><p class="source-note"><a href="https://github.com/JAPEREZ1/Sistemas_Operativos_Mat/pull/20">Ver despliegue</a></p></div>
+  </div>
+</section>
+<section id="diagramas" aria-labelledby="diagram-title">
+  <h2 id="diagram-title">Diagramas explicativos</h2>
+  <div class="figures">
+    <figure aria-labelledby="web-flow"><h3 id="web-flow">El recorrido de una petición web</h3><ol class="flow">
+      <li><b>Navegador</b><span>Pide el catálogo</span></li><li><b>nginx</b><span>Puerto 80</span></li><li><b>Gunicorn y Flask</b><span>127.0.0.1:8000</span></li><li><b>SQLite</b><span>Lee los libros</span></li>
+    </ol></figure>
+    <div class="grid figure-grid">
+      <figure aria-labelledby="dhcp-flow"><h3 id="dhcp-flow">Cómo se asigna una IP</h3><ol class="flow">
+        <li><b>Equipo</b><span>Pide una IP</span></li><li><b>DHCP</b><span>Asigna una libre</span></li><li><b>Equipo</b><span>Recibe IP, máscara, gateway y DNS</span></li>
+      </ol></figure>
+      <figure aria-labelledby="rwx-flow"><h3 id="rwx-flow">Cómo leer <code>rwxrwx---</code></h3><div class="table-wrap"><table><thead><tr><th>A quién aplica</th><th>Permisos</th></tr></thead><tbody><tr><td>Dueño</td><td><code>rwx</code></td></tr><tr><td>Grupo</td><td><code>rwx</code></td></tr><tr><td>Otros</td><td><code>---</code></td></tr></tbody></table></div><figcaption><code>r</code> leer · <code>w</code> escribir · <code>x</code> ejecutar o entrar</figcaption></figure>
+    </div>
+  </div>
+</section>
+<section id="evaluacion" aria-labelledby="eval-title">
+  <h2 id="eval-title">Juegos de evaluación</h2>
+  <div class="grid">
+    <article class="game"><h3>Diagnóstico del servidor</h3>
+      <p class="progress" id="progress"></p>
+      <form id="quiz"><fieldset id="question-box"><legend id="question" tabindex="-1"></legend><div class="quiz-options" id="answers"></div></fieldset>
+      <p class="feedback" id="quiz-feedback" role="status">Selecciona una respuesta.</p>
+      <div class="buttons"><button class="button" id="grade" type="submit" disabled>Comprobar</button><button class="button" id="next" type="button" hidden>Siguiente</button><button class="button secondary" id="reset-quiz" type="button">Reiniciar diagnóstico</button></div></form>
+    </article>
+    <article class="game"><h3>Empareja comando y función</h3>
+      <form id="matching"><div id="matches"></div><p class="feedback" id="match-feedback" role="status">Completa las cinco parejas.</p><div class="buttons"><button class="button" id="match-check" type="submit" disabled>Calificar parejas</button><button class="button secondary" id="reset-matches" type="button">Reiniciar parejas</button></div></form>
+    </article>
+  </div>
+  <noscript><p>Activa JavaScript para utilizar los juegos.</p></noscript>
+</section>
+</main>
+<footer><div class="wrap">Servicios en Ubuntu Server · Guía de estudio y práctica</div></footer>
+<script>
+"use strict";
+const el = (id) => document.getElementById(id);
+function feedback(target, text, state = "") {
+  target.textContent = text;
+  target.className = state ? "feedback " + state : "feedback";
+}
+const cases = [
+  ["¿Cómo ves la IP?", ["$ ip addr", "ip addr", "sudo $"], 1, "El $ es parte del indicador de la terminal."],
+  ["¿Qué asigna la IP automáticamente?", ["DHCP", "DNS", "Apache"], 0, "DHCP entrega la configuración de red."],
+  ["La IP responde. El nombre falla. ¿Qué revisas?", ["Permisos", "nano", "DNS"], 2, "DNS traduce nombres a IP."],
+  ["¿Cómo agregas a Ana al grupo soporte?", ["sudo usermod -aG soporte ana", "sudo usermod -G soporte ana", "groups ana"], 0, "-a conserva los otros grupos."],
+  ["Con rwxrwx---, ¿quién tiene los tres permisos?", ["Solo el dueño", "Dueño y grupo", "Todos"], 1, "Dueño y grupo tienen rwx."],
+  ["Ana solo trabaja en aula. ¿Qué acceso necesita?", ["Sin cuenta", "Todas las bases", "Permisos sobre aula"], 2, "Dale permisos sobre la base que usa."],
+  ["Biblioteca Aula devuelve 502. ¿Qué revisas?", ["Gunicorn y la unidad biblioteca", "El título del libro", "La máscara"], 0, "Comprueba si nginx puede llegar a Gunicorn."]
+];
+let index = 0;
+let score = 0;
+let graded = false;
+function showCase() {
+  graded = false;
+  const [question, options] = cases[index];
+  el("question-box").hidden = false;
+  el("progress").textContent = "Caso " + (index + 1) + " de " + cases.length;
+  el("question").textContent = question;
+  el("grade").hidden = false;
+  el("grade").disabled = true;
+  el("next").hidden = true;
+  el("answers").replaceChildren();
+  for (const [choice, text] of options.entries()) {
+    const label = document.createElement("label");
+    const radio = document.createElement("input");
+    label.className = "option";
+    radio.type = "radio";
+    radio.name = "answer";
+    radio.value = String(choice);
+    radio.addEventListener("change", () => { el("grade").disabled = false; });
+    label.append(radio, document.createTextNode(text));
+    el("answers").append(label);
+  }
+  feedback(el("quiz-feedback"), "Selecciona una respuesta.");
+}
+el("quiz").addEventListener("submit", (event) => {
+  event.preventDefault();
+  const selected = el("answers").querySelector("input:checked");
+  if (!selected || graded) return;
+  graded = true;
+  const [, , correct, explanation] = cases[index];
+  const right = Number(selected.value) === correct;
+  if (right) score++;
+  for (const input of el("answers").querySelectorAll("input")) {
+    input.disabled = true;
+    if (Number(input.value) === correct) input.parentElement.classList.add("valid");
+  }
+  if (!right) selected.parentElement.classList.add("invalid");
+  feedback(el("quiz-feedback"), (right ? "Correcto. " : "Respuesta incorrecta. ") + explanation, right ? "good" : "bad");
+  el("grade").hidden = true;
+  el("next").textContent = index + 1 === cases.length ? "Ver resultado" : "Siguiente";
+  el("next").hidden = false;
+  el("next").focus();
+});
+el("next").addEventListener("click", () => {
+  if (!graded) return;
+  index++;
+  if (index < cases.length) {
+    showCase();
+    el("question").focus();
+    return;
+  }
+  graded = false;
+  el("question-box").hidden = true;
+  el("next").hidden = true;
+  el("progress").textContent = "Evaluación finalizada";
+  feedback(el("quiz-feedback"), "Acertaste " + score + " de " + cases.length + " casos.", "good");
+  el("reset-quiz").focus();
+});
+el("reset-quiz").addEventListener("click", () => {
+  index = 0;
+  score = 0;
+  showCase();
+  el("question").focus();
+});
+const commands = [
+  ["pwd", "Mostrar la carpeta actual"],
+  ["ls -l", "Ver dueño, grupo y permisos"],
+  ["apt", "Gestionar paquetes"],
+  ["systemctl", "Gestionar servicios"],
+  ["nano", "Editar archivos de texto"]
+];
+const functions = [3, 4, 0, 2, 1];
+function appendOption(select, text, value) {
+  const option = document.createElement("option");
+  option.textContent = text;
+  option.value = value;
+  select.append(option);
+}
+function showMatches() {
+  const rows = el("matches");
+  rows.replaceChildren();
+  for (const [index, [command]] of commands.entries()) {
+    const row = document.createElement("div");
+    const label = document.createElement("label");
+    const select = document.createElement("select");
+    const note = document.createElement("output");
+    row.className = "match-row";
+    label.htmlFor = "command-" + index;
+    label.textContent = command;
+    select.id = label.htmlFor;
+    select.setAttribute("aria-describedby", "note-" + index);
+    note.id = "note-" + index;
+    appendOption(select, "Escoge una función", "");
+    for (const option of functions) appendOption(select, commands[option][1], String(option));
+    row.append(label, select, note);
+    rows.append(row);
+  }
+  el("match-check").disabled = true;
+  feedback(el("match-feedback"), "Completa las cinco parejas.");
+}
+el("matches").addEventListener("change", () => {
+  el("match-check").disabled = Array.from(el("matches").querySelectorAll("select")).some((item) => item.value === "");
+  for (const note of el("matches").querySelectorAll("output")) note.textContent = "";
+  feedback(el("match-feedback"), "Puedes calificar cuando termines.");
+});
+el("matching").addEventListener("submit", (event) => {
+  event.preventDefault();
+  if (el("match-check").disabled) return;
+  let total = 0;
+  for (const [index, select] of Array.from(el("matches").querySelectorAll("select")).entries()) {
+    const correct = Number(select.value) === index;
+    if (correct) total++;
+    el("note-" + index).textContent = correct ? "Correcto." : "Respuesta: " + commands[index][1] + ".";
+  }
+  feedback(el("match-feedback"), "Acertaste " + total + " de " + commands.length + " parejas.", total === commands.length ? "good" : "bad");
+});
+el("reset-matches").addEventListener("click", () => {
+  showMatches();
+  el("matches").querySelector("select").focus();
+});
+showCase();
+showMatches();
+</script>
+</body>
+</html>
