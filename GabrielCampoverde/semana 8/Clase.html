@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#111b27">
+<title>Biblioteca en Ubuntu · Presentación</title>
+<style>
+:root{color-scheme:dark;--paper:#111b27;--surface:#192737;--surface2:#223348;--ink:#fff7e8;--muted:#bac9d9;--mint:#a9f0cf;--amber:#ffd68b;--border:#42566b;font-family:system-ui,sans-serif}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);display:flex;flex-direction:column;min-height:100svh}
+button{font:inherit;cursor:pointer}
+[hidden]{display:none!important}
+h1,h2,h3,p,figure,ol{margin:0}
+a{color:var(--mint);text-underline-offset:.18em}
+a,button,input{-webkit-tap-highlight-color:transparent}
+button:focus-visible,a:focus-visible{outline:3px solid var(--amber);outline-offset:4px}
+.wrap{width:min(1360px,calc(100% - clamp(32px,9vw,150px)));margin-inline:auto}
+.header{border-bottom:1px solid var(--border);background:#14202e}
+.head-inner{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.7rem 0;min-height:58px}
+.brand{font-weight:800;letter-spacing:.03em}
+.brand span{color:var(--mint)}
+.utility,.secondary{background:var(--surface);border:1px solid var(--border);color:var(--ink);border-radius:.55rem;padding:.55rem .85rem;font-weight:700;white-space:nowrap}
+main{display:flex;flex:auto;align-items:center}
+.slide{width:100%;padding:clamp(1.2rem,3.5vw,3.2rem) 0}
+.kicker{font-size:clamp(.85rem,1.3vw,1.12rem);font-weight:850;letter-spacing:.13em;text-transform:uppercase;color:var(--mint);margin-bottom:.7rem}
+h1,h2{font-family:Georgia,serif;font-weight:700;line-height:.97;letter-spacing:-.055em;text-wrap:balance}
+h1{font-size:clamp(3.3rem,9.4vw,9.25rem)}
+h2{font-size:clamp(2.5rem,6.5vw,6rem)}
+h3{font-size:clamp(1.2rem,2.6vw,2.4rem);line-height:1.14}
+.lede{font-size:clamp(1.05rem,2.3vw,2rem);line-height:1.35;color:var(--muted);max-width:36em;margin-top:.9rem}
+.intro-grid{display:grid;grid-template-columns:1.25fr .75fr;align-items:end;gap:clamp(1rem,5vw,5rem)}
+h1 span{color:var(--amber)}
+.summary-card{position:relative;overflow:hidden;padding:clamp(1rem,2.5vw,2rem);background:var(--mint);color:#142e2a;border-radius:1rem}
+.summary-card::before{content:"";position:absolute;width:12rem;height:12rem;right:-8rem;top:-8rem;border-radius:100%;border:1px solid #42745e;box-shadow:0 0 0 15px #a9f0cf,0 0 0 16px #548973,0 0 0 30px #a9f0cf,0 0 0 31px #548973;pointer-events:none}
+.summary-card h3{margin-bottom:.65rem}
+.summary-card p{font-size:clamp(1rem,1.7vw,1.35rem);line-height:1.4;margin:.45rem 0}
+.summary-card .tag{font-weight:800;color:#285746;text-transform:uppercase;letter-spacing:.08em;font-size:.8rem}
+.summary-card hr{border:0;border-top:1px solid #52836c;margin:.85rem 0}
+.summary-card code{font-size:clamp(.84rem,1.5vw,1.15rem)}
+.summary-card a{color:#153e33}
+code{font-family:ui-monospace,Consolas,monospace}
+figure{margin-top:clamp(1rem,3vw,2.4rem)}
+.flow{list-style:none;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr) auto) minmax(0,1fr);align-items:center;gap:clamp(.35rem,1.15vw,.9rem)}
+.node{background:var(--surface);border:1px solid var(--border);padding:clamp(.75rem,1.75vw,1.55rem);border-radius:.9rem;display:grid;align-content:center;gap:.2rem;min-height:clamp(6rem,14vw,10rem)}
+.node strong{font-size:clamp(1rem,2.15vw,1.8rem);line-height:1.12}
+.node span,.node p{color:var(--muted);font-size:clamp(.88rem,1.4vw,1.3rem);line-height:1.25}
+.node i{color:var(--mint);font-size:clamp(1.25rem,2.5vw,2rem);line-height:1.1;font-style:normal;margin-bottom:.35rem}
+.edge{color:var(--mint);font-size:clamp(1rem,2.2vw,2.2rem);font-weight:850;text-align:center}
+figure figcaption{color:var(--muted);font-size:clamp(.95rem,1.65vw,1.4rem);margin-top:.8rem;line-height:1.38}
+figure figcaption strong{color:var(--amber)}
+.lanes{display:grid;gap:.7rem}
+.lane{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:.75rem;align-items:center}
+.lane .node{min-height:clamp(4rem,8vw,7rem)}
+.lane:first-child .node:last-child{border-color:#76b89e}
+.lane:last-child .node:last-child{border-color:#caac79}
+.game{margin-top:1.2rem;background:var(--surface);border:1px solid var(--border);border-radius:1rem;padding:clamp(1rem,2.5vw,1.9rem)}
+.game-context{font-weight:800;color:var(--mint);margin-bottom:.45rem}
+.prompt{font-size:clamp(1.3rem,2.8vw,2.45rem)}
+.answers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.65rem;margin-top:1rem}
+.answer{display:flex;align-items:center;gap:.55rem;text-align:left;min-height:3.3rem;padding:.65rem .75rem;background:var(--surface2);border:1px solid var(--border);border-radius:.65rem;color:var(--ink);font-size:clamp(.93rem,1.5vw,1.24rem);font-weight:700}
+.answer .letter{flex:none;border:1px solid #72859a;border-radius:.35rem;padding:.1rem .4rem;color:var(--mint)}
+.answer:hover:enabled{border-color:var(--mint)}
+.answer.is-correct{background:#19463e;border-color:var(--mint)}
+.answer.is-wrong{background:#50313b;border-color:#ffc0bc}
+.answer:disabled{cursor:default}
+.response{display:flex;align-items:center;justify-content:space-between;gap:.8rem;margin-top:.85rem}
+.feedback{color:var(--muted);font-size:clamp(1rem,1.55vw,1.3rem);line-height:1.3}
+.score{font:700 clamp(2.2rem,5.5vw,4.5rem)/1 Georgia,serif;color:var(--mint);margin:.6rem 0}
+.primary{background:var(--mint);color:#132e28;border:1px solid var(--mint);border-radius:.55rem;padding:.55rem .85rem;font-weight:800}
+.primary:hover,.secondary:hover,.utility:hover{filter:brightness(1.16)}
+.nav-shell{border-top:1px solid var(--border);background:#14202e}
+.nav{display:grid;grid-template-columns:1fr minmax(4.5rem,1fr) 1fr;align-items:center;gap:.65rem;padding:.7rem 0;min-height:58px}
+.nav .secondary:first-child{justify-self:start}.nav .secondary:last-child{justify-self:end}
+.nav button:disabled{opacity:.47;cursor:default}
+.indicator{display:flex;align-items:center;justify-content:center;gap:.65rem;color:var(--muted);white-space:nowrap}
+progress{width:min(9vw,5rem);height:.45rem;accent-color:var(--mint)}
+kbd{background:var(--surface2);border:1px solid var(--border);border-radius:.25rem;padding:.05rem .25rem}
+@media(max-width:850px){.intro-grid{grid-template-columns:1fr;align-items:start}.summary-card{max-width:34rem}
+.slide{padding:1.65rem 0}h1{font-size:clamp(3.25rem,12vw,7rem)}}
+@media(max-width:650px){.flow{grid-template-columns:1fr}.flow .edge{line-height:.8;transform:rotate(90deg)}.node{min-height:auto;gap:.1rem}.node i{display:none}
+.lane{gap:.35rem}.answers{grid-template-columns:1fr}.response{align-items:start;flex-direction:column}.nav .secondary{padding-inline:.55rem}.nav progress{display:none}
+.brand{font-size:.84rem}.utility{font-size:.85rem}.header{position:static}.nav-shell{position:sticky;bottom:0;z-index:2}}
+@media(max-height:650px) and (min-width:851px){.slide{padding:1.15rem 0}h1{font-size:clamp(3rem,7.5vw,7rem)}h2{font-size:clamp(2.2rem,5vw,4.4rem)}.lede{font-size:clamp(1rem,1.8vw,1.6rem)}figure{margin-top:1rem}.node{min-height:5rem;padding:.75rem}.game{margin-top:.8rem}}
+@media print{body{display:block;color:#172c29;background:white}.header,.nav-shell{display:none}.slide[hidden]{display:block!important}.slide{break-after:page}.slide:last-child{break-after:auto}.node,.game,.summary-card{color:#172c29;background:white}.kicker,.node span,.node p,.lede,figure figcaption{color:#314b46}.edge,h1 span,figure figcaption strong{color:#1f6350}}
+</style>
+</head>
+<body>
+<header class="header"><div class="wrap head-inner">
+  <p class="brand"><span aria-hidden="true">▰</span> &nbsp; Práctica de despliegue</p>
+  <button type="button" class="utility" id="fullscreen">Pantalla completa</button>
+</div></header>
+<main class="wrap">
+  <section class="slide" id="inicio" aria-labelledby="titulo-inicio">
+    <div class="intro-grid">
+      <div><p class="kicker">Ubuntu Server · 3 minutos</p>
+      <h1 id="titulo-inicio" tabindex="-1">Biblioteca<br><span>en Ubuntu</span></h1>
+      <p class="lede">Un catálogo público que guarda libros y autores en SQLite.</p></div>
+      <aside class="summary-card" aria-label="El alcance y la prueba">
+        <p class="tag">Dos tablas relacionadas</p>
+        <h3>Autores → Libros</h3>
+        <p>Cada libro tiene un autor. El administrador inicia sesión para crearlo, editarlo o eliminarlo.</p>
+        <hr>
+        <p class="tag">Prueba desde nginx</p>
+        <p><code>/api/health</code> → <code>200 {"ok":true}</code></p>
+      </aside>
+    </div>
+  </section>
+  <section class="slide" id="peticion" aria-labelledby="titulo-peticion" hidden>
+    <p class="kicker">La ruta de una petición</p>
+    <h2 id="titulo-peticion" tabindex="-1">Del navegador a los datos</h2>
+    <figure aria-labelledby="flujo-caption">
+      <ol class="flow" aria-label="Orden de la petición">
+        <li class="node"><i aria-hidden="true">▣</i><strong>Navegador</strong><span>IP de la VM</span></li>
+        <li class="edge" aria-hidden="true">→</li>
+        <li class="node"><i aria-hidden="true">⇄</i><strong>nginx</strong><span>HTTP · puerto 80</span></li>
+        <li class="edge" aria-hidden="true">→</li>
+        <li class="node"><i aria-hidden="true">⌘</i><strong>Gunicorn + Flask</strong><span>Local · puerto 8000</span></li>
+        <li class="edge" aria-hidden="true">→</li>
+        <li class="node"><i aria-hidden="true">▤</i><strong>SQLite</strong><span>Autores y libros</span></li>
+      </ol>
+      <figcaption id="flujo-caption"><strong>UFW permite 22 y 80.</strong> SSH entra por 22. nginx recibe HTTP y reenvía la petición al servicio local.</figcaption>
+    </figure>
+  </section>
+  <section class="slide" id="datos" aria-labelledby="titulo-datos" hidden>
+    <p class="kicker">Reinicio, permisos y respaldo</p>
+    <h2 id="titulo-datos" tabindex="-1">Cómo quedan guardados</h2>
+    <figure aria-labelledby="datos-caption">
+      <div class="lanes">
+        <div class="lane"><div class="node"><strong>systemd</strong><span>Inicia Gunicorn al arrancar</span></div><div class="edge" aria-hidden="true">→</div><div class="node"><strong>Flask usa <code>DATA_DIR</code></strong><span>Lee <code>data.db</code> en una carpeta con permisos <code>700</code>.</span></div></div>
+        <div class="lane"><div class="node"><strong>cron · 02:30 UTC</strong><span>Ejecuta el respaldo diario</span></div><div class="edge" aria-hidden="true">→</div><div class="node"><strong>Copia de SQLite</strong><span>Respaldo verificado de <strong style="font:inherit;color:var(--ink)">16 KiB</strong></span></div></div>
+      </div>
+      <figcaption id="datos-caption"><strong>Credenciales privadas.</strong> La contraseña y la clave de sesión se cargan desde variables de entorno.</figcaption>
+    </figure>
+  </section>
+  <section class="slide" id="juego" aria-labelledby="titulo-juego" hidden>
+    <p class="kicker">Juego de cierre</p>
+    <h2 id="titulo-juego" tabindex="-1">¿Quién se encarga?</h2>
+    <div class="game">
+      <div id="question-round">
+        <p class="game-context" id="round-number"></p>
+        <h3 class="prompt" id="prompt" tabindex="-1"></h3>
+        <div class="answers" id="answers" aria-labelledby="prompt"></div>
+        <div class="response"><p class="feedback" id="feedback" aria-live="polite"></p>
+        <button type="button" class="primary" id="continue-game" hidden>Siguiente pregunta</button></div>
+      </div>
+      <div id="game-result" hidden>
+        <h3>Puntaje de la clase</h3><p class="score" id="score" tabindex="-1"></p>
+        <button type="button" class="primary" id="restart-game">Jugar de nuevo</button>
+      </div>
+    </div>
+  </section>
+</main>
+<footer class="nav-shell"><nav class="nav wrap" aria-label="Navegación de diapositivas">
+  <button type="button" class="secondary" id="previous" aria-label="Diapositiva anterior">← Anterior</button>
+  <div class="indicator"><progress id="progress" max="4" value="1" aria-label="Avance"></progress><span id="place" aria-live="polite">1 / 4</span></div>
+  <button type="button" class="secondary" id="next" aria-label="Diapositiva siguiente">Siguiente →</button>
+</nav></footer>
+<script>
+'use strict';
+const slides = Array.from(document.querySelectorAll('.slide'));
+const previous = document.getElementById('previous');
+const next = document.getElementById('next');
+const full = document.getElementById('fullscreen');
+let current = 0;
+
+function goTo(requested, focus = false) {
+  current = Math.max(0, Math.min(requested, slides.length - 1));
+  slides.forEach((slide, index) => { slide.hidden = index !== current; });
+  previous.disabled = current === 0;
+  next.disabled = current === slides.length - 1;
+  document.getElementById('progress').value = current + 1;
+  document.getElementById('place').textContent = (current + 1) + ' / ' + slides.length;
+  if (focus) {
+    slides[current].querySelector('h1, h2').focus({preventScroll:true});
+    window.scrollTo(0, 0);
+  }
+}
+previous.addEventListener('click', () => goTo(current - 1, true));
+next.addEventListener('click', () => goTo(current + 1, true));
+document.addEventListener('keydown', event => {
+  if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+  const positions = {ArrowLeft: current - 1, ArrowRight: current + 1, Home: 0, End: slides.length - 1};
+  if (!Object.hasOwn(positions, event.key)) return;
+  event.preventDefault();
+  goTo(positions[event.key], true);
+});
+if (!document.fullscreenEnabled) full.hidden = true;
+full.addEventListener('click', async () => {
+  try {
+    if (document.fullscreenElement) await document.exitFullscreen();
+    else await document.documentElement.requestFullscreen();
+  } catch (_) {
+    full.textContent = 'Usá F11 para ampliar';
+  }
+});
+document.addEventListener('fullscreenchange', () => {
+  full.textContent = document.fullscreenElement ? 'Salir de pantalla completa' : 'Pantalla completa';
+});
+goTo(0);
+
+const game = [
+  {prompt:'El navegador llega por HTTP. ¿Qué componente lo recibe primero?',
+   choices:['SQLite', 'nginx', 'cron'], correct:1, why:'nginx recibe HTTP por el puerto 80 y pasa la petición a Gunicorn.'},
+  {prompt:'Se reinicia Ubuntu. ¿Qué componente vuelve a iniciar Gunicorn?',
+   choices:['UFW', 'systemd', 'SQLite'], correct:1, why:'La unidad de systemd inicia Gunicorn cuando arranca Ubuntu.'},
+  {prompt:'Son las 02:30 UTC. ¿Qué componente programa la copia de la base?',
+   choices:['Gunicorn', 'nginx', 'cron'], correct:2, why:'cron ejecuta el script que crea el respaldo de SQLite a la hora programada.'}
+];
+const prompt = document.getElementById('prompt');
+const answers = document.getElementById('answers');
+const feedback = document.getElementById('feedback');
+const advance = document.getElementById('continue-game');
+const questionRound = document.getElementById('question-round');
+const gameResult = document.getElementById('game-result');
+const score = document.getElementById('score');
+let round = 0;
+let correct = 0;
+
+function showQuestion(focus = false) {
+  const question = game[round];
+  questionRound.hidden = false;
+  gameResult.hidden = true;
+  document.getElementById('round-number').textContent = 'Pregunta ' + (round + 1) + ' de ' + game.length;
+  prompt.textContent = question.prompt;
+  feedback.textContent = '';
+  advance.hidden = true;
+  answers.replaceChildren();
+  question.choices.forEach((choice, index) => {
+    const button = document.createElement('button');
+    const letter = document.createElement('span');
+    letter.className = 'letter';
+    letter.setAttribute('aria-hidden','true');
+    letter.textContent = String.fromCharCode(65 + index);
+    button.type = 'button';
+    button.className = 'answer';
+    button.dataset.choice = index;
+    button.append(letter, choice);
+    button.addEventListener('click', () => {
+      const success = index === question.correct;
+      if (success) correct++;
+      for (const option of answers.children) option.disabled = true;
+      answers.children[question.correct].classList.add('is-correct');
+      if (!success) button.classList.add('is-wrong');
+      feedback.textContent = (success ? 'Correcto. ' : 'Guardá esta pista. ') + question.why;
+      advance.hidden = false;
+      advance.textContent = round === game.length - 1 ? 'Ver puntaje' : 'Siguiente pregunta';
+      advance.focus({preventScroll:true});
+    });
+    answers.append(button);
+  });
+  if (focus) prompt.focus({preventScroll:true});
+}
+
+advance.addEventListener('click', () => {
+  round++;
+  if (round < game.length) {
+    showQuestion(true);
+    return;
+  }
+  questionRound.hidden = true;
+  gameResult.hidden = false;
+  score.textContent = correct + ' de ' + game.length;
+  score.focus();
+});
+document.getElementById('restart-game').addEventListener('click', () => {
+  round = 0;
+  correct = 0;
+  showQuestion(true);
+});
+showQuestion();
+</script>
+</body>
+</html>
