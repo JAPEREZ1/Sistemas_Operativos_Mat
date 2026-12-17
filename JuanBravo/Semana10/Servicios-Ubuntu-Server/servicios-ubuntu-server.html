@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Servicios en Ubuntu Server · Guía interactiva con juegos</title>
+<style>
+  :root{
+    --bg:#0d1117; --bg2:#131a24; --card:#18212e; --card2:#202b3b; --line:#2c3a4f;
+    --ink:#e8edf5; --mute:#98a6bb; --azul:#5eb1ff; --naranja:#ff8a3d; --verde:#40d39c; --rojo:#ff6161; --amarillo:#ffd36a; --violeta:#b38cff; --ubuntu:#e95420;
+    --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink);line-height:1.6}
+  a{color:var(--azul)}
+  code,pre,.mono{font-family:var(--mono)}
+  code{background:var(--card2);padding:.08rem .35rem;border-radius:5px;font-size:.9em}
+  pre{background:#080b10;border:1px solid var(--line);border-radius:10px;padding:.9rem 1rem;overflow-x:auto;font-size:.86rem;margin:.6rem 0}
+  button{font:inherit;cursor:pointer;border:0;border-radius:9px;padding:.55rem 1.1rem;background:var(--ubuntu);color:#fff;font-weight:650}
+  button.sec{background:var(--card2);color:var(--ink);border:1px solid var(--line);font-weight:500}
+  button:disabled{opacity:.45;cursor:default}
+  .ok{color:var(--verde)} .bad{color:var(--rojo)} .mute{color:var(--mute)} .am{color:var(--amarillo)} .az{color:var(--azul)} .na{color:var(--naranja)} .vi{color:var(--violeta)}
+  .p{color:var(--verde)} /* prompt */
+
+  /* Portada */
+  .hero{min-height:90vh;display:grid;place-items:center;text-align:center;padding:3rem 1.2rem;position:relative;overflow:hidden;
+        background:radial-gradient(ellipse at 15% 15%,#3a1608 0,transparent 55%),radial-gradient(ellipse at 85% 85%,#0f2d40 0,transparent 50%),var(--bg)}
+  .hero h1{font-size:clamp(2.1rem,6vw,3.8rem);line-height:1.08;margin:.6rem 0}
+  .hero h1 span{background:linear-gradient(90deg,var(--ubuntu),var(--amarillo));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero p{color:var(--mute);max-width:660px;margin:0 auto 1.4rem;font-size:1.1rem}
+  .tag{display:inline-block;border:1px solid var(--line);background:var(--card);color:var(--naranja);border-radius:999px;padding:.2rem .8rem;font-size:.85rem}
+  .termhero{max-width:560px;margin:1.6rem auto;text-align:left;background:#080b10;border:1px solid var(--line);border-radius:12px;overflow:hidden;box-shadow:0 14px 50px rgba(0,0,0,.5)}
+  .termhero .bar{background:#1b2230;padding:.4rem .7rem;display:flex;gap:.35rem;align-items:center}
+  .termhero .bar i{width:11px;height:11px;border-radius:50%;display:inline-block}
+  .termhero .bar span{margin-left:.5rem;color:var(--mute);font-size:.8rem;font-family:var(--mono)}
+  .termhero pre{border:0;margin:0;min-height:150px;font-size:.92rem}
+  .cursor{display:inline-block;width:.55em;background:var(--ink);animation:parp 1s steps(1) infinite}
+  @keyframes parp{50%{opacity:0}}
+
+  nav.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:.35rem;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;height:52px;padding:0 .9rem;background:rgba(13,17,23,.93);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+  nav.top a{white-space:nowrap;color:var(--ink);text-decoration:none;font-size:.86rem;padding:.3rem .7rem;border-radius:8px;background:var(--card)}
+  nav.top a:hover{background:var(--card2)}
+  nav.top a.juego{background:var(--ubuntu);color:#fff;font-weight:650}
+
+  main{max-width:1020px;margin:0 auto;padding:0 1.2rem 4rem}
+  section{padding:3rem 0 1rem;scroll-margin-top:56px}
+  h2{font-size:clamp(1.5rem,3vw,2rem);margin:0 0 .3rem}
+  h2 small{display:block;font-size:.82rem;color:var(--naranja);font-weight:600;letter-spacing:.08em;text-transform:uppercase}
+  h3{margin:1.4rem 0 .4rem}
+  .lead{color:var(--mute);max-width:780px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1rem;margin-top:1rem}
+  .grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem;margin-top:1rem}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:1.1rem 1.2rem}
+  .card h3{margin-top:0;font-size:1.08rem}
+  .card .ico{font-size:1.7rem}
+  .clave{border-left:4px solid var(--amarillo);background:linear-gradient(90deg,#2b2614,var(--card));border-radius:10px;padding:.9rem 1.1rem;margin:1rem 0}
+  .clave b{color:var(--amarillo)}
+  .alerta{border-left:4px solid var(--rojo);background:linear-gradient(90deg,#2e1515,var(--card));border-radius:10px;padding:.9rem 1.1rem;margin:1rem 0}
+  table{width:100%;border-collapse:collapse;margin:.8rem 0;font-size:.92rem}
+  th,td{border-bottom:1px solid var(--line);padding:.45rem .6rem;text-align:left}
+  th{color:var(--mute);font-weight:600}
+  .cmd{display:flex;gap:.8rem;align-items:baseline;flex-wrap:wrap;background:#080b10;border:1px solid var(--line);border-radius:10px;padding:.55rem .9rem;margin:.45rem 0}
+  .cmd code{background:none;padding:0;font-size:.95rem}
+  .cmd span{color:var(--mute);font-size:.9rem}
+
+  /* diagramas */
+  .diag{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:.8rem;overflow-x:auto}
+  .diag svg{width:100%;min-width:600px;height:auto;display:block}
+  .btns{display:flex;gap:.4rem;flex-wrap:wrap;margin:.6rem 0}
+  .btns button.on{outline:2px solid var(--amarillo)}
+  .info{min-height:2.8rem;margin-top:.6rem;background:var(--card2);border-radius:10px;padding:.6rem .9rem;font-size:.93rem}
+
+  /* arbol */
+  .arbol{font-family:var(--mono);font-size:.95rem;line-height:1.9}
+  .arbol .nodo{cursor:pointer;padding:.05rem .4rem;border-radius:6px}
+  .arbol .nodo:hover{background:var(--card2)}
+  .arbol .nodo.aqui{background:#123326;color:var(--verde);outline:1px solid #1f6b4c}
+  .arbol .nuevo{animation:aparece .5s}
+  @keyframes aparece{from{opacity:0;transform:translateX(-10px)}to{opacity:1;transform:none}}
+  .split{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+  .split>*,.bd>*,.grid>*,.grid3>*{min-width:0}
+  @media (max-width:700px){.split{grid-template-columns:1fr}}
+
+  /* rwx */
+  .rwx{display:flex;gap:.4rem;flex-wrap:wrap;align-items:flex-end;justify-content:center;margin:.6rem 0}
+  .rwx .grp{display:flex;flex-direction:column;align-items:center;gap:.25rem}
+  .rwx .grp > div{display:flex;gap:.25rem}
+  .rwx .grp small{font-size:.78rem;color:var(--mute)}
+  .rwx button{width:46px;height:52px;padding:0;font-family:var(--mono);font-size:1.3rem;background:#16202d;color:var(--mute);border:1px solid var(--line)}
+  .rwx button.on.r{background:#16314d;color:var(--azul);border-color:var(--azul)}
+  .rwx button.on.w{background:#3d2514;color:var(--naranja);border-color:var(--naranja)}
+  .rwx button.on.x{background:#123326;color:var(--verde);border-color:var(--verde)}
+  .rwx .tipo{font-family:var(--mono);font-size:1.3rem;color:var(--mute);padding:0 .3rem 0 0;height:52px;display:flex;align-items:center}
+  .lsl{font-family:var(--mono);text-align:center;font-size:1.05rem;margin:.4rem 0}
+  .quien td:not(:first-child){text-align:center;font-size:1.1rem}
+
+  /* grupos */
+  .grupos{display:flex;gap:1rem;flex-wrap:wrap;align-items:center;justify-content:center;margin:.8rem 0}
+  .circulo{border:2px dashed var(--violeta);border-radius:50%;width:230px;height:230px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.4rem;background:#221a36}
+  .circulo b{color:var(--violeta)}
+  .persona{background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:.25rem .8rem;font-size:.95rem;transition:all .3s}
+  .fuera{display:flex;flex-direction:column;align-items:center;gap:.4rem}
+
+  /* dhcp */
+  .dhcp{display:grid;grid-template-columns:auto 1fr;gap:1rem;align-items:center}
+  .recep{background:#3a1608;border:1px solid var(--ubuntu);border-radius:14px;padding:1rem;text-align:center;min-width:170px}
+  .recep .big{font-size:2.4rem}
+  .pcs{display:flex;gap:.6rem;flex-wrap:wrap}
+  .pc{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:.5rem .7rem;font-size:.85rem;min-width:120px;animation:aparece .4s}
+  .pc b{display:block;font-family:var(--mono);color:var(--verde)}
+  @media (max-width:600px){.dhcp{grid-template-columns:1fr}}
+
+  /* lineas anotadas */
+  .anotado{font-family:var(--mono);font-size:.9rem;background:#080b10;border:1px solid var(--line);border-radius:10px;padding:.6rem;overflow-x:auto}
+  .anotado .ln{padding:.25rem .5rem;border-radius:6px;cursor:pointer;white-space:pre}
+  .anotado .ln:hover,.anotado .ln.sel{background:#1b2a3d}
+  .anotado .com{color:var(--mute)}
+
+  /* tabla bd */
+  .bd{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1rem;align-items:start}
+  .pasos{counter-reset:p}
+  .paso{background:#080b10;border:1px solid var(--line);border-radius:10px;padding:.55rem .8rem;margin:.4rem 0;opacity:.35;transition:opacity .3s}
+  .paso.hecho{opacity:1;border-color:#1f6b4c}
+  .paso code{background:none;padding:0}
+  .paso small{display:block;color:var(--mute)}
+  .tabla-bd td,.tabla-bd th{font-family:var(--mono);font-size:.85rem}
+
+  /* glosario */
+  .flip{perspective:800px;height:120px;cursor:pointer}
+  .flip .in{position:relative;width:100%;height:100%;transition:transform .5s;transform-style:preserve-3d}
+  .flip.v .in{transform:rotateY(180deg)}
+  .flip .cara{position:absolute;inset:0;backface-visibility:hidden;border-radius:12px;display:flex;align-items:center;justify-content:center;text-align:center;padding:.8rem;border:1px solid var(--line)}
+  .flip .f1{background:var(--card);font-size:1.35rem;font-weight:700;font-family:var(--mono)}
+  .flip .f2{background:#3a1608;transform:rotateY(180deg);font-size:.98rem}
+
+  /* juegos */
+  .marcador{position:sticky;top:58px;z-index:10;display:flex;gap:.6rem;flex-wrap:wrap;align-items:center;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:.55rem .9rem;margin:1rem 0;font-size:.92rem}
+  .marcador b{font-family:var(--mono)}
+  .juego{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:1.2rem;margin:1rem 0;scroll-margin-top:120px}
+  .juego h3{margin-top:0}
+  .progreso{height:6px;background:var(--card2);border-radius:99px;overflow:hidden;margin:.4rem 0 .8rem}
+  .progreso div{height:100%;background:linear-gradient(90deg,var(--ubuntu),var(--amarillo));width:0;transition:width .3s}
+  .mision{background:#2b2614;border:1px solid #5c4d1c;border-radius:10px;padding:.6rem .9rem;margin:.4rem 0}
+  .terminal{background:#080b10;border:1px solid var(--line);border-radius:10px;font-family:var(--mono);font-size:.9rem;overflow:hidden}
+  .terminal .salida{padding:.7rem .9rem;height:230px;overflow-y:auto;white-space:pre-wrap}
+  .terminal form{display:flex;border-top:1px solid var(--line);align-items:center;padding:.35rem .9rem}
+  .terminal form span{color:var(--verde);white-space:nowrap}
+  .terminal input{flex:1;background:transparent;border:0;color:var(--ink);font:inherit;outline:none;padding:.35rem .4rem}
+  .opciones{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:.5rem;margin:.6rem 0}
+  .opciones button{background:var(--card2);color:var(--ink);border:1px solid var(--line);font-weight:500;text-align:left}
+  .opciones button:hover:not(:disabled){border-color:var(--ubuntu)}
+  .opciones button.bien{background:#123326;border-color:var(--verde);color:var(--verde);opacity:1}
+  .opciones button.mal{background:#3a1717;border-color:var(--rojo);color:var(--rojo);opacity:1}
+  .feedback{border-radius:10px;padding:.55rem .85rem;margin:.5rem 0;font-size:.95rem;display:none}
+  .feedback.si{display:block;background:#123326;border:1px solid #1f6b4c}
+  .feedback.no{display:block;background:#3a1717;border:1px solid #7a2a2a}
+  .feedback.pista{display:block;background:#2b2614;border:1px solid #5c4d1c}
+  .escena{font-family:var(--mono);text-align:center;font-size:1.15rem;background:#080b10;border:1px solid var(--line);border-radius:10px;padding:.7rem;margin:.6rem 0}
+  .pregunta{font-size:1.1rem;margin:.6rem 0}
+  .resultado{text-align:center;padding:1.4rem;background:linear-gradient(135deg,#3a1608,#0f2d40);border-radius:16px;margin-top:1rem;display:none}
+  .resultado .nota{font-size:3.2rem;font-weight:800;font-family:var(--mono)}
+  footer{text-align:center;color:var(--mute);font-size:.85rem;padding:2rem 1rem;border-top:1px solid var(--line)}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div>
+    <span class="tag">Sistemas Operativos · Semana 10</span>
+    <h1>Servicios en <span>Ubuntu Server</span></h1>
+    <p>Un servidor no tiene ventanas ni mouse: se le habla por la terminal y se le instalan servicios para que atienda a otros. Aquí está lo esencial de la clase, con diagramas y juegos para evaluarte.</p>
+    <div class="termhero">
+      <div class="bar"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i><span>juan@servidor: ~</span></div>
+      <pre id="heroTerm"></pre>
+    </div>
+    <p><button onclick="location.hash='#cliente'">Empezar</button> <button class="sec" onclick="location.hash='#juegos'">Ir directo a los juegos</button></p>
+  </div>
+</header>
+
+<nav class="top">
+  <a href="#cliente">1 · Cliente y servidor</a>
+  <a href="#terminal">2 · Terminal y carpetas</a>
+  <a href="#sudo">3 · sudo y herramientas</a>
+  <a href="#red">4 · Red</a>
+  <a href="#usuarios">5 · Usuarios y grupos</a>
+  <a href="#permisos">6 · Permisos rwx</a>
+  <a href="#bd">7 · MariaDB</a>
+  <a href="#dhcp">8 · DHCP</a>
+  <a href="#glosario">9 · Glosario</a>
+  <a href="#juegos" class="juego">🎮 Evaluación</a>
+</nav>
+
+<main>
+
+<!-- 1 CLIENTE SERVIDOR -->
+<section id="cliente">
+  <h2><small>Info necesaria</small>Servidor y cliente: como un restaurante</h2>
+  <p class="lead">El <b>cliente</b> es el comensal: hace un pedido. El <b>servidor</b> es la cocina: recibe el pedido y lo atiende. Lo que entrega es un <b>servicio</b>. Un mismo Ubuntu Server puede tener varias "cocinas" a la vez.</p>
+  <div class="diag">
+    <svg viewBox="0 0 900 260" role="img" aria-label="Cliente pide, servidor responde con un servicio">
+      <rect x="30" y="70" width="190" height="120" rx="16" fill="#16314d" stroke="#2a5f94"/>
+      <text x="125" y="115" text-anchor="middle" font-size="34">🧑‍💻</text>
+      <text x="125" y="150" text-anchor="middle" fill="#5eb1ff" font-weight="700" font-size="16">CLIENTE</text>
+      <text x="125" y="172" text-anchor="middle" fill="#98a6bb" font-size="13">el comensal pide</text>
+      <rect x="680" y="70" width="190" height="120" rx="16" fill="#3a1608" stroke="#e95420"/>
+      <text x="775" y="115" text-anchor="middle" font-size="34">🐧</text>
+      <text x="775" y="150" text-anchor="middle" fill="#ff8a3d" font-weight="700" font-size="16">SERVIDOR</text>
+      <text x="775" y="172" text-anchor="middle" fill="#98a6bb" font-size="13">la cocina atiende</text>
+      <line x1="220" y1="110" x2="680" y2="110" stroke="#5eb1ff" stroke-width="2" stroke-dasharray="6 6"/>
+      <line x1="680" y1="155" x2="220" y2="155" stroke="#40d39c" stroke-width="2" stroke-dasharray="6 6"/>
+      <text x="450" y="100" text-anchor="middle" fill="#5eb1ff" font-size="13" id="txPide">petición →</text>
+      <text x="450" y="178" text-anchor="middle" fill="#40d39c" font-size="13" id="txResp">← servicio</text>
+      <circle id="bolaIda" r="9" fill="#5eb1ff" cx="220" cy="110" opacity="0"/>
+      <circle id="bolaVuelta" r="9" fill="#40d39c" cx="680" cy="155" opacity="0"/>
+      <text x="450" y="235" text-anchor="middle" fill="#ffd36a" font-size="15" id="txServ">Elige un servicio abajo 👇</text>
+    </svg>
+    <div class="btns" style="justify-content:center">
+      <button class="sec" data-s="web">🌐 Pedir una página web</button>
+      <button class="sec" data-s="bd">🗄️ Guardar un dato</button>
+      <button class="sec" data-s="ip">📶 Pedir una IP</button>
+    </div>
+  </div>
+  <div class="grid3">
+    <div class="card"><div class="ico">🌐</div><h3>Web · Apache</h3><p>Sirve páginas web. El navegador del cliente pide <code>http://IP-del-servidor</code> y Apache responde con la página.</p></div>
+    <div class="card"><div class="ico">🗄️</div><h3>Datos · MariaDB</h3><p>Guarda la información ordenada en tablas. La página web le pide datos y MariaDB se los entrega.</p></div>
+    <div class="card"><div class="ico">📶</div><h3>IP · DHCP</h3><p>Reparte direcciones IP a los equipos que se conectan, como el recepcionista de un hotel.</p></div>
+  </div>
+</section>
+
+<!-- 2 TERMINAL Y CARPETAS -->
+<section id="terminal">
+  <h2><small>Info necesaria</small>La terminal: cómo le hablamos</h2>
+  <p class="lead">No hay ventanas ni mouse. Escribimos una orden, presionamos Enter y el servidor responde. El símbolo <code>$</code> <b>no se escribe</b>: solo indica que la terminal está lista y espera.</p>
+  <pre><span class="p">juan@servidor:~$</span> ip addr          <span class="mute">← la orden que escribimos</span>
+2: enp0s8: &lt;BROADCAST,MULTICAST,UP&gt;
+    inet 192.168.10.5/24 ...     <span class="mute">← la respuesta: las direcciones de red</span>
+<span class="p">juan@servidor:~$</span> <span class="cursor">&nbsp;</span>               <span class="mute">← "estoy listo" para la siguiente</span></pre>
+
+  <h3>Moverse por carpetas, como caminar por una casa</h3>
+  <p class="lead">Saber dónde estás, mirar lo que hay, entrar a otro cuarto y construir uno nuevo. Toca una carpeta del árbol para "entrar" con <code>cd</code>, o crea una nueva.</p>
+  <div class="split">
+    <div class="card">
+      <div class="arbol" id="arbol"></div>
+      <div class="btns"><button class="sec" id="btnPwd">pwd</button><button class="sec" id="btnLs">ls</button><button class="sec" id="btnMk">mkdir proyectos</button></div>
+    </div>
+    <div>
+      <pre id="arbolTerm" style="min-height:170px;margin-top:0"></pre>
+      <div class="cmd"><code>$ pwd</code><span>¿Dónde estoy?</span></div>
+      <div class="cmd"><code>$ ls</code><span>¿Qué hay aquí?</span></div>
+      <div class="cmd"><code>$ cd /ruta</code><span>Entrar a una carpeta (<code>cd ..</code> sube una)</span></div>
+      <div class="cmd"><code>$ mkdir nombre</code><span>Crear una carpeta</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- 3 SUDO Y HERRAMIENTAS -->
+<section id="sudo">
+  <h2><small>Info necesaria</small>sudo: el permiso del jefe</h2>
+  <p class="lead"><b>root</b> tiene todas las llaves del servidor. Por seguridad trabajamos como usuario normal y pedimos permiso <b>solo cuando hace falta</b>, poniendo <code>sudo</code> delante de la orden.</p>
+  <div class="split">
+    <pre><span class="p">juan@servidor:~$</span> apt install apache2
+<span class="bad">E: Could not open lock file ... - open (13: Permission denied)</span>
+<span class="bad">E: ... are you root?</span>   <span class="mute">← sin permiso</span>
+
+<span class="p">juan@servidor:~$</span> sudo apt install apache2
+[sudo] password for juan: <span class="mute">          ← no se ven asteriscos</span>
+Leyendo lista de paquetes... Hecho     <span class="ok">← ahora sí</span></pre>
+    <div class="clave" style="margin:0"><b>Dos cosas que confunden la primera vez:</b><br>1) Al escribir la contraseña de <code>sudo</code> no aparece nada, ni asteriscos. Es normal: escribe y presiona Enter.<br>2) Si ves <code>Permission denied</code>, casi siempre faltó el <code>sudo</code>.</div>
+  </div>
+
+  <h3>Tres herramientas que usaremos siempre</h3>
+  <div class="grid3">
+    <div class="card"><div class="ico">📦</div><h3><code>apt</code> instala programas</h3>
+      <div class="cmd"><code>sudo apt update</code><span>actualiza la lista</span></div>
+      <div class="cmd"><code>sudo apt install apache2</code><span>instala</span></div></div>
+    <div class="card"><div class="ico">🔌</div><h3><code>systemctl</code> maneja servicios</h3>
+      <div class="cmd"><code>systemctl status apache2</code><span>¿está encendido?</span></div>
+      <div class="cmd"><code>sudo systemctl restart apache2</code><span>reinicia</span></div>
+      <div class="cmd"><code>sudo systemctl enable apache2</code><span>arranca solo al prender</span></div></div>
+    <div class="card"><div class="ico">📝</div><h3><code>nano</code> edita archivos</h3>
+      <div class="cmd"><code>sudo nano /etc/archivo</code><span>abre el archivo</span></div>
+      <p class="mute" style="margin:.4rem 0 0"><b>Ctrl+O</b> guarda, <b>Enter</b> confirma y <b>Ctrl+X</b> sale.</p></div>
+  </div>
+</section>
+
+<!-- 4 RED -->
+<section id="red">
+  <h2><small>Diagrama explicativo</small>Red: la dirección de una casa</h2>
+  <p class="lead">Para que los clientes encuentren al servidor, este necesita sus datos de red. La clase lo compara con un barrio. Toca cada elemento del dibujo.</p>
+  <div class="diag">
+    <svg viewBox="0 0 900 330" role="img" aria-label="Barrio 192.168.10.0/24 con casas, puerta de salida y agenda DNS">
+      <rect x="20" y="40" width="640" height="270" rx="22" fill="#11263b" stroke="#2a5f94" stroke-dasharray="7 5" class="hot" data-k="mask"/>
+      <text x="40" y="70" fill="#5eb1ff" font-family="monospace" font-size="15" font-weight="700">Barrio 192.168.10.0 · máscara 255.255.255.0 (/24)</text>
+      <g class="hot" data-k="ip"><rect x="60" y="110" width="140" height="110" rx="12" fill="#3a1608" stroke="#e95420"/><text x="130" y="155" text-anchor="middle" font-size="34">🐧</text><text x="130" y="185" text-anchor="middle" fill="#ff8a3d" font-family="monospace" font-size="14">.10.5</text><text x="130" y="205" text-anchor="middle" fill="#98a6bb" font-size="12">servidor (IP fija)</text></g>
+      <g class="hot" data-k="ip2"><rect x="230" y="110" width="120" height="110" rx="12" fill="#16314d" stroke="#2a5f94"/><text x="290" y="155" text-anchor="middle" font-size="30">💻</text><text x="290" y="185" text-anchor="middle" fill="#5eb1ff" font-family="monospace" font-size="14">.10.101</text><text x="290" y="205" text-anchor="middle" fill="#98a6bb" font-size="12">PC (por DHCP)</text></g>
+      <g class="hot" data-k="ip2"><rect x="380" y="110" width="120" height="110" rx="12" fill="#16314d" stroke="#2a5f94"/><text x="440" y="155" text-anchor="middle" font-size="30">💻</text><text x="440" y="185" text-anchor="middle" fill="#5eb1ff" font-family="monospace" font-size="14">.10.102</text><text x="440" y="205" text-anchor="middle" fill="#98a6bb" font-size="12">PC (por DHCP)</text></g>
+      <g class="hot" data-k="gw"><rect x="600" y="140" width="120" height="70" rx="10" fill="#123326" stroke="#40d39c"/><text x="660" y="172" text-anchor="middle" font-size="22">🚪</text><text x="660" y="198" text-anchor="middle" fill="#40d39c" font-family="monospace" font-size="13">.10.1 gateway</text></g>
+      <line x1="720" y1="175" x2="800" y2="175" stroke="#40d39c" stroke-width="2"/>
+      <text x="840" y="182" text-anchor="middle" font-size="28">🌐</text>
+      <g class="hot" data-k="dns"><rect x="700" y="240" width="180" height="62" rx="10" fill="#2d1f45" stroke="#b38cff"/><text x="790" y="266" text-anchor="middle" fill="#b38cff" font-size="14">📒 DNS</text><text x="790" y="288" text-anchor="middle" fill="#98a6bb" font-family="monospace" font-size="11">google.com → 142.250…</text></g>
+    </svg>
+    <div class="info" id="redInfo">👆 Toca una casa, la puerta, la agenda o el borde del barrio.</div>
+  </div>
+  <table>
+    <tr><th>Dato</th><th>En el barrio</th><th>Ejemplo de la clase</th></tr>
+    <tr><td><b>IP</b></td><td>Número de la casa</td><td class="mono">192.168.10.5</td></tr>
+    <tr><td><b>Máscara</b></td><td>Tamaño del barrio</td><td class="mono">255.255.255.0 = /24</td></tr>
+    <tr><td><b>Gateway</b></td><td>Puerta de salida</td><td class="mono">192.168.10.1</td></tr>
+    <tr><td><b>DNS</b></td><td>Agenda de nombres</td><td class="mono">8.8.8.8</td></tr>
+  </table>
+
+  <h3>IP fija o IP automática</h3>
+  <div class="grid">
+    <div class="card"><div class="ico">🏪</div><h3>IP fija: no cambia</h3><p>Como un <b>local comercial</b>: siempre está en la misma dirección, así los clientes lo encuentran. Es la opción habitual para un <b>servidor</b>.</p></div>
+    <div class="card"><div class="ico">🏨</div><h3>IP automática: la entrega DHCP</h3><p>Como un <b>hotel</b>: te asignan cualquier habitación libre y puede cambiar la próxima vez. Es lo normal para las PCs de los usuarios.</p></div>
+  </div>
+</section>
+
+<!-- 5 USUARIOS Y GRUPOS -->
+<section id="usuarios">
+  <h2><small>Diagrama explicativo</small>Usuarios y grupos: Ana, Luisa, Pedro y soporte</h2>
+  <p class="lead">Cada persona tiene su cuenta y los grupos sirven para dar permisos a varias personas a la vez. En el ejemplo de la clase, Ana y Luisa forman el grupo <b>soporte</b> y Pedro queda fuera.</p>
+  <div class="split">
+    <div>
+      <pre><span class="p">$</span> sudo adduser ana        <span class="mute"># crea la cuenta y</span>
+<span class="p">$</span> sudo adduser luisa      <span class="mute"># pide su contraseña</span>
+<span class="p">$</span> sudo adduser pedro
+
+<span class="p">$</span> sudo groupadd soporte             <span class="mute"># crea el grupo</span>
+<span class="p">$</span> sudo usermod -aG soporte ana      <span class="mute"># agrega a Ana</span>
+<span class="p">$</span> sudo usermod -aG soporte luisa    <span class="mute"># agrega a Luisa</span>
+
+<span class="p">$</span> groups ana                        <span class="mute"># comprueba</span>
+ana : ana soporte</pre>
+      <table>
+        <tr><th>Parte</th><th>Significa</th></tr>
+        <tr><td class="mono">usermod</td><td>modificar usuario</td></tr>
+        <tr><td class="mono">-a</td><td><b>añadir</b>, sin borrar lo que ya tiene</td></tr>
+        <tr><td class="mono">-G</td><td>grupo adicional</td></tr>
+      </table>
+    </div>
+    <div class="card">
+      <div class="grupos">
+        <div class="circulo" id="circulo"><b>👥 soporte</b><span class="persona" id="pAna">👩 Ana</span><span class="persona" id="pLuisa">👩 Luisa</span></div>
+        <div class="fuera"><span class="mute" style="font-size:.85rem">fuera del grupo</span><span class="persona">👨 Pedro</span></div>
+      </div>
+      <p style="margin:.4rem 0">Ana ya estaba en el grupo <code>sudo</code>. ¿Qué pasa si la agregamos a un grupo nuevo, <code>web</code>?</p>
+      <div class="btns"><button class="sec" id="btnConA">usermod -aG web ana</button><button class="sec" id="btnSinA">usermod -G web ana (sin -a)</button></div>
+      <pre id="gruposTerm" style="min-height:60px"><span class="p">$</span> groups ana
+ana : ana sudo soporte</pre>
+    </div>
+  </div>
+  <div class="alerta"><b class="bad">Ojo:</b> sin la <code>-a</code>, <code>usermod -G</code> <b>reemplaza</b> la lista de grupos. Ana podría perder <code>sudo</code> y <code>soporte</code> de un solo golpe.</div>
+</section>
+
+<!-- 6 PERMISOS -->
+<section id="permisos">
+  <h2><small>Diagrama explicativo</small>Cómo leer los permisos: rwx</h2>
+  <p class="lead">Con <code>ls -l</code> cada archivo muestra 10 caracteres. El primero es el tipo (<code>-</code> archivo, <code>d</code> carpeta). Los otros 9 son tres grupos de <b>rwx</b>: para el dueño, para el grupo y para los demás. Enciende y apaga las letras y mira quién puede hacer qué.</p>
+  <div class="card">
+    <div class="rwx" id="rwx"></div>
+    <div class="lsl" id="lsl"></div>
+    <table class="quien">
+      <tr><th></th><th>📖 leer (r)</th><th>✏️ escribir (w)</th><th>🚪 entrar / ejecutar (x)</th></tr>
+      <tr><td>👩 Ana <span class="mute">(dueña)</span></td><td id="q00"></td><td id="q01"></td><td id="q02"></td></tr>
+      <tr><td>👩 Luisa <span class="mute">(grupo soporte)</span></td><td id="q10"></td><td id="q11"></td><td id="q12"></td></tr>
+      <tr><td>👨 Pedro <span class="mute">(otros)</span></td><td id="q20"></td><td id="q21"></td><td id="q22"></td></tr>
+    </table>
+    <p class="mute" style="margin:0">En número cada grupo suma r=4, w=2, x=1. Ahora mismo es <b class="am mono" id="octal"></b>, o sea <code id="chmod"></code>.</p>
+  </div>
+  <div class="clave"><b>El ejemplo de la clase:</b> <code>-rwxrwx--- ana soporte</code>. Ana y todo el grupo soporte (Luisa) pueden leer, escribir y entrar. Pedro, que es "otros", no puede nada.</div>
+</section>
+
+<!-- 7 MARIADB -->
+<section id="bd">
+  <h2><small>Info necesaria + diagrama</small>Base de datos: un archivador digital</h2>
+  <p class="lead">Guarda información ordenada en <b>tablas</b> de filas y columnas, para que muchas personas busquen y guarden rápido. <b>MariaDB</b> es quien administra ese archivador.</p>
+  <div class="diag">
+    <svg viewBox="0 0 900 150" role="img" aria-label="Página web pide a MariaDB que guarda los datos en tablas">
+      <rect x="40" y="35" width="210" height="80" rx="12" fill="#1f5bb8"/><text x="145" y="82" text-anchor="middle" fill="#fff" font-weight="700" font-size="17">🌐 Página web</text>
+      <rect x="345" y="35" width="210" height="80" rx="12" fill="#0b1018" stroke="#2c3a4f"/><text x="450" y="72" text-anchor="middle" fill="#fff" font-weight="700" font-size="17">🗄️ MariaDB</text><text x="450" y="95" text-anchor="middle" fill="#98a6bb" font-size="13">el archivador</text>
+      <rect x="650" y="35" width="210" height="80" rx="12" fill="#5fd3a8"/><text x="755" y="72" text-anchor="middle" fill="#06261b" font-weight="700" font-size="17">📊 Datos</text><text x="755" y="95" text-anchor="middle" fill="#06261b" font-size="13">en tablas</text>
+      <line x1="250" y1="75" x2="345" y2="75" stroke="#ffd36a" stroke-width="3"/><line x1="555" y1="75" x2="650" y2="75" stroke="#ffd36a" stroke-width="3"/>
+      <circle r="7" fill="#ffd36a"><animate attributeName="cx" values="250;345;555;650;555;345;250" dur="4s" repeatCount="indefinite"/><animate attributeName="cy" values="75;75;75;75;75;75;75" dur="4s" repeatCount="indefinite"/></circle>
+    </svg>
+  </div>
+  <div class="bd" style="margin-top:1rem">
+    <div>
+      <h3 style="margin-top:0">Paso a paso de la clase</h3>
+      <div class="pasos" id="pasos"></div>
+      <div class="btns"><button id="btnPaso">▶ Siguiente paso</button><button class="sec" id="btnPasoR">Reiniciar</button></div>
+    </div>
+    <div>
+      <h3 style="margin-top:0">Lo que va quedando</h3>
+      <pre id="bdEstado" style="min-height:220px"></pre>
+      <div class="clave" style="margin:.4rem 0 0"><b>En SQL</b> cada instrucción termina con punto y coma <code>;</code>. Si lo olvidas, la consola espera con <code>-></code> hasta que lo pongas.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 8 DHCP -->
+<section id="dhcp">
+  <h2><small>Diagrama explicativo</small>DHCP: el recepcionista del hotel</h2>
+  <p class="lead">Cuando una PC se conecta, pregunta "¿alguien me da una IP?". El servidor DHCP le entrega una <b>IP libre, la máscara, el gateway y el DNS</b>. Prende PCs y mira cómo se reparten las habitaciones.</p>
+  <div class="card">
+    <div class="dhcp">
+      <div class="recep"><div class="big">🛎️</div><b>DHCP · Recepción</b><div class="mono mute" style="font-size:.8rem">rango .100 a .200</div></div>
+      <div><div class="pcs" id="pcs"></div></div>
+    </div>
+    <div class="btns"><button id="btnPc">🔌 Conectar una PC</button><button class="sec" id="btnPcR">Vaciar el hotel</button></div>
+  </div>
+
+  <h3>Configurar DHCP, línea por línea</h3>
+  <p class="lead">Son dos archivos. El primero dice <b>por dónde</b> atiende y el segundo <b>qué direcciones</b> entrega. Toca cada línea.</p>
+  <div class="split">
+    <div>
+      <p class="mute" style="margin:.2rem 0">Archivo 1 · <code>/etc/default/isc-dhcp-server</code></p>
+      <div class="anotado" id="cfg1"></div>
+      <p class="mute" style="margin:.8rem 0 .2rem">Archivo 2 · <code>/etc/dhcp/dhcpd.conf</code></p>
+      <div class="anotado" id="cfg2"></div>
+    </div>
+    <div>
+      <div class="info" id="cfgInfo" style="margin-top:1.6rem">👆 Toca una línea para ver qué hace.</div>
+      <pre><span class="p">$</span> sudo apt install isc-dhcp-server
+<span class="p">$</span> sudo nano /etc/default/isc-dhcp-server
+<span class="p">$</span> sudo nano /etc/dhcp/dhcpd.conf
+<span class="p">$</span> sudo systemctl restart isc-dhcp-server
+<span class="p">$</span> systemctl status isc-dhcp-server</pre>
+      <div class="clave" style="margin:.4rem 0 0"><b>Importante:</b> el servidor DHCP debe tener <b>IP fija</b> dentro de esa misma red (por ejemplo 192.168.10.5), y el rango no debe incluir la IP del servidor ni la del gateway.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 9 GLOSARIO -->
+<section id="glosario">
+  <h2><small>Repaso</small>Mini glosario</h2>
+  <p class="lead">Toca cada tarjeta para darle la vuelta. Intenta decir la definición antes de girarla.</p>
+  <div class="grid3" id="glos"></div>
+</section>
+
+<!-- JUEGOS -->
+<section id="juegos">
+  <h2><small>Juegos de evaluación</small>¿Listo para administrar el servidor?</h2>
+  <p class="lead">Tres juegos sobre lo que vimos en clase. Al final se calcula tu nota sobre 10. Las preguntas cambian en cada partida.</p>
+  <div class="marcador">
+    <span>⌨️ Terminal: <b id="m1">0/10</b></span>
+    <span>🔐 ¿Quién puede?: <b id="m2">0/8</b></span>
+    <span>🧠 Analogías: <b id="m3">0/8</b></span>
+    <span style="margin-left:auto">Nota: <b id="mNota" class="am">—</b></span>
+  </div>
+
+  <div class="juego" id="j1">
+    <h3>⌨️ Juego 1 · Misiones en la terminal</h3>
+    <p class="mute" style="margin-top:0">El jefe te deja a cargo del servidor. Lee la misión y <b>escribe el comando</b> (sin el <code>$</code>). Si te equivocas, la terminal te avisa como lo haría la de verdad. Cada misión superada sin pedir la respuesta vale 1 punto.</p>
+    <div class="progreso"><div id="p1"></div></div>
+    <div class="mision" id="j1mision">Presiona <b>Comenzar</b> para recibir tu primera misión.</div>
+    <div class="terminal">
+      <div class="salida" id="j1out"></div>
+      <form id="j1form" autocomplete="off"><span id="j1prompt">juan@servidor:~$</span><input id="j1in" disabled spellcheck="false" autocapitalize="off" aria-label="Escribe el comando"></form>
+    </div>
+    <div class="feedback" id="j1fb"></div>
+    <button id="j1btn">Comenzar</button> <button class="sec" id="j1ver" disabled>Ver la respuesta</button>
+  </div>
+
+  <div class="juego" id="j2">
+    <h3>🔐 Juego 2 · ¿Quién puede?</h3>
+    <p class="mute" style="margin-top:0">Lee los permisos del archivo y decide si la persona puede hacer lo que quiere. Recuerda: Ana es la dueña, Luisa está en el grupo soporte y Pedro es "otros". Son 8 rondas.</p>
+    <div class="progreso"><div id="p2"></div></div>
+    <div class="escena" id="j2esc">—</div>
+    <div class="pregunta" id="j2q"></div>
+    <div class="opciones" id="j2op" style="grid-template-columns:1fr 1fr"><button disabled data-v="1">✅ Sí puede</button><button disabled data-v="0">⛔ No puede</button></div>
+    <div class="feedback" id="j2fb"></div>
+    <button id="j2btn">Comenzar</button>
+  </div>
+
+  <div class="juego" id="j3">
+    <h3>🧠 Juego 3 · Analogías y conceptos</h3>
+    <p class="mute" style="margin-top:0">Preguntas sobre las ideas de la clase: el restaurante, el hotel, el barrio, el archivador y los comandos clave. Son 8 preguntas.</p>
+    <div class="progreso"><div id="p3"></div></div>
+    <div class="pregunta" id="j3q">—</div>
+    <div class="opciones" id="j3op"></div>
+    <div class="feedback" id="j3fb"></div>
+    <button id="j3btn">Comenzar</button>
+  </div>
+
+  <div class="resultado" id="final">
+    <div>Tu nota</div>
+    <div class="nota" id="fNota">0</div>
+    <div id="fRango" style="font-size:1.2rem;font-weight:700"></div>
+    <p id="fTxt" class="mute"></p>
+    <button onclick="reiniciarTodo()">Volver a jugar</button>
+  </div>
+</section>
+</main>
+
+<footer>Sistemas Operativos · Semana 10 · Servicios en Ubuntu Server · Juan Alejandro Bravo Peñarreta</footer>
+
+<script>
+const $=id=>document.getElementById(id);
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const mezclar=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+
+/* ---------- portada: terminal que escribe sola ---------- */
+(function(){
+  const lineas=[['$ ','sudo apt install apache2'],['','Instalando apache2... ✔'],['$ ','systemctl status apache2'],['','● apache2.service  active (running)'],['$ ','sudo adduser ana'],['','Añadiendo el usuario «ana»... ✔']];
+  const el=$('heroTerm'); let li=0, ci=0, txt='';
+  function tick(){
+    if(li>=lineas.length){ setTimeout(()=>{li=0;ci=0;txt='';tick();},2600); el.innerHTML=txt+'<span class="p">$ </span><span class="cursor">&nbsp;</span>'; return; }
+    const [pr,cmd]=lineas[li];
+    if(pr===''){ txt+='<span class="ok">'+esc(cmd)+'</span>\n'; li++; el.innerHTML=txt; return setTimeout(tick,500); }
+    ci++; el.innerHTML=txt+'<span class="p">$ </span>'+esc(cmd.slice(0,ci))+'<span class="cursor">&nbsp;</span>';
+    if(ci>=cmd.length){ txt+='<span class="p">$ </span>'+esc(cmd)+'\n'; li++; ci=0; return setTimeout(tick,450); }
+    setTimeout(tick,55);
+  }
+  tick();
+})();
+
+/* ---------- 1 cliente/servidor ---------- */
+const servicios={web:['GET /index.html','página web (Apache)','🌐 Apache respondió con la página: así funciona cualquier sitio web.'],
+  bd:['guardar: nota = 9','dato guardado (MariaDB)','🗄️ MariaDB guardó el dato en una tabla y confirmó.'],
+  ip:['¿me das una IP?','IP 192.168.10.101 (DHCP)','📶 DHCP le entregó una IP libre, la máscara, el gateway y el DNS.']};
+function anima(el,attr,a,b,ms,fin){ const t0=performance.now(); el.setAttribute('opacity','1'); (function f(t){ const k=Math.min(1,(t-t0)/ms); el.setAttribute(attr,a+(b-a)*k); if(k<1) requestAnimationFrame(f); else { el.setAttribute('opacity','0'); fin&&fin(); } })(t0); }
+document.querySelectorAll('#cliente [data-s]').forEach(b=>b.onclick=()=>{
+  const [p,r,t]=servicios[b.dataset.s];
+  document.querySelectorAll('#cliente [data-s]').forEach(x=>x.classList.toggle('on',x===b));
+  $('txPide').textContent=p+' →'; $('txResp').textContent='← '+r; $('txServ').textContent='La cocina está preparando...';
+  anima($('bolaIda'),'cx',220,680,900,()=>anima($('bolaVuelta'),'cx',680,220,900,()=>{$('txServ').textContent=t;}));
+});
+
+/* ---------- 2 arbol de carpetas ---------- */
+const fs={'/':['home','etc','var'],'/home':['juan'],'/home/juan':['documentos'],'/home/juan/documentos':[],'/etc':['apache2','dhcp'],'/etc/apache2':[],'/etc/dhcp':[],'/var':['www'],'/var/www':['html'],'/var/www/html':[]};
+let cwd='/home/juan';
+function hijos(p){return fs[p]||[]}
+function ruta(p,h){return (p==='/'?'':p)+'/'+h}
+function pintaArbol(nuevo){
+  let h='';
+  (function rec(p,niv){ const nombre=p==='/'?'/':p.split('/').pop();
+    h+=`<div style="padding-left:${niv*1.3}rem" class="${p===nuevo?'nuevo':''}"><span class="nodo ${p===cwd?'aqui':''}" data-p="${p}">📁 ${nombre}</span>${p===cwd?' <span class="ok" style="font-size:.8rem">← estás aquí</span>':''}</div>`;
+    hijos(p).forEach(c=>rec(ruta(p,c),niv+1)); })('/',0);
+  $('arbol').innerHTML=h;
+}
+function termArbol(cmd,out){ $('arbolTerm').innerHTML=`<span class="p">juan@servidor:${cwd.replace('/home/juan','~')}$</span> ${esc(cmd)}\n${out}`; }
+$('arbol').addEventListener('click',e=>{const n=e.target.closest('.nodo'); if(!n) return; cwd=n.dataset.p; pintaArbol(); termArbol('cd '+cwd,'<span class="mute">(cd no muestra nada: solo te mueve)</span>');});
+$('btnPwd').onclick=()=>termArbol('pwd',cwd);
+$('btnLs').onclick=()=>termArbol('ls',hijos(cwd).length?'<span class="az">'+hijos(cwd).join('  ')+'</span>':'<span class="mute">(carpeta vacía)</span>');
+$('btnMk').onclick=()=>{ if(hijos(cwd).includes('proyectos')){ termArbol('mkdir proyectos','<span class="bad">mkdir: no se puede crear el directorio «proyectos»: El archivo ya existe</span>'); return; }
+  if(cwd.startsWith('/etc')||cwd.startsWith('/var')||cwd==='/'){ termArbol('mkdir proyectos','<span class="bad">mkdir: no se puede crear el directorio «proyectos»: Permiso denegado</span>\n<span class="mute">Fuera de tu carpeta personal necesitas sudo.</span>'); return; }
+  fs[cwd].push('proyectos'); fs[ruta(cwd,'proyectos')]=[]; pintaArbol(ruta(cwd,'proyectos')); termArbol('mkdir proyectos','<span class="mute">(creada, revísala con ls)</span>'); };
+pintaArbol(); termArbol('pwd','/home/juan');
+
+/* ---------- 4 red ---------- */
+const redTxt={mask:'📏 <b>Máscara 255.255.255.0 (/24)</b>: el tamaño del barrio. Todas las casas que empiezan con 192.168.10 son vecinas y se hablan directo.',
+  ip:'🐧 <b>IP 192.168.10.5</b>: el número de casa del servidor. Es <b>fija</b> para que los clientes siempre lo encuentren, como un local comercial.',
+  ip2:'💻 <b>IP 192.168.10.101</b>: el número de casa de una PC. Se la dio el <b>DHCP</b>, así que otro día puede ser otra.',
+  gw:'🚪 <b>Gateway 192.168.10.1</b>: la puerta de salida del barrio. Todo lo que va fuera (internet) pasa por aquí.',
+  dns:'📒 <b>DNS</b>: la agenda de nombres. Traduce <code>google.com</code> a su IP para que no tengas que memorizar números.'};
+document.querySelectorAll('#red .hot').forEach(g=>{g.style.cursor='pointer'; g.addEventListener('click',e=>{e.stopPropagation(); $('redInfo').innerHTML=redTxt[g.dataset.k];});});
+
+/* ---------- 5 grupos ---------- */
+$('btnConA').onclick=()=>{ $('gruposTerm').innerHTML='<span class="p">$</span> sudo usermod -aG web ana\n<span class="p">$</span> groups ana\nana : ana sudo soporte <span class="ok">web</span>   <span class="ok">← conserva todo y suma web</span>'; $('pAna').style.opacity=1; $('pAna').style.transform='none'; };
+$('btnSinA').onclick=()=>{ $('gruposTerm').innerHTML='<span class="p">$</span> sudo usermod -G web ana\n<span class="p">$</span> groups ana\nana : ana <span class="bad">web</span>   <span class="bad">← ¡perdió sudo y soporte!</span>'; $('pAna').style.opacity=.25; $('pAna').style.transform='translateX(140px)'; };
+
+/* ---------- 6 permisos ---------- */
+let bits=[1,1,1,1,1,1,0,0,0];
+(function(){ const nom=['Dueño (Ana)','Grupo (soporte)','Otros (Pedro)']; let h='<div class="tipo">-</div>';
+  for(let g=0;g<3;g++){ h+='<div class="grp"><div>'; ['r','w','x'].forEach((l,k)=>{h+=`<button class="${l}" data-i="${g*3+k}">${l}</button>`}); h+=`</div><small>${nom[g]}</small></div>`; }
+  $('rwx').innerHTML=h; })();
+$('rwx').addEventListener('click',e=>{const b=e.target.closest('button'); if(!b) return; bits[+b.dataset.i]^=1; pintaPerm();});
+function pintaPerm(){
+  document.querySelectorAll('#rwx button').forEach(b=>{const i=+b.dataset.i; b.classList.toggle('on',!!bits[i]); b.textContent=bits[i]?'rwx'[i%3]:'-';});
+  const s=bits.map((v,i)=>v?'rwx'[i%3]:'-').join('');
+  $('lsl').innerHTML=`<span class="mute">$ ls -l informe.txt</span><br>-${s}  ana  soporte  informe.txt`;
+  for(let g=0;g<3;g++) for(let k=0;k<3;k++) $('q'+g+k).innerHTML=bits[g*3+k]?'✅':'⛔';
+  const oct=[0,1,2].map(g=>bits[g*3]*4+bits[g*3+1]*2+bits[g*3+2]).join('');
+  $('octal').textContent=oct; $('chmod').textContent='chmod '+oct+' informe.txt';
+}
+pintaPerm();
+
+/* ---------- 7 mariadb ---------- */
+const pasosBD=[
+  ['$ sudo apt install mariadb-server','Instala el motor de base de datos.','motor MariaDB instalado ✔'],
+  ['$ sudo mariadb','Entra a la consola SQL. El prompt cambia a MariaDB [(none)]>','consola abierta: MariaDB [(none)]>'],
+  ['CREATE DATABASE aula;','Crea el archivador llamado aula.','📁 base de datos: aula'],
+  ["CREATE USER 'ana'@'localhost' IDENTIFIED BY 'clave';",'Crea a la persona ana, que entra desde el mismo servidor, con su clave.',"👩 usuario: 'ana'@'localhost'"],
+  ["GRANT ALL ON aula.* TO 'ana'@'localhost';",'Le da todos los permisos sobre todas las tablas de aula (aula.*).','🔑 ana puede usar todo aula.*'],
+  ['FLUSH PRIVILEGES;','Actualiza las reglas de permisos para que se apliquen ya.','✔ permisos recargados']
+];
+let pasoBD=0;
+function pintaBD(){
+  $('pasos').innerHTML=pasosBD.map((p,i)=>`<div class="paso ${i<pasoBD?'hecho':''}"><code>${esc(p[0])}</code><small>${p[1]}</small></div>`).join('');
+  $('bdEstado').innerHTML=pasoBD===0?'<span class="mute">Todavía no hay nada. Presiona "Siguiente paso".</span>':pasosBD.slice(0,pasoBD).map(p=>'<span class="ok">'+esc(p[2])+'</span>').join('\n')+
+    (pasoBD>=3?'\n\n<span class="mute">Así se verá una tabla dentro de aula:</span>\n+----+--------+------+\n| id | nombre | nota |\n+----+--------+------+\n|  1 | Ana    |  9.5 |\n|  2 | Luisa  |  8.7 |\n+----+--------+------+':'');
+  $('btnPaso').disabled=pasoBD>=pasosBD.length;
+}
+$('btnPaso').onclick=()=>{pasoBD++; pintaBD();}; $('btnPasoR').onclick=()=>{pasoBD=0; pintaBD();};
+pintaBD();
+
+/* ---------- 8 dhcp ---------- */
+let sigIp=101; const nombresPc=['PC de Ana','PC de Luisa','PC de Pedro','Laptop','Celular','Impresora'];
+$('btnPc').onclick=()=>{ if(sigIp>106){ $('btnPc').disabled=true; return; }
+  const d=document.createElement('div'); d.className='pc'; d.innerHTML=`${nombresPc[sigIp-101]}<b>192.168.10.${sigIp}</b><span class="mute" style="font-size:.75rem">máscara 255.255.255.0<br>gateway .10.1 · DNS 8.8.8.8</span>`; $('pcs').appendChild(d); sigIp++; if(sigIp>106) $('btnPc').disabled=true; };
+$('btnPcR').onclick=()=>{ $('pcs').innerHTML=''; sigIp=101; $('btnPc').disabled=false; };
+const cfg1=[['INTERFACESv4="enp0s8"','Por qué tarjeta de red atiende el DHCP. Debe ser la tarjeta conectada a la red interna, no la que sale a internet. El nombre lo ves con <code>ip addr</code>.']];
+const cfg2=[
+  ['subnet 192.168.10.0 netmask 255.255.255.0 {','Declara la red que va a atender: el barrio 192.168.10.0 con máscara 255.255.255.0 (/24).'],
+  ['  range 192.168.10.100 192.168.10.200;','Las "habitaciones" que puede prestar: de la .100 a la .200, o sea 101 direcciones. El punto y coma es obligatorio.'],
+  ['  option routers 192.168.10.1;','<span class="am">(Extra)</span> El gateway que se entrega a cada PC: la puerta de salida.'],
+  ['  option domain-name-servers 8.8.8.8;','<span class="am">(Extra)</span> El DNS que se entrega: la agenda de nombres.'],
+  ['}','Cierra el bloque de la subred. Si falta la llave, el servicio no arranca.']];
+function pintaCfg(id,arr){ $(id).innerHTML=arr.map((l,i)=>`<div class="ln" data-t="${i}">${esc(l[0])}</div>`).join('');
+  $(id).addEventListener('click',e=>{const l=e.target.closest('.ln'); if(!l) return; document.querySelectorAll('.anotado .ln').forEach(x=>x.classList.remove('sel')); l.classList.add('sel'); $('cfgInfo').innerHTML=arr[+l.dataset.t][1];}); }
+pintaCfg('cfg1',cfg1); pintaCfg('cfg2',cfg2);
+
+/* ---------- 9 glosario ---------- */
+const glos=[['IP','Dirección del equipo en la red'],['DHCP','Entrega IP automáticamente'],['DNS','Traduce nombres a IP'],['sudo','Permiso de administrador'],['rwx','Leer, escribir, entrar / ejecutar'],['Apache','Sirve páginas web'],['MariaDB','Administra bases de datos'],['systemctl','Enciende, apaga y revisa servicios'],['apt','Instala o actualiza programas']];
+$('glos').innerHTML=glos.map(g=>`<div class="flip"><div class="in"><div class="cara f1">${g[0]}</div><div class="cara f2">${g[1]}</div></div></div>`).join('');
+document.querySelectorAll('.flip').forEach(f=>f.onclick=()=>f.classList.toggle('v'));
+
+/* ================= JUEGOS ================= */
+const puntos={j1:0,j2:0,j3:0}, hechos={j1:false,j2:false,j3:false}, TOT=26;
+function marcador(){
+  $('m1').textContent=puntos.j1+'/10'; $('m2').textContent=puntos.j2+'/8'; $('m3').textContent=puntos.j3+'/8';
+  const t=puntos.j1+puntos.j2+puntos.j3, nota=Math.round(t/TOT*100)/10;
+  $('mNota').textContent=(hechos.j1||hechos.j2||hechos.j3)?nota.toFixed(1)+'/10':'—';
+  if(hechos.j1&&hechos.j2&&hechos.j3){
+    $('final').style.display='block'; $('fNota').textContent=nota.toFixed(1);
+    const [r,txt]=nota>=9?['🏆 Administrador de servidores','Dominas la terminal, los permisos y los servicios. El servidor está en buenas manos.']:
+                  nota>=7?['🥈 Técnico de soporte','Lo tienes claro. Repasa los comandos que fallaste en la terminal.']:
+                  nota>=5?['🥉 Aprendiz de sysadmin','Vas bien. Vuelve a las secciones de permisos y de usuarios y grupos.']:
+                          ['📚 A repasar','Recorre la guía desde el restaurante y vuelve a intentarlo.'];
+    $('fRango').textContent=r; $('fTxt').textContent=txt+' ('+t+' de '+TOT+' puntos)';
+    $('final').scrollIntoView({behavior:'smooth',block:'center'});
+  }
+}
+function fb(id,tipo,html){const e=$(id); e.className='feedback '+tipo; e.innerHTML=html;}
+
+/* ---------- J1 terminal ---------- */
+const norm=s=>s.trim().replace(/^\$\s*/,'').replace(/\s+/g,' ');
+const misiones=[
+  {m:'Acabas de entrar al servidor y no sabes dónde estás. <b>Averigua en qué carpeta estás.</b>', ok:/^pwd$/, sol:'pwd', out:'/home/juan'},
+  {m:'<b>Mira qué hay</b> dentro de esta carpeta.', ok:/^ls( -[la]+)?$/, sol:'ls', out:'<span class="az">documentos</span>'},
+  {m:'Necesitas un lugar para tus trabajos. <b>Crea una carpeta llamada proyectos.</b>', ok:/^mkdir proyectos$/, sol:'mkdir proyectos', out:'<span class="mute">(sin mensaje: se creó)</span>'},
+  {m:'La empresa quiere una página web. <b>Instala Apache</b> (el paquete se llama apache2).', ok:/^sudo apt(-get)? (-y )?install (-y )?apache2( -y)?$/, sol:'sudo apt install apache2', sudo:/^apt(-get)? .*install.*apache2/, out:'[sudo] password for juan:\nLeyendo lista de paquetes... Hecho\nConfigurando apache2 ... <span class="ok">✔</span>'},
+  {m:'<b>Revisa si el servicio de Apache está encendido.</b>', ok:/^(sudo )?systemctl status apache2(\.service)?$/, sol:'systemctl status apache2', out:'● apache2.service - The Apache HTTP Server\n     Active: <span class="ok">active (running)</span>'},
+  {m:'Llegó un compañero nuevo. <b>Crea la cuenta del usuario pedro.</b>', ok:/^sudo (adduser pedro|useradd -m pedro|useradd pedro -m)$/, sol:'sudo adduser pedro', sudo:/^(adduser|useradd)/, out:'Añadiendo el usuario «pedro» ...\nCreando el directorio personal «/home/pedro» ... <span class="ok">✔</span>'},
+  {m:'<b>Crea el grupo soporte.</b>', ok:/^sudo (groupadd|addgroup) soporte$/, sol:'sudo groupadd soporte', sudo:/^(groupadd|addgroup)/, out:'<span class="mute">(grupo creado)</span>'},
+  {m:'<b>Agrega a luisa al grupo soporte</b> sin que pierda los grupos que ya tiene.', ok:/^sudo usermod (-aG|-a -G|-Ga) soporte luisa$/, sol:'sudo usermod -aG soporte luisa', sudo:/^usermod/, sinA:/^(sudo )?usermod -G soporte luisa$/, out:'<span class="mute">(listo)</span>'},
+  {m:'<b>Comprueba a qué grupos pertenece ana.</b>', ok:/^(sudo )?groups ana$/, sol:'groups ana', out:'ana : ana sudo soporte'},
+  {m:'Ahora la base de datos: <b>entra a la consola de MariaDB</b> (ya está instalado).', ok:/^sudo (mariadb|mysql)$/, sol:'sudo mariadb', sudo:/^(mariadb|mysql)$/, out:'Welcome to the MariaDB monitor.'},
+  {m:'Estás dentro de MariaDB. <b>Crea la base de datos aula.</b>', ok:/^create database aula;$/i, sol:'CREATE DATABASE aula;', sinPC:/^create database aula$/i, out:'Query OK, 1 row affected', prompt:'MariaDB [(none)]>'}
+];
+// 10 misiones por partida: siempre las 2 últimas de MariaDB juntas; se quita una de las primeras al azar
+let j1={lista:[],i:0,errores:0,vio:false,activo:false};
+function j1prompt(){ const m=j1.lista[j1.i]; $('j1prompt').textContent=(m&&m.prompt)||'juan@servidor:~$'; }
+function j1escribe(html){ const o=$('j1out'); o.innerHTML+=html+'\n'; o.scrollTop=o.scrollHeight; }
+function j1cargar(){
+  const m=j1.lista[j1.i]; j1.errores=0; j1.vio=false;
+  $('j1mision').innerHTML=`<span class="mute">Misión ${j1.i+1}/10 ·</span> ${m.m}`; j1prompt();
+  $('j1in').disabled=false; $('j1in').value=''; $('j1in').focus({preventScroll:true}); $('j1ver').disabled=true; $('j1fb').className='feedback';
+  $('p1').style.width=(j1.i/10*100)+'%';
+}
+$('j1btn').onclick=()=>{
+  if(j1.activo && $('j1btn').textContent==='Siguiente misión'){ j1.i++; j1cargar(); $('j1btn').style.display='none'; return; }
+  const base=misiones.slice(0,9); base.splice(Math.floor(Math.random()*9),1);
+  j1.lista=[...base,misiones[9],misiones[10]]; // 8 al azar + las 2 de MariaDB = 10
+  j1.i=0; j1.activo=true; puntos.j1=0; hechos.j1=false; marcador();
+  $('j1out').innerHTML='<span class="mute">Conectado a servidor (Ubuntu Server). Escribe el comando y presiona Enter.</span>\n';
+  $('j1btn').style.display='none'; j1cargar();
+};
+$('j1form').addEventListener('submit',e=>{
+  e.preventDefault(); if($('j1in').disabled) return;
+  const raw=$('j1in').value, c=norm(raw); if(!c) return; const m=j1.lista[j1.i];
+  j1escribe(`<span class="p">${esc($('j1prompt').textContent)}</span> ${esc(raw.trim())}`); $('j1in').value='';
+  if(m.ok.test(c)){
+    j1escribe(m.out);
+    const gana=!j1.vio; if(gana) puntos.j1++;
+    fb('j1fb','si',gana?(j1.errores?`✅ ¡Bien! Lo lograste en ${j1.errores+1} intentos. +1 punto`:'✅ ¡Perfecto a la primera! +1 punto'):'✅ Hecho, pero como viste la respuesta esta misión no suma.');
+    $('j1in').disabled=true; $('j1ver').disabled=true; $('p1').style.width=((j1.i+1)/10*100)+'%';
+    if(j1.i<9){ $('j1btn').textContent='Siguiente misión'; $('j1btn').style.display=''; }
+    else { $('j1btn').textContent='Jugar otra vez'; $('j1btn').style.display=''; j1.activo=false; hechos.j1=true; $('j1mision').innerHTML='🎉 ¡Terminaste todas las misiones!'; }
+    marcador(); return;
+  }
+  j1.errores++;
+  let msg;
+  if(m.sudo && m.sudo.test(c)){ j1escribe('<span class="bad">E: Permission denied. ¿Eres root?</span>'); msg='Esa orden necesita el permiso del jefe. ¿Qué palabra va delante?'; }
+  else if(m.sinA && m.sinA.test(c.replace(/^sudo /,'sudo '))){ j1escribe('<span class="mute">(listo)</span>'); msg='¡Cuidado! Sin <code>-a</code> Luisa perdería sus otros grupos. Usa <code>-aG</code>.'; }
+  else if(m.sinPC && m.sinPC.test(c)){ j1escribe('    -&gt;'); msg='MariaDB se quedó esperando con <code>-&gt;</code>: en SQL cada instrucción termina con <code>;</code>'; }
+  else if(/^(sudo )?[a-z-]+/.test(c) && !/^(sudo )?(pwd|ls|cd|mkdir|apt|apt-get|systemctl|adduser|useradd|groupadd|addgroup|usermod|groups|mariadb|mysql|nano|create)\b/i.test(c)){ j1escribe(`<span class="bad">${esc(c.split(' ').find(x=>x!=='sudo')||c)}: orden no encontrada</span>`); msg='Ese comando no existe. Revisa cómo se escribe.'; }
+  else { j1escribe('<span class="bad">Eso no cumple la misión.</span>'); msg='Casi. Revisa el comando, el orden de las palabras y el nombre exacto.'; }
+  fb('j1fb','no','❌ '+msg+(j1.errores>=2?' <span class="mute">Si te trabas, puedes ver la respuesta (no sumará).</span>':''));
+  if(j1.errores>=2) $('j1ver').disabled=false;
+});
+$('j1ver').onclick=()=>{ const m=j1.lista[j1.i]; j1.vio=true; fb('j1fb','pista',`💡 La respuesta es <code>${esc(m.sol)}</code>. Escríbela para continuar.`); $('j1ver').disabled=true; $('j1in').focus(); };
+
+/* ---------- J2 quién puede ---------- */
+const permsPool=['rwxrwx---','rwxr-x---','rw-r-----','rwxr-xr-x','rw-rw-r--','rwx------','r--r-----','rw-------','rw-rw----','rwxrwxr-x','r-xr-x---','rw-r--r--'];
+const gente=[['Ana','la dueña',0],['Luisa','del grupo soporte',1],['Pedro','"otros"',2]];
+const acciones=[['leer','📖 leer',0],['modificar','✏️ escribir',1],['entrar o ejecutar','🚪 entrar / ejecutar',2]];
+let j2={ronda:0,resp:0,txt:''};
+function j2nueva(){
+  j2.ronda++; const p=pick(permsPool), g=pick(gente), a=pick(acciones), tipo=a[2]===2&&Math.random()<.5?'d':'-';
+  const nombre=tipo==='d'?'reportes/':'informe.txt'; const accion=tipo==='d'&&a[2]===2?'entrar a la carpeta':a[0]==='modificar'?'modificar el archivo':a[0]==='leer'?'leer el contenido':'ejecutar el archivo';
+  const i=g[2]*3+a[2]; j2.resp=p[i]!=='-'?1:0;
+  $('j2esc').innerHTML=`<span class="mute">$ ls -l</span><br>${tipo}<span class="az">${p.slice(0,3)}</span><span class="vi">${p.slice(3,6)}</span><span class="na">${p.slice(6)}</span>  ana  soporte  ${nombre}`;
+  $('j2q').innerHTML=`<span class="mute">${j2.ronda}/8 ·</span> <b>${g[0]}</b> (${g[1]}) quiere <b>${accion}</b>. ¿Puede?`;
+  const grupoTxt=['dueño','grupo','otros'][g[2]], tri=p.slice(g[2]*3,g[2]*3+3);
+  j2.txt=`${g[0]} es <b>${grupoTxt}</b>, así que se mira el trío <code>${tri}</code>. La letra de ${a[1]} es <code>${tri[a[2]]}</code> → ${j2.resp?'<b>sí puede</b>':'<b>no puede</b>'}.`;
+  document.querySelectorAll('#j2op button').forEach(x=>{x.disabled=false;x.className='';});
+  $('j2btn').style.display='none'; $('j2fb').className='feedback'; $('p2').style.width=((j2.ronda-1)/8*100)+'%';
+}
+$('j2op').addEventListener('click',e=>{const b=e.target.closest('button'); if(!b||b.disabled) return;
+  const ok=+b.dataset.v===j2.resp; if(ok) puntos.j2++;
+  document.querySelectorAll('#j2op button').forEach(x=>{x.disabled=true; if(+x.dataset.v===j2.resp) x.classList.add('bien');}); if(!ok) b.classList.add('mal');
+  fb('j2fb',ok?'si':'no',(ok?'✅ ':'❌ ')+j2.txt); $('p2').style.width=(j2.ronda/8*100)+'%';
+  if(j2.ronda<8) $('j2btn').textContent='Siguiente'; else { $('j2btn').textContent='Jugar otra vez'; hechos.j2=true; }
+  $('j2btn').style.display=''; marcador();
+});
+$('j2btn').onclick=()=>{ if($('j2btn').textContent==='Jugar otra vez'||$('j2btn').textContent==='Comenzar'){ j2.ronda=0; puntos.j2=0; hechos.j2=false; marcador(); } j2nueva(); };
+
+/* ---------- J3 analogías ---------- */
+const banco=[
+  ['En el ejemplo del restaurante, ¿quién es el servidor?',['La cocina que atiende','El comensal que pide','El menú','La mesa'],'El cliente es el comensal que pide; el servidor es la cocina que atiende.'],
+  ['¿Por qué se compara el DHCP con el recepcionista de un hotel?',['Entrega una habitación (IP) libre que puede cambiar','Guarda las maletas de los equipos','Traduce nombres a números','Le da permisos de administrador'],'DHCP presta una IP libre del rango, como una habitación de hotel.'],
+  ['¿Qué tipo de IP conviene para un servidor?',['IP fija, como un local comercial','IP automática, como un hotel','Ninguna IP','Cualquiera, da igual'],'El servidor debe estar siempre en la misma dirección para que lo encuentren.'],
+  ['En la analogía de la casa, la máscara de subred es…',['El tamaño del barrio','El número de la casa','La puerta de salida','La agenda de nombres'],'IP = número de casa, máscara = tamaño del barrio, gateway = puerta, DNS = agenda.'],
+  ['¿Qué hace el DNS?',['Traduce nombres a IP','Entrega IP automáticamente','Sirve páginas web','Guarda tablas'],'El DNS es la agenda: busca la IP de un nombre como google.com.'],
+  ['El gateway es…',['La puerta de salida de la red','El tamaño del barrio','La contraseña de root','Un tipo de permiso'],'Todo lo que sale de tu red pasa por el gateway.'],
+  ['Escribes la contraseña de sudo y no aparece nada. ¿Qué pasa?',['Es normal: no se muestran asteriscos','El teclado está dañado','Hay que reiniciar el servidor','sudo no está instalado'],'Por seguridad la terminal no muestra nada al escribir la contraseña.'],
+  ['¿Qué significa la -a en usermod -aG?',['Añadir sin borrar los grupos que ya tiene','Administrador','Archivo','Apagar el usuario'],'Sin -a, usermod -G reemplaza todos los grupos del usuario.'],
+  ['En -rwxrwx--- ana soporte, ¿qué puede hacer Pedro (otros)?',['Nada','Solo leer','Leer y escribir','Todo'],'El último trío es ---: los otros no tienen ningún permiso.'],
+  ['¿Qué herramienta enciende, apaga y revisa servicios?',['systemctl','apt','nano','mkdir'],'apt instala, nano edita y systemctl maneja servicios.'],
+  ['¿Para qué sirve nano?',['Editar archivos de texto','Instalar programas','Crear usuarios','Ver la IP'],'nano es el editor de texto de la terminal (Ctrl+O guarda, Ctrl+X sale).'],
+  ['En SQL, ¿con qué termina cada instrucción?',['Con punto y coma ;','Con un punto .','Con dos puntos :','Con Enter, nada más'],'Sin ; MariaDB espera con -> a que termines la instrucción.'],
+  ['¿Qué hace GRANT ALL ON aula.* TO \'ana\'@\'localhost\';?',['Da a ana todos los permisos sobre la base aula','Crea la base aula','Borra a ana','Instala MariaDB'],'GRANT da permisos; aula.* significa todas las tablas de aula.'],
+  ['¿Qué es Apache?',['El servicio que sirve páginas web','Una base de datos','Un editor de texto','El servicio que reparte IPs'],'Apache es el servidor web; MariaDB es la base de datos.'],
+  ['En dhcpd.conf, ¿qué indica range 192.168.10.100 192.168.10.200;?',['Las IPs que el DHCP puede entregar','La IP fija del servidor','Las IPs prohibidas en internet','La velocidad de la red'],'Es el rango de "habitaciones" que el DHCP presta.'],
+  ['¿Qué muestra el comando pwd?',['En qué carpeta estás','Qué hay en la carpeta','Tu contraseña','La IP del servidor'],'pwd = ¿dónde estoy?; ls = ¿qué hay aquí?'],
+  ['¿Por qué trabajamos como usuario normal y no como root?',['Para no romper algo por error: root tiene todas las llaves','Porque root no existe en Ubuntu','Porque es más rápido','Para que no pida contraseña'],'Se pide permiso con sudo solo cuando hace falta.'],
+  ['En la línea INTERFACESv4="enp0s8", ¿qué se configura?',['Por qué tarjeta de red atiende el DHCP','El nombre del servidor','El rango de IPs','La contraseña del DHCP'],'Es el archivo 1: por dónde atiende.']
+];
+let j3={lista:[],i:0,ok:''};
+function j3nueva(){
+  const [q,ops,exp]=j3.lista[j3.i]; j3.ok=ops[0]; j3.exp=exp;
+  $('j3q').innerHTML=`<span class="mute">${j3.i+1}/8 ·</span> ${esc(q)}`;
+  $('j3op').innerHTML=mezclar([...ops]).map(o=>`<button data-v="${esc(o)}">${esc(o)}</button>`).join('');
+  $('j3btn').style.display='none'; $('j3fb').className='feedback'; $('p3').style.width=(j3.i/8*100)+'%';
+}
+$('j3op').addEventListener('click',e=>{const b=e.target.closest('button'); if(!b||b.disabled) return;
+  const ok=b.textContent===j3.ok; if(ok) puntos.j3++;
+  document.querySelectorAll('#j3op button').forEach(x=>{x.disabled=true; if(x.textContent===j3.ok) x.classList.add('bien');}); if(!ok) b.classList.add('mal');
+  fb('j3fb',ok?'si':'no',(ok?'✅ ':'❌ ')+esc(j3.exp)); $('p3').style.width=((j3.i+1)/8*100)+'%';
+  if(j3.i<7) $('j3btn').textContent='Siguiente'; else { $('j3btn').textContent='Jugar otra vez'; hechos.j3=true; }
+  $('j3btn').style.display=''; marcador();
+});
+$('j3btn').onclick=()=>{ const t=$('j3btn').textContent; if(t==='Siguiente'){ j3.i++; } else { j3.lista=mezclar([...banco]).slice(0,8); j3.i=0; puntos.j3=0; hechos.j3=false; marcador(); } j3nueva(); };
+
+function reiniciarTodo(){
+  for(const k in puntos){puntos[k]=0;hechos[k]=false;}
+  j1.activo=false; j1.i=0; $('j1out').innerHTML=''; $('j1in').disabled=true; $('j1mision').innerHTML='Presiona <b>Comenzar</b> para recibir tu primera misión.'; $('j1ver').disabled=true;
+  j2.ronda=0; $('j2esc').textContent='—'; $('j2q').textContent=''; document.querySelectorAll('#j2op button').forEach(x=>{x.disabled=true;x.className='';});
+  $('j3q').textContent='—'; $('j3op').innerHTML='';
+  ['j1btn','j2btn','j3btn'].forEach(id=>{$(id).textContent='Comenzar';$(id).style.display='';});
+  ['p1','p2','p3'].forEach(id=>$(id).style.width='0'); ['j1fb','j2fb','j3fb'].forEach(id=>$(id).className='feedback');
+  $('final').style.display='none'; marcador(); $('j1').scrollIntoView({behavior:'smooth'});
+}
+</script>
+</body>
+</html>
