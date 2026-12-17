@@ -2,7 +2,7 @@
 
 **Luis Anthony Illescas Montalván · Sistemas Operativos**
 
-El juego se instaló y se comprobó en Ubuntu Server. Las capturas reales están en [evidencias/README.md](evidencias/README.md). Después de recuperar un error de VirtualBox, se comprobó el arranque automático y la persistencia de la partida. Falta la IP fija autorizada o una reserva DHCP.
+El juego se instaló y se comprobó en Ubuntu Server. Las capturas reales están en [evidencias/README.md](evidencias/README.md). Después de recuperar un error de VirtualBox, se comprobó el arranque automático y la persistencia de la partida. La IPv4 fija se aplicó por Netplan y el juego volvió a funcionar solo después de reiniciar. El rango DHCP del router sigue sin verificarse.
 
 ## 1. Revisar Ubuntu y la red
 
@@ -19,43 +19,47 @@ Debe ser Ubuntu Server 22.04 LTS o posterior. La VM debe usar adaptador puente p
 
 La dirección observada durante la preparación fue `192.168.1.2`. Ese dato no demuestra por sí solo que la IP sea fija; hay que revisar Netplan o la reserva DHCP y comprobarla después de reiniciar.
 
-## 2. Configurar la IP fija con los datos reales
+## 2. IP fija aplicada en esta VM
 
-Antes de cambiar la red, anota interfaz, máscara, gateway y una dirección libre autorizada. No elijas una IP al azar ni copies la del ejemplo del docente.
+La interfaz es `enp0s3`. Conservé `192.168.1.2/24`, que ya estaba asignada a la VM, con puerta de enlace `192.168.1.1`. Primero guardé un respaldo:
 
 ```bash
-ls /etc/netplan/
-sudo cp -a /etc/netplan "$HOME/netplan-respaldo-tuxito"
-sudo nano /etc/netplan/00-installer-config.yaml
+sudo cp -a /etc/netplan /home/luis/netplan-respaldo-tuxito-ip
+sudo tee /etc/netplan/90-tuxito-static.yaml
 ```
 
-Usa el nombre de archivo que exista realmente. El esquema, reemplazando sus tres valores, es:
+Con `tee` escribí este contenido y cerré la entrada con Ctrl+D:
 
 ```yaml
 network:
   version: 2
   ethernets:
-    INTERFAZ_REAL:
+    enp0s3:
       dhcp4: false
       addresses:
-        - IP_LIBRE_CON_PREFIJO
+        - 192.168.1.2/24
       routes:
         - to: default
-          via: GATEWAY_REAL
+          via: 192.168.1.1
       nameservers:
-        addresses: [1.1.1.1, 8.8.8.8]
+        addresses:
+          - 1.1.1.1
+          - 8.8.8.8
 ```
 
-Si el archivo es `50-cloud-init.yaml`, evita que cloud-init regenere la red:
+Este archivo complementa `00-installer-config.yaml`; se conservaron la identificación de la tarjeta y DHCP de IPv6. Después ejecuté:
 
 ```bash
-echo 'network: {config: disabled}' | sudo tee /etc/cloud/cloud.cfg.d/99-disable-network-config.cfg
-sudo netplan try
-ip -br a
-ip route
+sudo chmod 600 /etc/netplan/90-tuxito-static.yaml
+sudo netplan generate
+sudo netplan try --timeout 90
+sudo netplan get ethernets.enp0s3
+ip -4 a show enp0s3
 ```
 
-Hazlo en la consola de la VM. Confirma con Enter solo si la red funciona. `netplan try` revierte el cambio si no se confirma.
+Mientras `netplan try` esperaba, recargué el juego desde Windows. Como respondió, confirmé con Enter. La configuración mostró `dhcp4: false`, la dirección fija y duración `forever`.
+
+No se modificó el router Nokia. No pude revisar su rango DHCP: queda pendiente confirmar que esta dirección esté excluida de sus asignaciones o reservarla. Para usar la VM en el instituto se revisarán la IP y la puerta de enlace de esa otra red.
 
 ## 3. Copiar el proyecto y desplegar
 
@@ -167,7 +171,7 @@ La actualización del código con el instalador conserva la base de datos y el a
 - Las diez pruebas de la actualización se ejecutaron con el Python del entorno virtual de producción y finalizaron con `OK`, incluida la simulación de diez jugadores concurrentes.
 - Desde Windows abrí el nuevo tren CPU, superé la sala y recargué: la partida `UbuntuNuevosLuis` conservó una sala completada y 1000 puntos.
 - La partida `PruebaServidorLuis` conservó la primera sala completada al recargar desde Windows.
-- Netplan mantiene `dhcp4: true` y `dhcp6: true` en `00-installer-config.yaml`; falta una IP autorizada fuera del rango DHCP o una reserva en el router.
+- Netplan combina el archivo original con `90-tuxito-static.yaml`: IPv4 fija `192.168.1.2/24`, `dhcp4: false` y la configuración IPv6 anterior conservada. La exclusión del rango DHCP del router sigue sin verificarse.
 - Se guardó la fecha corregida en el reloj de la VM con `sudo hwclock --systohc --utc`.
 - El primer reinicio esperó una actualización automática y VirtualBox presentó un error de memoria. Después de cerrar el error y volver a arrancar la misma VM, el juego inició automáticamente sin entrar a la consola. Conservó la sala completada, los 1000 puntos y el vencimiento de la partida.
 
@@ -178,3 +182,12 @@ La actualización del código con el instalador conserva la base de datos y el a
 La partida de prueba mantuvo 1 de 5 salas y 1000 puntos. Como la espera superó sus 40 minutos, el servidor la mostró vencida sin perder el resultado.
 
 ![Datos conservados después del arranque](https://github.com/user-attachments/assets/cc4303ae-cd04-4224-b8f9-ab5d21df00bc)
+
+
+## Comprobación después de fijar la IP
+
+Una actualización automática llevaba tiempo bloqueada en una descarga HTTP. Se solicitó detener el proceso de actualización y se terminó su descargador; no estaba ejecutando dpkg. `systemctl list-jobs` quedó sin trabajos y `sudo dpkg --audit` no mostró incidencias. No se desactivó el temporizador de actualizaciones.
+
+El reinicio se programó con `sudo shutdown -r +1`. Cerré el teclado virtual de VirtualBox antes de que comenzara. Ubuntu volvió a su pantalla de inicio de sesión sin el error anterior de VirtualBox. Desde Windows abrí `http://192.168.1.2`: el juego respondió sin iniciar manualmente el servicio. El apodo UbuntuNuevosLuis seguía registrado.
+
+Para comprobar una partida nueva, entré como EntregaLuisFinal, superé el tren CPU y recargué la página: conservó una sala y 1000 puntos. Las capturas están en [evidencias/README.md](evidencias/README.md).
