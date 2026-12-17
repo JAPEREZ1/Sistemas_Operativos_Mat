@@ -43,7 +43,9 @@ Desplegué el juego en Ubuntu Server con Gunicorn en `127.0.0.1:8010`, Nginx en 
 
 Las diez pruebas de la actualización pasaron dentro de Ubuntu: retos nuevos, diez jugadores concurrentes, reloj, persistencia, pistas y administración. Las [capturas reales](evidencias/README.md) muestran el despliegue y la comprobación de los juegos nuevos.
 
-Para completar la entrega falta configurar una IP fija autorizada fuera del rango DHCP o una reserva en el router. Después de recuperar un error de memoria de VirtualBox, Ubuntu volvió a arrancar y el juego se inició automáticamente sin iniciar sesión en la consola. La partida conservó la primera sala y los 1000 puntos; el servidor marcó el tiempo agotado porque habían transcurrido los 40 minutos.
+Configuré la IPv4 fija `192.168.1.2/24` por Netplan, conservando la dirección que ya usaba la VM. El archivo `90-tuxito-static.yaml` tiene permiso 600; `netplan get` muestra `dhcp4: false` y `ip -4 a` muestra duración permanente. Apliqué el cambio con `netplan try`, comprobé el juego desde Windows y lo confirmé. No se modificó el router; su rango DHCP sigue sin verificarse, por lo que falta confirmar la exclusión o reserva de esta dirección para evitar que se asigne a otro equipo.
+
+El arranque automático y la persistencia se comprobaron antes de este cambio de red: después de recuperar un error de VirtualBox, Ubuntu volvió a arrancar y el juego se inició solo. La partida conservó una sala y los 1000 puntos; el servidor marcó el tiempo agotado tras los 40 minutos. La comprobación de otro reinicio con la IP fija queda pendiente mientras termina una actualización automática de Ubuntu.
 
 ## Ejecutar las pruebas
 
