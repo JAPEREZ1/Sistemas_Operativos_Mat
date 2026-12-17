@@ -17,7 +17,7 @@ os.environ.setdefault("SECRET_KEY", secrets.token_hex(32))
 os.environ.setdefault("CLAVE_ADMIN", secrets.token_urlsafe(20))
 os.environ.setdefault("DB_PATH", str(Path(bootstrap.name) / "bootstrap.db"))
 from app import create_app
-from challenges import ROOMS
+from challenges import ROOMS, check_answer
 
 
 class EscapeTests(unittest.TestCase):
@@ -46,7 +46,7 @@ class EscapeTests(unittest.TestCase):
     def test_unique_nickname_and_persistent_resume(self):
         game = self.start()
         self.assertEqual(game["game"]["score"], 1000)
-        self.post("/api/answer", {"room": 0, "answer": "750"})
+        self.post("/api/answer", {"room": 0, "answer": next(iter(ROOMS[0]["answers"]))})
         cookie = self.client.get_cookie("tuxito_escape").value
         restarted_app = create_app(self.config)
         reconnected = restarted_app.test_client()
@@ -72,7 +72,7 @@ class EscapeTests(unittest.TestCase):
         resumed = self.client.get("/api/state").json["game"]
         self.assertTrue(resumed["hint_used"])
         self.assertTrue(resumed["hint"])
-        solved = self.post("/api/answer", {"room": 0, "answer": "750"}).json
+        solved = self.post("/api/answer", {"room": 0, "answer": next(iter(ROOMS[0]["answers"]))}).json
         self.assertEqual(solved["game"]["score"], 965)
 
     def test_five_rooms_server_validation_and_no_skipping(self):
@@ -98,18 +98,18 @@ class EscapeTests(unittest.TestCase):
         state = self.client.get("/api/state").json["game"]
         self.assertEqual(state["status"], "expired")
         self.assertEqual(state["remaining_seconds"], 0)
-        self.assertEqual(self.post("/api/answer", {"room": 0, "answer": "750", "remaining_seconds": 999999}).status_code, 409)
+        self.assertEqual(self.post("/api/answer", {"room": 0, "answer": next(iter(ROOMS[0]["answers"])), "remaining_seconds": 999999}).status_code, 409)
         again = self.post("/api/start", {"nickname": "OtroJugador"}).json["game"]
         self.assertEqual(again["status"], "expired")
 
     def test_csrf_authentication_and_malformed_requests(self):
         self.assertEqual(self.client.post("/api/start", json={"nickname": "Intruso"}).status_code, 403)
         self.assertEqual(self.client.post("/api/start", json=[1], headers={"X-CSRF-Token": self.csrf}).status_code, 400)
-        self.assertEqual(self.post("/api/answer", {"room": 0, "answer": "750"}).status_code, 401)
+        self.assertEqual(self.post("/api/answer", {"room": 0, "answer": next(iter(ROOMS[0]["answers"]))}).status_code, 401)
         self.assertEqual(self.client.get("/admin/resultados.csv").status_code, 302)
         self.assertEqual(self.client.get("/challenges.py").status_code, 404)
         self.assertEqual(self.client.get("/app.py").status_code, 404)
-        for name in ["game.js", "art.js"]:
+        for name in ["game.js", "art.js", "minigames.js"]:
             with self.client.get("/static/" + name) as response:
                 text = response.get_data(as_text=True)
             self.assertNotIn('"answers"', text)
@@ -141,7 +141,7 @@ class EscapeTests(unittest.TestCase):
             token = client.get("/api/state").json["csrf"]
             started = self.post("/api/start", {"nickname": "Jugador_" + str(number)}, client, token)
             self.assertEqual(started.status_code, 201)
-            for room, answer in [(0, "750"), (1, "307")]:
+            for room, answer in [(0, next(iter(ROOMS[0]["answers"]))), (1, next(iter(ROOMS[1]["answers"])))]:
                 response = self.post("/api/answer", {"room": room, "answer": answer}, client, token)
                 self.assertEqual(response.status_code, 200)
             return client.get("/api/state").json["game"]["nickname"]
@@ -151,11 +151,28 @@ class EscapeTests(unittest.TestCase):
         with closing(sqlite3.connect(self.config["DB_PATH"])) as db:
             self.assertEqual(db.execute("SELECT count(*) FROM games WHERE room=2").fetchone()[0], 10)
 
+    def test_new_puzzles_reject_incorrect_moves(self):
+        for index, wrong in enumerate([
+            'A,B,C,D', 'c>s,n>g,g>f,f>n',
+            'public=22,80,8010|private=3306', '5,3,0,0,12,5',
+        ]):
+            self.assertFalse(check_answer(index, wrong))
+            self.assertTrue(check_answer(index, next(iter(ROOMS[index]['answers']))))
+
+    def test_deadlock_replays_moves_without_trusting_client(self):
+        for route in ['rB,nA,xA,dB,nB,xB', 'rA,dB,xB,dA,nA,xA',
+                      'rA,rB,dA,nA,xA,nB,dB,xB']:
+            self.assertTrue(check_answer(4, route))
+        for route in ['xA,xB', 'nA,xA,dB,nB,xB', 'won',
+                      'rB,nA,xA,dA,nA,xA', 'rB,nA,xA', 'rB,nA,xA,xB']:
+            self.assertFalse(check_answer(4, route))
+
+
     def test_cooldown_and_admin_login_limit(self):
         self.start()
         self.app.config["ANSWER_COOLDOWN"] = 10
         self.assertEqual(self.post("/api/answer", {"room": 0, "answer": "000"}).status_code, 200)
-        self.assertEqual(self.post("/api/answer", {"room": 0, "answer": "750"}).status_code, 429)
+        self.assertEqual(self.post("/api/answer", {"room": 0, "answer": next(iter(ROOMS[0]["answers"]))}).status_code, 429)
         for _ in range(5):
             result = self.client.post("/admin/login", data={"csrf_token": self.csrf, "password": "incorrecta"})
             self.assertEqual(result.status_code, 401)
