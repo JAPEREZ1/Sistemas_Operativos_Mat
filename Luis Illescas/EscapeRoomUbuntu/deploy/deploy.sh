@@ -21,8 +21,15 @@ if ss -ltnH "( sport = :${APP_PORT} )" | grep -q .; then
 fi
 [[ $APP_PORT =~ ^[0-9]+$ ]] && (( APP_PORT >= 1024 && APP_PORT <= 65535 )) || { echo 'APP_PORT no es válido.'; exit 1; }
 
-apt-get update
-apt-get install -y nginx ufw sqlite3 curl openssl python3 python3-venv
+if [[ ${SKIP_PACKAGES:-0} == 1 ]]; then
+    for dependency in nginx ufw sqlite3 curl openssl python3; do
+        command -v "$dependency" >/dev/null || { echo "Falta ${dependency}; ejecuta el instalador sin SKIP_PACKAGES."; exit 1; }
+    done
+    echo 'Se utilizan las dependencias ya instaladas. El entorno virtual se verifica al crearlo.'
+else
+    apt-get update
+    apt-get -o DPkg::Lock::Timeout=180 install -y nginx ufw sqlite3 curl openssl python3 python3-venv
+fi
 if ! id "$APP_USER" >/dev/null 2>&1; then
     useradd --system --no-create-home --shell /usr/sbin/nologin "$APP_USER"
 fi
