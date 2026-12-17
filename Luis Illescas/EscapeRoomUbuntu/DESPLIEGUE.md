@@ -26,7 +26,7 @@ Antes de cambiar la red, anota interfaz, máscara, gateway y una dirección libr
 ```bash
 ls /etc/netplan/
 sudo cp -a /etc/netplan "$HOME/netplan-respaldo-tuxito"
-sudo nano /etc/netplan/50-cloud-init.yaml
+sudo nano /etc/netplan/00-installer-config.yaml
 ```
 
 Usa el nombre de archivo que exista realmente. El esquema, reemplazando sus tres valores, es:
@@ -59,12 +59,17 @@ Hazlo en la consola de la VM. Confirma con Enter solo si la red funciona. `netpl
 
 ## 3. Copiar el proyecto y desplegar
 
-El código debe estar en una carpeta `escape-room-tuxito` dentro del usuario `luis`. Entra en ella y ejecuta:
+Descargué solo la carpeta del juego en el usuario `luis`:
 
 ```bash
-cd ~/escape-room-tuxito
+git clone --filter=blob:none --sparse --depth 1 --branch luis-tuxito-escape-room https://github.com/Verstom/Sistemas_Operativos_Mat.git tuxito-live
+git -C tuxito-live sparse-checkout set "Luis Illescas/EscapeRoomUbuntu"
+cd "$HOME/tuxito-live/Luis Illescas/EscapeRoomUbuntu"
+bash -n deploy/deploy.sh
 sudo bash deploy/deploy.sh
 ```
+
+Durante la instalación, APT indicó que los repositorios todavía no eran válidos porque la fecha de la VM estaba atrasada. Revisé `timedatectl` y `chronyc tracking`. Como la sincronización seguía dejando una fecha anterior, desactivé temporalmente NTP y ajusté el reloj a la fecha UTC real de la práctica. Después APT aceptó los repositorios y continuó la descarga. La sincronización automática queda pendiente de revisar con una fuente que entregue la fecha correcta.
 
 El script instala paquetes, crea el usuario de servicio, copia el proyecto a `/opt/tuxito-escape`, prepara el entorno virtual y pide la clave del panel sin mostrarla. Crea `/etc/tuxito-escape.env` como root con permiso `600` y genera una clave de sesión aleatoria.
 
