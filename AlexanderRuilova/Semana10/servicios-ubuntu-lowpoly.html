@@ -1,0 +1,921 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Isla Servidor · Servicios en Ubuntu Server</title>
+<style>
+:root{--noche:#111a2b;--panel:#1b2740;--linea:#2d3d5f;--crema:#f4f1e8;--azul:#3d7bff;--menta:#5fd6ab;--sol:#ffcf5c;--coral:#f4676a;--gris:#a9b6d0}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:"Trebuchet MS","Segoe UI",sans-serif;background:var(--noche);color:var(--crema);line-height:1.5;overflow-x:hidden}
+#fondo{position:fixed;inset:0;width:100%;height:100%;z-index:-1}
+nav{position:sticky;top:0;z-index:5;display:flex;gap:6px;justify-content:center;flex-wrap:wrap;padding:10px;background:#111a2be6;border-bottom:1px solid var(--linea)}
+nav a{color:var(--crema);text-decoration:none;font-weight:700;font-size:14px;padding:6px 14px;clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%);background:var(--panel)}
+nav a:hover{background:var(--azul)}
+section{max-width:1040px;margin:0 auto;padding:46px 18px}
+h1{font-size:clamp(34px,6vw,60px);line-height:1.05}
+h2{font-size:clamp(24px,4vw,34px);margin-bottom:6px}
+.sub{color:var(--gris);margin-bottom:22px}
+.hero{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:center}
+@media(max-width:760px){.hero{grid-template-columns:1fr}}
+canvas{display:block;max-width:100%}
+#isla{width:100%;aspect-ratio:1;cursor:grab;touch-action:pan-y}
+button{font:inherit;font-weight:700;border:0;cursor:pointer;color:var(--noche);background:var(--sol);padding:11px 20px;clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px)}
+button:hover{filter:brightness(1.1)}
+button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:-3px}
+.faceta{background:linear-gradient(150deg,#24334f 0 45%,#1b2740 45% 75%,#172238 75%);clip-path:polygon(18px 0,100% 0,100% calc(100% - 18px),calc(100% - 18px) 100%,0 100%,0 18px);padding:20px}
+.temas{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+.temas button{background:var(--panel);color:var(--crema);text-align:left}
+.temas button.on{background:var(--azul)}
+#ficha{min-height:190px}
+#ficha h3{font-size:22px;color:var(--sol)}
+pre{background:#0a101c;color:var(--menta);padding:12px 14px;margin-top:12px;overflow-x:auto;font:14px Consolas,monospace;border-left:4px solid var(--menta)}
+svg{width:100%;height:auto;display:block}
+.lienzo{overflow-x:auto}
+@media(max-width:700px){#diagrama{min-width:620px}}
+.nodo{cursor:pointer}
+.nodo polygon{transition:filter .2s}
+.nodo:hover polygon,.nodo.on polygon{filter:brightness(1.3)}
+.nodo text{fill:#fff;font-weight:700;font-size:16px;text-anchor:middle;pointer-events:none;paint-order:stroke;stroke:#0008;stroke-width:3px}
+#explica{margin-top:12px;min-height:64px}
+.barraJuego{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
+.barraJuego button{background:var(--linea);color:var(--crema);padding:8px 14px;font-size:14px}
+#record{margin-left:auto;font-weight:700;color:var(--sol)}
+#marco.completo{position:fixed;inset:0;z-index:20;background:var(--noche);padding:10px;overflow:auto}
+#marco.completo>*{width:min(100%,max(320px,calc((100vh - 215px) * 1.6)));margin-left:auto;margin-right:auto}
+@media(pointer:coarse){#marco.completo>*{width:min(100%,max(320px,calc((100vh - 300px) * 1.6)))}}
+#cartel ul{text-align:left;max-width:640px;font-size:14px;padding-left:22px}
+.preg{font-size:19px;font-weight:700;max-width:640px;margin-bottom:10px}
+.resp{display:flex;flex-direction:column;gap:8px;max-width:560px;margin:0 auto}
+.resp button{background:var(--linea);color:var(--crema);text-align:left}
+.resp button.bien{background:var(--menta);color:var(--noche)}
+.resp button.mal{background:var(--coral);color:var(--noche)}
+.exp{min-height:24px;max-width:640px;margin:10px auto}
+.escena #cartel{overflow:auto;justify-content:safe center}
+.ahora{scroll-margin-top:62px;background:var(--sol);color:var(--noche);padding:10px 14px;margin-bottom:8px;font-size:17px;font-weight:700;min-height:58px}
+#cartel ol{text-align:left;max-width:640px;padding-left:22px;font-size:15px;line-height:1.4}
+@media(max-width:700px){#cartel{position:static}#cartel[hidden]{display:none}}
+.escena{position:relative;border:2px solid var(--linea)}
+#tablero{width:100%;height:auto;aspect-ratio:960/600;touch-action:manipulation}
+#cartel{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#111a2bcc;text-align:center;padding:12px}
+#cartel[hidden]{display:none}
+#cartel h3{font-size:clamp(20px,4vw,34px);color:var(--sol)}
+#estado{min-height:24px;margin-top:8px;font-weight:700}
+#mando{display:none;justify-content:space-between;align-items:center;margin-top:8px;user-select:none;touch-action:none}
+.cruz{display:grid;grid-template-columns:repeat(3,56px);grid-template-areas:". u ." "l d r";gap:6px}
+.cruz button{height:52px;padding:0}
+.cruz :nth-child(1){grid-area:u}.cruz :nth-child(2){grid-area:l}.cruz :nth-child(3){grid-area:d}.cruz :nth-child(4){grid-area:r}
+#mando .ok{width:110px;height:80px;background:var(--menta)}
+@media(pointer:coarse),(max-width:700px){#mando{display:flex}}
+footer{text-align:center;color:var(--gris);padding:30px 18px 50px;font-size:14px}
+</style>
+</head>
+<body>
+<canvas id="fondo" aria-hidden="true"></canvas>
+<nav><a href="#inicio">Inicio</a><a href="#info">Aprende</a><a href="#mapa">Diagrama</a><a href="#juego">Juegos</a></nav>
+
+<section id="inicio" class="hero">
+  <div>
+    <h1>Isla Servidor</h1>
+    <p class="sub">Servicios en Ubuntu Server, explicados en pocos minutos. Aprende, recorre el mapa y practica en tres juegos.</p>
+    <p style="margin-bottom:22px">Un <b>servidor</b> es como la <b>cocina de un restaurante</b>: el cliente pide y la cocina responde con un <b>servicio</b> (una web, archivos o una dirección IP).</p>
+    <button onclick="location.hash='juego'">Ir a los juegos</button>
+  </div>
+  <canvas id="isla" aria-label="Isla en estilo low poly con un servidor. Arrastra para girarla."></canvas>
+</section>
+
+<section id="info">
+  <h2>Lo esencial</h2>
+  <p class="sub">Toca un tema.</p>
+  <div class="temas" id="temas"></div>
+  <div class="faceta" id="ficha" aria-live="polite"></div>
+</section>
+
+<section id="mapa">
+  <h2>El viaje de una petición</h2>
+  <p class="sub">Toca cada pieza o mira el recorrido completo.</p>
+  <div class="faceta">
+    <div class="lienzo"><svg viewBox="0 0 900 390" id="diagrama" role="group" aria-label="Diagrama: el cliente obtiene IP por DHCP, traduce el nombre con DNS, pide la página a Apache y Apache consulta MariaDB"></svg></div>
+    <p id="explica" aria-live="polite">El cliente necesita cuatro piezas para ver una página con datos.</p>
+    <button id="recorrer">▶ Ver el recorrido</button>
+  </div>
+</section>
+
+<section id="juego">
+  <h2>Sala de juegos</h2>
+  <p class="sub">Tres formas de practicar. Elige una.</p>
+  <div class="temas" id="selector"></div>
+  <div id="marco">
+  <div class="barraJuego"><button id="btnPausa">⏸ Pausa (P)</button><button id="btnSonido" aria-pressed="true">🔊 Sonido</button><button id="btnCompleta">⛶ Pantalla completa (F)</button><span id="record"></span></div>
+  <div class="ahora"><b>AHORA:</b> <span id="objetivo" aria-live="polite"></span></div>
+  <div class="escena">
+    <canvas id="tablero" width="960" height="600" tabindex="0" aria-label="Tablero del juego"></canvas>
+    <div id="cartel"><h3 id="cartelTitulo"></h3><p id="cartelTexto"></p><button id="jugar">Jugar</button></div>
+  </div>
+  <p id="estado" aria-live="polite"></p>
+  <div id="mando">
+    <div class="cruz"><button data-k="arr" aria-label="Arriba">▲</button><button data-k="izq" aria-label="Izquierda">◀</button><button data-k="aba" aria-label="Abajo">▼</button><button data-k="der" aria-label="Derecha">▶</button></div>
+    <button data-k="ok" class="ok">ACCIÓN</button>
+  </div>
+  </div>
+</section>
+
+<footer>Basado en la presentación «Servicios en Ubuntu Server» · Docente: Tngo. Joaquín Pérez<br>Elaborado por Wilmer Alexander Ruilova Merchan</footer>
+
+<script>
+"use strict";
+const $=s=>document.querySelector(s);
+const quieto=matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ---------- Motor low poly: mallas, giro y sombreado plano ---------- */
+function caja(x,y,z,w,h,d,c){
+  const p=[[-1,-1,-1],[1,-1,-1],[1,1,-1],[-1,1,-1],[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]].map(v=>[x+v[0]*w/2,y+v[1]*h/2,z+v[2]*d/2]);
+  return [[0,1,2,3],[5,4,7,6],[4,0,3,7],[1,5,6,2],[3,2,6,7],[4,5,1,0]].map(f=>({v:f.map(i=>p[i]),c}));
+}
+function cono(x,y,z,r0,r1,h,n,c,giro=0){
+  const aro=(r,yy)=>Array.from({length:n},(_,i)=>{const a=i/n*Math.PI*2+giro;return [x+Math.cos(a)*r,yy,z+Math.sin(a)*r]});
+  const a=aro(r0,y),b=aro(r1,y+h),caras=[];
+  for(let i=0;i<n;i++){const j=(i+1)%n;caras.push({v:[a[i],b[i],b[j],a[j]],c})}
+  if(r1>0)caras.push({v:b.slice().reverse(),c});
+  if(r0>0)caras.push({v:a,c});
+  return caras;
+}
+function pintar(ctx,caras,ang,esc,cx,cy,incl=.55){
+  const s=Math.sin(ang),co=Math.cos(ang),si=Math.sin(incl),ci=Math.cos(incl);
+  const lista=caras.map(f=>{
+    const q=f.v.map(([x,y,z])=>{const X=x*co-z*s,Z=x*s+z*co;return [X,y*ci-Z*si,y*si+Z*ci]});
+    return {q,c:f.c,z:q.reduce((t,v)=>t+v[2],0)/q.length};
+  }).sort((a,b)=>a.z-b.z);
+  for(const f of lista){
+    const [a,b,c]=f.q,u=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],v=[c[0]-a[0],c[1]-a[1],c[2]-a[2]];
+    let n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];
+    const l=Math.hypot(...n)||1;n=n.map(k=>k/l);
+    if(n[2]<0)n=n.map(k=>-k);
+    const luz=.55+.55*Math.max(0,-.45*n[0]+.65*n[1]+.6*n[2]);
+    const rgb=[1,3,5].map(i=>Math.min(255,parseInt(f.c.slice(i,i+2),16)*luz)|0);
+    ctx.fillStyle=ctx.strokeStyle=`rgb(${rgb})`;
+    ctx.beginPath();
+    f.q.forEach((p,i)=>ctx[i?"lineTo":"moveTo"](cx+p[0]*esc,cy-p[1]*esc));
+    ctx.closePath();ctx.fill();ctx.stroke();
+  }
+}
+function preparar(cv){
+  const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;
+  if(cv.width!==Math.round(r.width*d)){cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d)}
+  const c=cv.getContext("2d");c.setTransform(d,0,0,d,0,0);c.clearRect(0,0,r.width,r.height);
+  return [c,r.width,r.height];
+}
+
+/* ---------- Fondo facetado ---------- */
+function fondo(){
+  const cv=$("#fondo"),[c,w,h]=preparar(cv),t=130;
+  let s=7;const az=()=>(s=(s*16807)%2147483647)/2147483647;
+  const pts=[];
+  for(let j=0;j<=h/t+1;j++){pts[j]=[];for(let i=0;i<=w/t+1;i++)pts[j][i]=[i*t+(az()-.5)*t*.7,j*t+(az()-.5)*t*.7]}
+  const tri=(a,b,d)=>{c.fillStyle=`hsl(${218+az()*14} 42% ${10+az()*7}%)`;c.beginPath();c.moveTo(...a);c.lineTo(...b);c.lineTo(...d);c.fill()};
+  for(let j=0;j<pts.length-1;j++)for(let i=0;i<pts[j].length-1;i++){
+    tri(pts[j][i],pts[j][i+1],pts[j+1][i]);tri(pts[j][i+1],pts[j+1][i+1],pts[j+1][i]);
+  }
+}
+fondo();addEventListener("resize",fondo);
+
+/* ---------- Isla ---------- */
+const isla=[
+  ...cono(0,-2.3,0,.2,3.1,1.5,8,"#8a6248"),
+  ...cono(0,-.8,0,3.1,3,.35,8,"#5fbf7a"),
+  ...caja(-.4,.45,-.2,1.3,1.8,1,"#2c3a58"),
+  ...[0,1,2,3].flatMap(i=>[...caja(-.4,-.15+i*.4,.34,1.1,.24,.08,"#48597f"),...caja(-.8,-.15+i*.4,.4,.12,.1,.05,i%2?"#5fd6ab":"#ffcf5c")]),
+  ...caja(1.6,-.05,.9,.9,.6,.1,"#3d7bff"),...caja(1.6,-.4,.9,.12,.2,.12,"#d8d8d8"),...caja(1.6,-.43,1.25,.9,.06,.35,"#d8d8d8"),
+  ...[[-2,.9,1],[-1.7,-1.5,1.3],[1.4,-1.8,.9],[2.3,-.6,.7],[-.6,2.1,.8]].flatMap(([x,z,k])=>[
+    ...cono(x,-.45,z,.12*k,.1*k,.4*k,5,"#7a5236"),...cono(x,-.45+.35*k,z,.55*k,0,.8*k,6,"#2f9e6e"),...cono(x,-.45+.75*k,z,.42*k,0,.7*k,6,"#3cb87f",.5)])
+];
+let angulo=.6,arrastre=null;
+const cvIsla=$("#isla");
+cvIsla.onpointerdown=e=>{arrastre=e.clientX;cvIsla.setPointerCapture(e.pointerId)};
+cvIsla.onpointermove=e=>{if(arrastre!==null){angulo+=(e.clientX-arrastre)*.01;arrastre=e.clientX;if(quieto)animar(0)}};
+cvIsla.onpointerup=cvIsla.onpointercancel=()=>arrastre=null;
+function animar(t){
+  const [c,w,h]=preparar(cvIsla),e=Math.min(w,h)/7.2,flota=quieto?0:Math.sin(t/900)*.12;
+  if(arrastre===null&&!quieto)angulo+=.003;
+  const a=t/700,paquete=caja(Math.cos(a)*2.1,.9+Math.sin(a*2)*.2,Math.sin(a)*2.1,.28,.28,.28,"#ffcf5c");
+  const nubes=[0,1,2].flatMap(i=>{const k=a*.25+i*2.1;return cono(Math.cos(k)*2.7,1.9+i*.25,Math.sin(k)*2.7,.45,.2,.22,6,"#e8edf8")});
+  pintar(c,[...isla,...paquete,...nubes].map(f=>({c:f.c,v:f.v.map(([x,y,z])=>[x,y+flota,z])})),angulo,e,w/2,h/2);
+  if(!quieto)requestAnimationFrame(animar);
+}
+quieto?animar(0):requestAnimationFrame(animar);
+
+/* ---------- Información ---------- */
+const temas=[
+ ["Terminal","No hay ventanas ni mouse: escribes una orden y el servidor responde. El símbolo $ no se escribe, solo indica que está listo.","$ ip addr        # direcciones de red\n$ pwd            # ¿dónde estoy?\n$ ls             # ¿qué hay aquí?\n$ cd /ruta       # entrar a una carpeta\n$ mkdir nombre   # crear una carpeta"],
+ ["sudo y herramientas","root tiene todas las llaves. Usa tu cuenta normal y pide permiso con sudo solo cuando haga falta. Al escribir la contraseña no se ve nada: es normal.","apt        instala y actualiza programas\nsystemctl  enciende, apaga y revisa servicios\nnano       edita archivos de texto"],
+ ["Red","La red es como la dirección de una casa. IP: número de la casa. Máscara: tamaño del barrio. Gateway: puerta de salida. DNS: agenda de nombres.","IP fija       → no cambia (lo normal en un servidor)\nIP automática → la entrega DHCP y puede cambiar"],
+ ["Usuarios","Cada persona tiene su cuenta y los grupos juntan permisos. En usermod, -a añade sin borrar y -G indica grupo adicional.","$ sudo adduser ana\n$ sudo groupadd soporte\n$ sudo usermod -aG soporte ana\n$ groups ana"],
+ ["Permisos","r = leer, w = escribir, x = entrar o ejecutar. Se leen en tres bloques: dueño, grupo y otros.","-rwxrwx---  ana  soporte\n  rwx → dueño\n  rwx → grupo\n  --- → otros"],
+ ["MariaDB","Una base de datos es un archivador digital con tablas (filas y columnas). En SQL cada instrucción termina en punto y coma.","$ sudo apt install mariadb-server\n$ sudo mariadb\nCREATE DATABASE aula;\nCREATE USER 'ana'@'localhost' IDENTIFIED BY 'clave';\nGRANT ALL ON aula.* TO 'ana'@'localhost';\nFLUSH PRIVILEGES;"],
+ ["DHCP","Es el recepcionista del hotel: entrega IP libre, máscara, gateway y DNS. Un archivo dice por dónde atiende y otro qué direcciones reparte.","INTERFACESv4=\"enp0s8\"\n\nsubnet 192.168.10.0 netmask 255.255.255.0 {\n  range 192.168.10.100 192.168.10.200;\n}"]
+];
+function ver(i){
+  [...$("#temas").children].forEach((b,j)=>{b.classList.toggle("on",i===j);b.setAttribute("aria-pressed",i===j)});
+  const [n,txt,cod]=temas[i],f=$("#ficha");
+  f.innerHTML="<h3></h3><p></p><pre></pre>";
+  f.children[0].textContent=n;f.children[1].textContent=txt;f.children[2].textContent=cod;
+}
+temas.forEach((t,i)=>{const b=document.createElement("button");b.textContent=t[0];b.onclick=()=>ver(i);$("#temas").append(b)});
+ver(0);
+
+/* ---------- Diagrama ---------- */
+const nodos=[
+ ["Cliente","PC del usuario",110,205,"#3d7bff","Cliente: es quien pide. Como el comensal del restaurante."],
+ ["DHCP","entrega la IP",330,80,"#d99a1e","1. DHCP: el cliente se enciende y recibe IP, máscara, gateway y DNS."],
+ ["DNS","nombre → IP",330,310,"#9a6cf0","2. DNS: traduce el nombre del sitio a la IP del servidor."],
+ ["Apache","sirve la web",580,205,"#e5585c","3. Apache: recibe la petición en el servidor y entrega la página web."],
+ ["MariaDB","guarda datos",800,205,"#24a57c","4. MariaDB: la aplicación de la página consulta aquí sus tablas y la respuesta vuelve al cliente."]
+];
+const rutas=[[0,1],[0,2],[0,3],[3,4]];
+const NS="http://www.w3.org/2000/svg",svg=$("#diagrama");
+function el(n,a,p=svg){const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);p.append(e);return e}
+el("polygon",{points:"475,35 885,60 870,340 500,360",fill:"#ffffff0d",stroke:"#5fd6ab","stroke-dasharray":"7 6"});
+el("text",{x:680,y:70,fill:"#5fd6ab","text-anchor":"middle","font-weight":700}).textContent="SERVIDOR UBUNTU";
+rutas.forEach(([a,b])=>el("line",{x1:nodos[a][2],y1:nodos[a][3],x2:nodos[b][2],y2:nodos[b][3],stroke:"#ffcf5c","stroke-width":3}));
+const gs=nodos.map(([n,d,x,y,c,txt],i)=>{
+  const g=el("g",{class:"nodo",tabindex:0,role:"button","aria-label":n}),R=68;
+  const p=Array.from({length:6},(_,k)=>[x+R*Math.cos(k*Math.PI/3),y+R*.85*Math.sin(k*Math.PI/3)]);
+  p.forEach((q,k)=>{el("polygon",{points:`${x},${y} ${q} ${p[(k+1)%6]}`,fill:c},g).style.filter=`brightness(${[1,.82,.7,.86,1.12,1.22][k]})`});
+  el("text",{x,y:y-2},g).textContent=n;el("text",{x,y:y+18,style:"font-size:12px"},g).textContent=d;
+  g.onclick=()=>{parar();marcar(i)};g.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();g.onclick()}};
+  return g;
+});
+const bola=el("polygon",{points:"0,-13 12,0 0,13 -12,0",fill:"#fff",stroke:"#ffcf5c","stroke-width":3,opacity:0});
+function marcar(i){gs.forEach((g,j)=>g.classList.toggle("on",i===j));$("#explica").textContent=nodos[i][5]}
+let viaje=0;
+function parar(){cancelAnimationFrame(viaje);bola.setAttribute("opacity",0)}
+$("#recorrer").onclick=()=>{
+  parar();
+  const tramos=[[0,1],[1,0],[0,2],[2,0],[0,3],[3,4],[4,3],[3,0]],dur=850;let ini;
+  const paso=t=>{
+    ini??=t;const i=Math.floor((t-ini)/dur);
+    if(i>=tramos.length){parar();marcar(0);$("#explica").textContent="¡Listo! La página llegó al cliente.";return}
+    const [a,b]=tramos[i],k=((t-ini)%dur)/dur,A=nodos[a],B=nodos[b];
+    const lienzo=svg.parentElement,x=A[2]+(B[2]-A[2])*k;
+    lienzo.scrollLeft=x*svg.clientWidth/900-lienzo.clientWidth/2;
+    bola.setAttribute("opacity",1);bola.setAttribute("transform",`translate(${A[2]+(B[2]-A[2])*k},${A[3]+(B[3]-A[3])*k})`);
+    const destino=[1,1,2,2,3,4,4,3][i];
+    if(!gs[destino].classList.contains("on"))marcar(destino);
+    viaje=requestAnimationFrame(paso);
+  };
+  viaje=requestAnimationFrame(paso);
+};
+
+/* ---------- Juegos: motor común ---------- */
+const W=960,H=600,INC=.95,SI=Math.sin(INC),CI=Math.cos(INC);
+const cv=$("#tablero"),g=cv.getContext("2d");
+let juego=null,raf=0,antes=0,jugando=false;
+const teclas={};
+let cam={e:60,cx:W/2,cy:H/2};
+const proy=(x,y,z)=>[cam.cx+x*cam.e,cam.cy-(y*CI-z*SI)*cam.e];
+function plano(x0,z0,x1,z1,color){
+  g.fillStyle=color;g.beginPath();
+  [[x0,z0],[x1,z0],[x1,z1],[x0,z1]].forEach((p,i)=>g[i?"lineTo":"moveTo"](...proy(p[0],0,p[1])));
+  g.fill();
+}
+function losas(x0,z0,x1,z1,a,b){
+  for(let x=x0;x<x1;x++)for(let z=z0;z<z1;z++){
+    plano(x,z,x+1,z+1,(x+z)%2?a:b);
+    g.fillStyle="#ffffff0c";g.beginPath();g.moveTo(...proy(x,0,z));g.lineTo(...proy(x+1,0,z));g.lineTo(...proy(x,0,z+1));g.fill();
+  }
+}
+function texto(t,x,y,tam=15,color="#fff",alin="center"){
+  g.font=`bold ${tam}px "Trebuchet MS",sans-serif`;g.textAlign=alin;g.textBaseline="middle";
+  g.lineWidth=4;g.strokeStyle="#0b1120cc";g.lineJoin="round";g.strokeText(t,x,y);g.fillStyle=color;g.fillText(t,x,y);
+}
+function panel(x,y,w,h,color="#111a2bdd"){
+  g.fillStyle=color;g.beginPath();g.moveTo(x+12,y);g.lineTo(x+w,y);g.lineTo(x+w,y+h-12);g.lineTo(x+w-12,y+h);g.lineTo(x,y+h);g.lineTo(x,y+12);g.fill();
+}
+function barrita(x,y,w,k,color){g.fillStyle="#0009";g.fillRect(x-w/2,y,w,7);g.fillStyle=color;g.fillRect(x-w/2,y,w*Math.max(0,Math.min(1,k)),7)}
+function persona(x,z,color,piel="#f2b98f",paso=0,k=1){
+  const b=Math.abs(Math.sin(paso))*.08;
+  return [...cono(x,b,z,.34*k,.2*k,.55*k,6,color),...cono(x,.55*k+b,z,.14*k,.27*k,.16*k,6,piel),...cono(x,.71*k+b,z,.27*k,.2*k,.24*k,6,piel),...[-.1,.1].flatMap(d=>caja(x+d*k,.82*k+b,z+.27*k,.07*k,.1*k,.05*k,"#111111"))];
+}
+function direccion(){
+  let x=(teclas.der?1:0)-(teclas.izq?1:0),z=(teclas.aba?1:0)-(teclas.arr?1:0);
+  if(x&&z){x*=.707;z*=.707}
+  return [x,z];
+}
+/* Colisiones: el jugador es un círculo y los obstáculos son rectángulos [x, z, medioAncho, medioFondo] */
+const distancia=(x,z,[cx,cz,a,b])=>Math.hypot(Math.max(Math.abs(x-cx)-a,0),Math.max(Math.abs(z-cz)-b,0));
+function mover(o,dx,dz,libre){
+  const n=Math.ceil(Math.max(Math.abs(dx),Math.abs(dz))/.05)||1;
+  for(let i=0;i<n;i++){
+    if(libre(o.x+dx/n,o.z))o.x+=dx/n;
+    if(libre(o.x,o.z+dz/n))o.z+=dz/n;
+  }
+}
+function flecha(x,y,z){const [a,b]=proy(x,y,z),s=Math.sin(performance.now()/150)*5;texto("▼",a,b+s,34,"#5fd6ab")}
+const aviso={t:"",hasta:0,c:"#fff"};
+let audio=null,conSonido=true,chispas=[],temblor=0;
+function sonar(notas,tipo="triangle"){
+  if(!conSonido||!jugando&&!notas.fin)return;
+  try{
+    audio??=new AudioContext();audio.resume();
+    notas.forEach((hz,i)=>{
+      const o=audio.createOscillator(),v=audio.createGain(),ini=audio.currentTime+i*.09;
+      o.type=tipo;o.frequency.value=hz;v.gain.setValueAtTime(.09,ini);v.gain.exponentialRampToValueAtTime(.001,ini+.16);
+      o.connect(v).connect(audio.destination);o.start(ini);o.stop(ini+.17);
+    });
+  }catch{}
+}
+function estallar(x,y,color){
+  for(let i=0;i<26;i++){const a=Math.random()*7,v=60+Math.random()*190;chispas.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-90,t:.7,c:i%3?color:"#ffcf5c"})}
+}
+function decir(t,c="#fff"){
+  if(jugando){
+    if(c==="#5fd6ab"){sonar([523,659,784]);const j=juego;if(j.x!==undefined)estallar(...proy(j.x,1,j.z),c)}
+    else if(c==="#f4676a"){sonar([220,160],"sawtooth");temblor=.3}
+    else sonar([440]);
+  }
+  aviso.t=t;aviso.c=c;aviso.hasta=performance.now()+3200;$("#estado").textContent=t}
+
+/* ---------- 1. Cocina Root ---------- */
+const est={
+  sudo:{x:-6,z:-3,n:"LLAVE sudo",c:"#ffcf5c"},
+  apt:{x:-2,z:-3,n:"DESPENSA apt",c:"#3d7bff",cuece:2.5},
+  ctl:{x:2,z:-3,n:"HORNILLA systemctl",c:"#f4676a",cuece:3},
+  nano:{x:6,z:-3,n:"RECETARIO nano",c:"#9a6cf0"},
+  usr:{x:-6,z:2.6,n:"USUARIOS",c:"#e59a2e"},
+  perm:{x:-2,z:2.6,n:"PERMISOS chmod",c:"#48597f"},
+  bd:{x:2,z:2.6,n:"ARCHIVADOR MariaDB",c:"#24a57c"},
+  mesa:{x:6,z:2.6,n:"MESA del cliente",c:"#c98a62"}
+};
+const recetas={
+  web:{n:"Una página web",p:[["sudo","pide sudo"],["apt","apt install apache2"],["ctl","systemctl start apache2"],["mesa","servir la web"]]},
+  user:{n:"Cuenta para Ana",p:[["sudo","pide sudo"],["usr","adduser ana"],["usr","usermod -aG soporte ana"],["mesa","entregar la cuenta"]]},
+  carpeta:{n:"Carpeta privada",p:[["sudo","pide sudo"],["usr","groupadd soporte"],["perm","chmod 770 carpeta"],["mesa","entregar la carpeta"]]},
+  bd:{n:"Base de datos",p:[["sudo","pide sudo"],["apt","apt install mariadb-server"],["bd","CREATE DATABASE aula;"],["bd","GRANT ALL ON aula.*"],["mesa","servir los datos"]]},
+  dhcp:{n:"IP automática",p:[["sudo","pide sudo"],["apt","apt install isc-dhcp-server"],["nano","range .100 .200"],["ctl","systemctl restart"],["mesa","repartir IP"]]}
+};
+const niveles=[{n:"Turno web",r:["web"],meta:3},{n:"Usuarios y permisos",r:["web","user","carpeta"],meta:3},{n:"Datos y red",r:["bd","dhcp","web"],meta:3}];
+const cocina={
+  iniciar(){this.nivel=0;this.puntos=0;this.empezarNivel()},
+  empezarNivel(){
+    Object.assign(this,{x:0,z:0,paso:0,mano:null,puestos:{},comandas:[],servidos:0,t:120,nueva:0,intruso:0,prox:22,i:0});
+    this.pedir();this.pedir();
+    decir(`Nivel ${this.nivel+1}: ${niveles[this.nivel].n}. Sirve ${niveles[this.nivel].meta} comandas.`,"#ffcf5c");
+  },
+  pedir(){
+    if(this.comandas.length>=3)return;
+    const L=niveles[this.nivel].r;
+    this.comandas.push({r:recetas[L[this.i++%L.length]],paso:0,pac:75,tomada:false});
+  },
+  caja(k){return [est[k].x,est[k].z,1.15,.5]},
+  libre(x,z){
+    if(Math.abs(x)>7.5||z<-3.5||z>3.4)return false;
+    return [...Object.keys(est).map(k=>this.caja(k)),[6.6,3.5,.3,.3]].every(o=>distancia(x,z,o)>=.38);
+  },
+  cerca(){
+    const d=k=>distancia(this.x,this.z,this.caja(k));
+    return Object.keys(est).filter(k=>d(k)<.8).sort((a,b)=>d(a)-d(b))[0];
+  },
+  objetivo(){
+    if(this.intruso>0)return "perm";
+    const caida=Object.keys(this.puestos).find(k=>this.puestos[k].quemado);if(caida)return caida;
+    if(this.mano)return this.siguiente(this.mano)[0];
+    const lista=Object.keys(this.puestos).find(k=>this.puestos[k].listo);if(lista)return lista;
+    if(this.comandas.some(q=>!q.tomada))return "sudo";
+    return Object.keys(this.puestos)[0]||"sudo";
+  },
+  guia(){
+    const k=this.objetivo(),n=est[k].n,p=this.puestos[k],ir=this.cerca()===k?"Pulsa ESPACIO en "+n:"Camina hasta "+n+" (flecha verde) y pulsa ESPACIO";
+    if(this.intruso>0)return "¡Intruso! "+ir+" para echarlo.";
+    if(p&&p.quemado)return "Servicio caído. "+ir+" para reiniciarlo.";
+    if(this.mano)return p&&!p.listo?"Espera a que "+n+" termine la otra bandeja.":ir+" → "+this.siguiente(this.mano)[1];
+    if(p&&!p.listo)return "Espera a que se llene la barra de "+n+".";
+    if(p)return ir+" para recoger la bandeja.";
+    return ir+" para tomar un pedido.";
+  },
+  siguiente(c){return c.r.p[c.paso]},
+  accion(){
+    const k=this.cerca();if(!k)return decir("Acércate a una estación.");
+    const e=est[k],puesto=this.puestos[k],c=this.mano;
+    if(this.intruso>0&&k==="perm"){this.intruso=0;this.puntos+=50;return decir("Permisos cerrados: intruso fuera. +50","#5fd6ab")}
+    if(puesto){
+      if(puesto.quemado){puesto.quemado=false;puesto.listo=false;puesto.t=0;return decir("systemctl restart: reiniciando el servicio…","#ffcf5c")}
+      if(!puesto.listo)return decir("Todavía se está preparando.");
+      if(c){
+        if(this.siguiente(c)[0]!==k)return decir("Tienes las manos ocupadas.");
+        const otra=puesto.c;otra.paso++;this.puestos[k]={c,t:0,listo:false};this.mano=otra;
+        return decir("Cambio de bandejas. Ahora: "+this.siguiente(otra)[1],"#5fd6ab");
+      }
+      this.mano=puesto.c;delete this.puestos[k];this.mano.paso++;
+      return decir("Listo. Ahora: "+this.siguiente(this.mano)[1],"#5fd6ab");
+    }
+    if(!c){
+      if(k!=="sudo")return decir("Permission denied: primero pide sudo.","#f4676a");
+      const libre=this.comandas.find(q=>!q.tomada);
+      if(!libre)return decir("No hay comandas en espera.");
+      libre.tomada=true;libre.paso=1;this.mano=libre;
+      return decir(`${libre.r.n}. Ahora: ${libre.r.p[1][1]}`,"#ffcf5c");
+    }
+    const [donde,que]=this.siguiente(c);
+    if(k!==donde){this.puntos=Math.max(0,this.puntos-10);return decir(`Ahí no. Toca «${que}» en ${est[donde].n}.`,"#f4676a")}
+    if(e.cuece){this.puestos[k]={c,t:0,listo:false};this.mano=null;return decir(que+" en marcha…")}
+    c.paso++;
+    if(c.paso<c.r.p.length)return decir(`${que} ✔ Ahora: ${this.siguiente(c)[1]}`,"#5fd6ab");
+    this.comandas.splice(this.comandas.indexOf(c),1);this.mano=null;this.servidos++;
+    this.puntos+=100+Math.round(c.pac);decir(`¡${c.r.n} servida!`,"#5fd6ab");
+    if(!this.comandas.length)this.pedir();
+    if(this.servidos>=niveles[this.nivel].meta){
+      if(++this.nivel===niveles.length)return terminar(true,"¡Cocina Root dominada!",this.puntos);
+      this.empezarNivel();
+    }
+  },
+  actualizar(dt){
+    const [dx,dz]=direccion();
+    mover(this,dx*6*dt,dz*6*dt,(x,z)=>this.libre(x,z));
+    if(dx||dz)this.paso+=dt*11;
+    if(!this.comandas.some(q=>q.tomada)&&!this.servidos&&!this.nivel)return; // el reloj arranca con el primer pedido
+    this.t-=dt;this.nueva+=dt;
+    if(this.nueva>14){this.nueva=0;this.pedir()}
+    for(const k in this.puestos){
+      const p=this.puestos[k];if(p.quemado)continue;p.t+=dt;
+      if(p.t>=est[k].cuece)p.listo=true;
+      if(p.t>est[k].cuece+9){p.quemado=true;decir("¡Un servicio se cayó! Ve a reiniciarlo.","#f4676a")}
+    }
+    for(const c of [...this.comandas]){
+      c.pac-=dt*(c.tomada?.45:.7);
+      if(c.pac<=0){
+        this.comandas.splice(this.comandas.indexOf(c),1);if(this.mano===c)this.mano=null;
+        for(const k in this.puestos)if(this.puestos[k].c===c)delete this.puestos[k];
+        this.puntos=Math.max(0,this.puntos-50);decir("Un cliente se fue sin su servicio.","#f4676a");this.pedir();
+      }
+    }
+    if(this.nivel>0){
+      if(this.intruso>0){this.intruso-=dt;if(this.intruso<=0){this.puntos=Math.max(0,this.puntos-100);decir("El intruso robó datos. -100","#f4676a")}}
+      else if((this.prox-=dt)<0){this.intruso=10;this.prox=28;decir("¡Intruso! Corre a PERMISOS chmod.","#f4676a")}
+    }
+    if(this.t<=0)terminar(false,"Se acabó el turno",this.puntos);
+  },
+  dibujar(){
+    cam={e:56,cx:W/2,cy:360};
+    losas(-8,-4,8,4,"#3a4a6e","#44567e");
+    const caras=[];
+    for(const k in est){
+      const e=est[k],p=this.puestos[k];
+      caras.push(...caja(e.x,.35,e.z,2.2,.7,.9,"#8a6248"),...caja(e.x,.76,e.z,2.3,.14,1,e.c));
+      if(k==="sudo")caras.push(...cono(e.x,.83,e.z,.3,.3,.2,6,"#ffcf5c"),...caja(e.x+.4,.9,e.z,.6,.1,.12,"#ffcf5c"));
+      if(k==="apt")caras.push(...caja(e.x-.4,1.05,e.z,.5,.45,.5,"#c98a62"),...caja(e.x+.3,1,e.z,.4,.35,.4,"#e59a2e"));
+      if(k==="ctl")caras.push(...cono(e.x,.83,e.z,.4,.5,.35,8,"#c5cde0"));
+      if(k==="bd")caras.push(...cono(e.x,.83,e.z,.45,.45,.25,8,"#5fd6ab"),...cono(e.x,1.12,e.z,.45,.45,.25,8,"#5fd6ab"));
+      if(k==="nano")caras.push(...caja(e.x,.9,e.z,.9,.1,.6,"#f4f1e8"));
+      if(k==="usr")caras.push(...persona(e.x,e.z-.1,"#3d7bff","#c98a62",0,.6).map(f=>({c:f.c,v:f.v.map(v=>[v[0],v[1]+.8,v[2]])})));
+      if(k==="mesa")caras.push(...persona(e.x+.6,e.z+.9,"#f4676a","#a56a47"));
+      if(p)caras.push(...caja(e.x,1.5,e.z,.7,.14,.5,p.quemado?"#222222":p.listo?"#5fd6ab":"#f4f1e8"));
+    }
+    caras.push(...persona(this.x,this.z,"#f4f1e8","#f2b98f",this.paso,1.15),...cono(this.x,1.15,this.z,.22,.3,.35,6,"#ffffff"));
+    if(this.mano)caras.push(...caja(this.x,.75,this.z+.5,.7,.12,.45,"#ffcf5c"));
+    if(this.intruso>0)caras.push(...persona(-.2,1.9,"#181818","#7ad06a",performance.now()/90),...cono(-.2,1,1.9,.3,0,.45,5,"#f4676a"));
+    pintar(g,caras,0,cam.e,cam.cx,cam.cy,INC);
+    const c=this.mano,cerca=this.cerca();
+    for(const k in est){
+      const e=est[k],p=this.puestos[k],[x,y]=proy(e.x,0,e.z+.5);
+      texto(e.n,x,y+16,13,k===cerca?"#ffcf5c":"#fff");
+      const [ax,ay]=proy(e.x,2,e.z);
+      if(p)p.quemado?texto("¡CAÍDO!",ax,ay,15,"#f4676a"):barrita(ax,ay,70,p.t/est[k].cuece,p.listo?"#5fd6ab":"#ffcf5c");
+    }
+    const meta=est[this.objetivo()];flecha(meta.x,2.5,meta.z);
+    this.comandas.forEach((q,i)=>{
+      const x=10+i*255;panel(x,8,245,76,q===c?"#2b4a8fee":undefined);
+      texto(q.r.n,x+12,24,15,"#ffcf5c","left");
+      texto(q.tomada?q.r.p[q.paso][1]:"en espera",x+12,47,13,"#fff","left");
+      barrita(x+122,66,220,q.pac/75,q.pac>35?"#5fd6ab":"#f4676a");
+    });
+    texto(`Nivel ${this.nivel+1}/3`,W-14,22,16,"#fff","right");
+    texto(`⏱ ${Math.ceil(this.t)} s`,W-14,46,16,"#fff","right");
+    texto(`${this.puntos} pts · ${this.servidos}/${niveles[this.nivel].meta}`,W-14,70,16,"#ffcf5c","right");
+  }
+};
+
+/* ---------- 2. Reparto en la isla ---------- */
+const casas=[
+  {x:-6,z:-3,ip:"192.168.10.101"},{x:-3,z:-3,ip:"192.168.10.102"},{x:-6,z:3,ip:"192.168.10.103"},{x:-3,z:3,ip:null},
+  {x:3,z:-3,ip:"192.168.20.101"},{x:6,z:-3,ip:"192.168.20.102"},{x:6,z:3,ip:"192.168.20.103",nombre:"web.aula"},{x:3,z:3,ip:"192.168.20.104",nombre:"datos.aula"}
+];
+const oficinas={dhcp:{x:-4.5,z:-1.45,n:"DHCP",c:"#ffcf5c"},dns:{x:-4.5,z:1.45,n:"DNS",c:"#9a6cf0"}};
+const arboles=[[-7.4,-1.6],[-1.9,1.9],[4.5,-1.6],[7.4,1.4],[-1.8,-3.4],[1.8,3.4]];
+const solidos=()=>[...casas.map(c=>[c.x,c.z,.72,.55]),...Object.values(oficinas).map(o=>[o.x,o.z,.6,.55]),...arboles.map(([x,z])=>[x,z,.2,.2])];
+const cajaDe=o=>casas.includes(o)?[o.x,o.z,.72,.55]:[o.x,o.z,.6,.55];
+const reparto={
+  iniciar(){
+    Object.assign(this,{x:-2.5,z:0,movido:false,ang:0,t:150,hechas:0,puntos:0,cruzo:false});
+    casas[3].ip=null;this.nueva(0);
+  },
+  nueva(n){
+    const tipos=["ip","ip","nombre","dhcp","ip","nombre"],tipo=tipos[n%6];
+    let casa;
+    if(tipo==="dhcp"){casa=casas[3];casa.ip=null}
+    else{const op=casas.filter((c,i)=>i!==3&&c!==this.pedido?.casa&&(tipo!=="nombre"||c.nombre)&&(n!==1||c.ip.includes(".20.")));casa=op[Math.random()*op.length|0]}
+    this.pedido={tipo,casa,sabe:tipo==="ip",carga:tipo!=="dhcp"};
+    decir(tipo==="ip"?`Paquete para ${casa.ip}`:tipo==="nombre"?`Paquete para ${casa.nombre}. ¿Qué IP tiene?`:"Una PC nueva no tiene IP. Ve a DHCP.","#ffcf5c");
+  },
+  accion(){
+    const p=this.pedido,cerca=o=>distancia(this.x,this.z,cajaDe(o))<.8;
+    if(cerca(oficinas.dns)){
+      if(p.tipo!=="nombre")return decir("DNS: este pedido no necesita traducir nombres.");
+      p.sabe=true;return decir(`DNS: ${p.casa.nombre} es ${p.casa.ip}`,"#5fd6ab");
+    }
+    if(cerca(oficinas.dhcp)){
+      if(p.tipo!=="dhcp")return decir("DHCP: nadie está pidiendo IP ahora.");
+      p.carga=true;p.sabe=true;return decir("DHCP te presta 192.168.10.150, con máscara, gateway y DNS.","#5fd6ab");
+    }
+    const casa=casas.filter(cerca).sort((a,b)=>distancia(this.x,this.z,cajaDe(a))-distancia(this.x,this.z,cajaDe(b)))[0];
+    if(!casa)return decir("Acércate a una casa u oficina.");
+    if(!p.carga)return decir("Aún no llevas la IP. Recógela en DHCP.","#f4676a");
+    if(casa!==p.casa){this.t-=8;return decir(`Esa casa es ${casa.ip||"una PC sin IP"}. No es. -8 s`,"#f4676a")}
+    if(p.tipo==="dhcp")casa.ip="192.168.10.150";
+    this.hechas++;this.puntos+=100+(p.tipo==="ip"?0:50);
+    if(this.hechas===6)return terminar(true,"¡Todos los paquetes entregados!",this.puntos+Math.round(this.t)*5);
+    this.nueva(this.hechas);
+  },
+  libre(x,z){
+    if(Math.abs(x)>7.5||Math.abs(z)>3.6)return false;
+    if(Math.abs(x)<1.4&&Math.abs(z)>.55)return false; // río y barandas
+    return solidos().every(o=>distancia(x,z,o)>=.42);
+  },
+  objetivo(){
+    const p=this.pedido;
+    return !p.carga?oficinas.dhcp:!p.sabe?oficinas.dns:p.casa;
+  },
+  guia(){
+    const p=this.pedido,o=this.objetivo(),otro=(o.x<0)!==(this.x<0)?"Cruza el puente (Gateway) y ":"";
+    const fin=distancia(this.x,this.z,cajaDe(o))<.8?"pulsa ESPACIO.":"conduce hasta la flecha verde y pulsa ESPACIO.";
+    const que=o===oficinas.dhcp?"Recoge una IP en DHCP":o===oficinas.dns?"Pregunta la IP de "+p.casa.nombre+" en DNS":"Entrega en "+(p.tipo==="dhcp"?"la casa «sin IP»":p.casa.ip);
+    return que+": "+otro+fin;
+  },
+  actualizar(dt){
+    const [dx,dz]=direccion();
+    const antesX=this.x;
+    mover(this,dx*4.5*dt,dz*4.5*dt,(x,z)=>this.libre(x,z));
+    // ayuda para entrar al puente sin atorarse en la orilla
+    if(dx&&!dz&&this.x===antesX&&Math.abs(this.x)<1.8&&Math.abs(this.z)<1.4)mover(this,0,-Math.sign(this.z)*4.5*dt,(x,z)=>this.libre(x,z));
+    if(dx||dz){this.ang=Math.atan2(dz,dx);this.movido=true}
+    const enPuente=Math.abs(this.x)<1;
+    if(enPuente&&!this.cruzo)decir("Gateway: sales de tu red hacia otra.","#5fd6ab");
+    this.cruzo=enPuente;
+    if(!this.movido)return;
+    this.t-=dt;if(this.t<=0)terminar(false,"La red se saturó",this.puntos);
+  },
+  dibujar(){
+    cam={e:58,cx:W/2,cy:340};
+    plano(-9,-6,9,6,"#2a6f9e");
+    losas(-8,-4,-1,4,"#4fae6d","#5abc79");losas(1,-4,8,4,"#7aa85a","#88b766");
+    plano(-7.6,-.6,-1,.6,"#59647d");plano(1,-.6,7.6,.6,"#59647d");plano(-1,-.95,1,.95,"#b58a5a");
+    const caras=[];
+    for(let z=-3;z<=3;z+=1.5)caras.push(...cono(z%3?.35:-.4,0,z<0?z-.4:z+.4,.25,0,.12,4,"#9fd8f5"));
+    [-1.05,1.05].forEach(z=>caras.push(...caja(-.9,.25,z,.15,.5,.15,"#8a6248"),...caja(.9,.25,z,.15,.5,.15,"#8a6248"),...caja(0,.45,z,2,.1,.1,"#8a6248")));
+    casas.forEach(c=>{
+      caras.push(...caja(c.x,.4,c.z,1.3,.8,.9,"#e9dcc3"),...cono(c.x,.8,c.z,1,0,.7,4,c.x<0?"#3d7bff":"#f4676a",Math.PI/4),...caja(c.x,.25,c.z+.46,.3,.5,.05,"#6b4a34"));
+    });
+    Object.values(oficinas).forEach(o=>caras.push(...cono(o.x,0,o.z,.7,.55,1.1,6,o.c),...cono(o.x,1.1,o.z,.65,0,.5,6,"#f4f1e8")));
+    arboles.forEach(([x,z])=>caras.push(...cono(x,0,z,.1,.1,.3,5,"#7a5236"),...cono(x,.25,z,.45,0,.9,6,"#2f9e6e")));
+    const co=Math.cos(this.ang),se=Math.sin(this.ang);
+    const camion=[...caja(-.12,.45,0,.75,.55,.6,this.pedido.carga?"#f4f1e8":"#8d97ad"),...caja(.42,.35,0,.34,.4,.56,"#ffcf5c"),
+      ...[[-.3,.33],[-.3,-.33],[.4,.33],[.4,-.33]].flatMap(([x,z])=>caja(x,.13,z,.24,.24,.12,"#22262f"))];
+    caras.push(...camion.map(f=>({c:f.c,v:f.v.map(([x,y,z])=>[this.x+x*co-z*se,y,this.z+x*se+z*co])})));
+    pintar(g,caras,0,cam.e,cam.cx,cam.cy,INC);
+    casas.forEach(c=>{const [x,y]=proy(c.x,1.75,c.z);texto(c.ip||"sin IP",x,y,13,c.ip?"#fff":"#ffcf5c")});
+    Object.values(oficinas).forEach(o=>{const [x,y]=proy(o.x,1.9,o.z);texto(o.n,x,y,15,"#ffcf5c")});
+    texto("Gateway",...proy(0,0,1.45),15,"#ffcf5c");
+    const meta=this.objetivo();flecha(meta.x,2.7,meta.z);
+    texto("Red 192.168.10.x",...proy(-4.5,0,4.1),14,"#cfe3ff");texto("Red 192.168.20.x",...proy(4.5,0,4.1),14,"#ffd9d9");
+    const p=this.pedido;
+    panel(10,8,430,54);
+    texto(p.tipo==="ip"?`Entregar en ${p.casa.ip}`:p.tipo==="nombre"?`Entregar en ${p.casa.nombre}${p.sabe?" = "+p.casa.ip:" (ve a DNS)"}`:p.carga?"Lleva 192.168.10.150 a la PC sin IP":"PC sin IP: recoge una en DHCP",24,35,16,"#ffcf5c","left");
+    texto(`⏱ ${Math.ceil(this.t)} s`,W-14,24,17,"#fff","right");
+    texto(`Entregas ${this.hechas}/6 · ${this.puntos} pts`,W-14,50,16,"#ffcf5c","right");
+  }
+};
+
+/* ---------- 3. Defiende el servidor ---------- */
+const torres=[
+  {n:"ufw",d:"cierra puertos",costo:50,c:"#f4676a",contra:"Escáner de puertos"},
+  {n:"contraseña",d:"cuentas seguras",costo:60,c:"#3d7bff",contra:"Adivina claves"},
+  {n:"chmod",d:"permisos",costo:70,c:"#5fd6ab",contra:"Curioso de archivos"},
+  {n:"sudo",d:"protege root",costo:90,c:"#ffcf5c",contra:"Quiere ser root"}
+];
+const intrusos=[["#f4676a","puertos"],["#3d7bff","claves"],["#5fd6ab","archivos"],["#ffcf5c","root"]];
+const camino=[[-8,-2],[-4,-2],[-4,2],[1,2],[1,-2],[5,-2],[5,0],[6.4,0]];
+const huecos=[[-6,-.6],[-6,-3.2],[-2.6,-.6],[-2.6,.6],[-1,3.3],[-.4,.6],[2.6,.6],[2.6,-.6],[3,-3.2],[6.4,-2]];
+const defensa={
+  iniciar(){Object.assign(this,{vida:10,oro:160,ola:0,cola:[],malos:[],puestas:{},rayos:[],sel:0,hueco:0,espera:6,reloj:0,puntos:0});decir("Coloca tu primera defensa.","#ffcf5c")},
+  tecla(k){if(k>=1&&k<=4){this.sel=k-1;decir(`${torres[k-1].n}: ${torres[k-1].d}. Fuerte contra «${torres[k-1].contra}».`,torres[k-1].c);return true}
+    const d={izq:-1,arr:-1,der:1,aba:1}[k];if(d){this.hueco=(this.hueco+d+huecos.length)%huecos.length;return true}},
+  clic(px,py){
+    for(let i=0;i<4;i++)if(px>10+i*180&&px<180+i*180&&py>8&&py<70)return this.tecla(i+1);
+    const d=huecos.map(([x,z])=>{const [a,b]=proy(x,.3,z);return Math.hypot(a-px,b-py)}),i=d.indexOf(Math.min(...d));
+    if(d[i]<55){this.hueco=i;this.accion()}
+  },
+  accion(){
+    const i=this.hueco,t=torres[this.sel];
+    if(this.puestas[i]){
+      const p=this.puestas[i];if(p.n===2)return decir("Esa defensa ya está mejorada.");
+      if(this.oro<60)return decir("Mejorar cuesta 60.","#f4676a");
+      this.oro-=60;p.n=2;return decir(`${torres[p.t].n} actualizado con apt upgrade.`,"#5fd6ab");
+    }
+    if(this.oro<t.costo)return decir(`Te faltan monedas: ${t.n} cuesta ${t.costo}.`,"#f4676a");
+    this.oro-=t.costo;this.puestas[i]={t:this.sel,n:1,cd:0};decir(`${t.n} instalado.`,"#5fd6ab");
+  },
+  actualizar(dt){
+    if(!Object.keys(this.puestas).length&&!this.ola)return; // espera tu primera defensa
+    if(!this.cola.length&&!this.malos.length){
+      if(this.ola===5)return terminar(true,"¡Servidor a salvo!",this.puntos+this.vida*50);
+      if((this.espera-=dt)<=0){
+        this.ola++;this.espera=5;
+        const tipos=Math.min(4,this.ola+1);
+        this.cola=Array.from({length:4+this.ola*2},(_,i)=>(i+this.ola)%tipos);
+        decir(`Oleada ${this.ola} de 5`,"#ffcf5c");
+      }
+    }
+    if((this.reloj-=dt)<=0&&this.cola.length){this.reloj=1.1;const vida=36+this.ola*14;this.malos.push({tipo:this.cola.shift(),x:camino[0][0],z:camino[0][1],i:1,v:vida,max:vida})}
+    for(const m of this.malos){
+      const [tx,tz]=camino[m.i],d=Math.hypot(tx-m.x,tz-m.z),av=(1.35+this.ola*.08)*dt;
+      if(d<=av){m.x=tx;m.z=tz;if(++m.i===camino.length){m.v=0;m.llego=true;this.vida--;decir("¡Un intruso llegó al servidor!","#f4676a")}}
+      else{m.x+=(tx-m.x)/d*av;m.z+=(tz-m.z)/d*av}
+    }
+    for(const i in this.puestas){
+      const p=this.puestas[i],[x,z]=huecos[i];
+      if((p.cd-=dt)>0)continue;
+      const al=this.malos.filter(m=>m.v>0&&Math.hypot(m.x-x,m.z-z)<2.4);
+      const m=al.find(q=>q.tipo===p.t)||al[0];if(!m)continue;
+      p.cd=.6;m.v-=(m.tipo===p.t?18:5)*(p.n===2?1.7:1);
+      this.rayos.push({a:[x,1.3,z],b:[m.x,.6,m.z],c:torres[p.t].c,t:.12});
+      if(m.v<=0){this.oro+=12;this.puntos+=20}
+    }
+    this.malos=this.malos.filter(m=>m.v>0);
+    this.rayos=this.rayos.filter(r=>(r.t-=dt)>0);
+    if(this.vida<=0)terminar(false,"El servidor fue comprometido",this.puntos);
+  },
+  guia(){
+    if(!Object.keys(this.puestas).length)return "Pulsa 2 (contraseña) y toca un hexágono del mapa. La oleada no empieza hasta que pongas una defensa.";
+    const vivos=[...this.malos.map(m=>m.tipo),...this.cola];
+    const falta=[...new Set(vivos)].find(i=>!Object.values(this.puestas).some(p=>p.t===i));
+    if(falta!==undefined)return "Vienen «"+intrusos[falta][1]+"»: pon "+torres[falta].n+" (tecla "+(falta+1)+") junto al camino. Cuesta "+torres[falta].costo+".";
+    if(this.oro>=90)return "Te sobran monedas: pon más defensas o toca una para mejorarla (60).";
+    return "Bien. Cada intruso eliminado te da 12 monedas para más defensas.";
+  },
+  dibujar(){
+    cam={e:58,cx:W/2,cy:345};
+    losas(-8,-4,8,4,"#27375a","#2c3e64");
+    camino.slice(1).forEach(([x,z],i)=>{const [a,b]=camino[i];plano(Math.min(a,x)-.45,Math.min(b,z)-.45,Math.max(a,x)+.45,Math.max(b,z)+.45,"#8c7a63")});
+    const caras=[...caja(7.2,.9,0,1.1,1.8,1.3,"#2c3a58"),...[0,1,2,3].flatMap(i=>caja(7.2,.35+i*.4,.67,.9,.2,.05,i%2?"#5fd6ab":"#48597f"))];
+    huecos.forEach(([x,z],i)=>{
+      caras.push(...cono(x,0,z,.6,.5,.18,6,i===this.hueco?"#ffffff":"#59647d"));
+      const p=this.puestas[i];if(!p)return;
+      const c=torres[p.t].c;
+      caras.push(...cono(x,.18,z,.38,.25,.8,6,c),...cono(x,.98,z,.34,0,.45,6,"#f4f1e8"));
+      if(p.n===2)caras.push(...cono(x,1.55,z,0,.18,.18,4,"#ffcf5c"),...cono(x,1.73,z,.18,0,.18,4,"#ffcf5c"));
+    });
+    this.malos.forEach(m=>caras.push(...persona(m.x,m.z,intrusos[m.tipo][0],"#1d1d24",performance.now()/110,.85)));
+    pintar(g,caras,0,cam.e,cam.cx,cam.cy,INC);
+    this.malos.forEach(m=>{const [x,y]=proy(m.x,1.25,m.z);barrita(x,y,34,m.v/m.max,"#5fd6ab");texto(intrusos[m.tipo][1],x,y-9,11,intrusos[m.tipo][0])});
+    this.rayos.forEach(r=>{g.strokeStyle=r.c;g.lineWidth=4;g.beginPath();g.moveTo(...proy(...r.a));g.lineTo(...proy(...r.b));g.stroke()});
+    texto("SERVIDOR",...proy(7.2,2.4,0),14,"#5fd6ab");
+    torres.forEach((t,i)=>{
+      const x=10+i*180;panel(x,8,170,62,i===this.sel?"#2b4a8fee":undefined);
+      g.fillStyle=t.c;g.fillRect(x+10,20,12,38);
+      texto(`${i+1} ${t.n}`,x+30,28,15,"#fff","left");texto(`${t.d} · ${t.costo}`,x+30,52,12,"#a9b6d0","left");
+    });
+    texto(`♥ ${this.vida}`,W-14,18,17,"#f4676a","right");
+    texto(`Monedas ${this.oro}`,W-14,40,15,"#ffcf5c","right");
+    texto(this.ola?`Oleada ${this.ola}/5`:"Preparación",W-14,62,15,"#fff","right");
+  }
+};
+
+/* ---------- Aprendizaje: pistas en cada paso y retos con premio ---------- */
+const porque={
+  "pide sudo":"sudo te presta permisos de administrador solo para lo que hace falta.",
+  "apt install":"apt descarga e instala programas desde los repositorios de Ubuntu.",
+  "systemctl":"systemctl enciende, reinicia y revisa los servicios.",
+  "adduser":"adduser crea una cuenta con su propia carpeta y contraseña.",
+  "usermod":"-a añade y -G indica grupo adicional: sin -a se pierden otros grupos.",
+  "groupadd":"un grupo permite dar permisos a varias personas a la vez.",
+  "chmod":"770 = dueño rwx (7), grupo rwx (7), otros nada (0).",
+  "CREATE":"CREATE DATABASE crea la base; en SQL se termina con punto y coma.",
+  "GRANT":"GRANT entrega permisos sobre una base a un usuario.",
+  "range":"range define qué direcciones puede repartir el servidor DHCP.",
+  "servir":"el servicio ya responde: el cliente pide y el servidor contesta.",
+  "entregar":"cada persona usa su propia cuenta, no la de root.",
+  "repartir":"DHCP entrega IP, máscara, gateway y DNS automáticamente."
+};
+/* [pregunta, correcta, mala, mala, explicación] */
+const retos={
+  cocina:[
+    ["¿Qué hace «sudo apt install apache2»?","Instala el servidor web Apache","Enciende Apache","Borra Apache","apt instala; systemctl es quien enciende y revisa."],
+    ["Apache está instalado. ¿Cómo sabes si está funcionando?","systemctl status apache2","apt status apache2","ls apache2","status muestra si el servicio está activo."],
+    ["¿Para qué sirve la -a en «usermod -aG soporte ana»?","Añadir el grupo sin quitar los demás","Activar al usuario","Ver todos los grupos","Sin -a, -G reemplaza los grupos adicionales."],
+    ["En «chmod 770», ¿qué pueden hacer los otros usuarios?","Nada","Solo leer","Todo","El tercer número es para otros: 0 = sin permisos."],
+    ["¿Cómo termina una instrucción SQL?","Con punto y coma ;","Con un punto .","Con sudo","Sin el ; MariaDB sigue esperando el resto."],
+    ["¿Qué guarda MariaDB?","Datos en tablas con filas y columnas","Direcciones IP libres","Contraseñas de Ubuntu","Es el archivador digital del servidor."],
+    ["Al escribir la contraseña de sudo no se ve nada. ¿Qué pasa?","Es normal, sigue escribiendo","El teclado falló","El servidor se colgó","Linux no muestra ni asteriscos."]
+  ],
+  reparto:[
+    ["¿Qué hace el DNS?","Traduce un nombre a una dirección IP","Reparte contraseñas","Apaga servicios","Es la agenda de nombres de la red."],
+    ["¿Qué entrega el DHCP?","IP, máscara, gateway y DNS","Solo el nombre del equipo","Páginas web","Es el recepcionista que asigna habitación."],
+    ["Vas de 192.168.10.x a 192.168.20.x con máscara 255.255.255.0. ¿Qué necesitas?","El gateway","Otro teclado","MariaDB","Son redes distintas: se sale por la puerta de enlace."],
+    ["¿Por qué un servidor usa IP fija?","Para que siempre lo encuentren","Para gastar menos luz","Para no usar contraseña","Como un local comercial, no cambia de dirección."],
+    ["¿Qué comando muestra las direcciones de red?","ip addr","pwd","mkdir","ip addr lista las interfaces y sus IP."],
+    ["Con máscara 255.255.255.0, ¿cuáles están en la misma red?",".10.101 y .10.102",".10.101 y .20.101","Ninguna nunca","Deben coincidir los tres primeros números."]
+  ],
+  defensa:[
+    ["¿Qué hace ufw?","Controla qué puertos aceptan conexiones","Crea bases de datos","Edita texto","Es el firewall de Ubuntu."],
+    ["¿Qué significa rwxr-x--- para «otros»?","No tienen ningún permiso","Pueden leer","Pueden todo","El último bloque --- es de otros."],
+    ["¿Por qué no trabajar siempre como root?","Un error o intruso tendría control total","Root es más lento","Root no puede instalar","Usa sudo solo cuando haga falta."],
+    ["¿Cuál es la contraseña más segura?","Una frase larga y única","123456","El nombre del usuario","Larga y sin repetir en otros sitios."],
+    ["¿Puertos habituales de SSH y de una web?","22 y 80","1 y 2","80 y 22 son el mismo","SSH usa el 22 y HTTP el 80."]
+  ]
+};
+let cola=[],aprendido=[],visto=0,enReto=false,rachaR=0;
+const progreso=()=>actual==="cocina"?cocina.nivel*niveles[0].meta+cocina.servidos:actual==="reparto"?reparto.hechas:defensa.ola-(defensa.cola.length||defensa.malos.length?1:0);
+function reiniciarRetos(){cola=[...retos[actual]].sort(()=>Math.random()-.5);aprendido=[];visto=0;enReto=false;rachaR=0;$("#jugar").hidden=false}
+function lanzarReto(){
+  const q=cola.shift();if(!q)return;
+  jugando=false;enReto=true;cancelAnimationFrame(raf);for(const k in teclas)teclas[k]=false;
+  const [preg,bien,m1,m2,exp]=q,ops=[bien,m1,m2].sort(()=>Math.random()-.5);
+  $("#cartel").hidden=false;$("#jugar").hidden=true;
+  $("#cartelTitulo").textContent="🧠 Reto con premio";
+  const caja=$("#cartelTexto");
+  caja.innerHTML='<p class="preg"></p><div class="resp"></div><p class="exp" aria-live="polite"></p>';
+  caja.children[0].textContent=preg;
+  ops.forEach((o,i)=>{
+    const b=document.createElement("button");b.textContent=(i+1)+". "+o;b.dataset.ok=o===bien?1:"";
+    b.onclick=()=>{
+      const ok=o===bien;rachaR=ok?rachaR+1:0;
+      let premio="";
+      if(ok){
+        const x=Math.min(rachaR,3);
+        if(actual==="cocina"){cocina.t+=8*x;cocina.puntos+=100*x;premio="+"+8*x+" s y +"+100*x+" puntos"}
+        else if(actual==="reparto"){reparto.t+=8*x;reparto.puntos+=100*x;premio="+"+8*x+" s y +"+100*x+" puntos"}
+        else{defensa.oro+=30*x;defensa.puntos+=100*x;premio="+"+30*x+" monedas y +"+100*x+" puntos"}
+        if(x>1)premio+=" (racha x"+x+")";
+      }
+      sonar(Object.assign(ok?[659,784,1047]:[220,160],{fin:true}));
+      [...caja.children[1].children].forEach(c=>{c.disabled=true;if(c.dataset.ok)c.classList.add("bien")});
+      if(!ok)b.classList.add("mal");
+      caja.children[2].textContent=(ok?"✔ Correcto: "+premio+". ":"✘ Casi. ")+exp;
+      aprendido.push(exp);
+      const s=document.createElement("button");s.textContent="Seguir jugando ▶";
+      s.onclick=()=>{enReto=false;$("#jugar").hidden=false;seguir()};
+      caja.append(s);
+    };
+    caja.children[1].append(b);
+  });
+}
+addEventListener("keydown",e=>{
+  if(!enReto||e.repeat)return;
+  const m=/^(Digit|Numpad)([1-3])$/.exec(e.code);
+  if(m)$("#cartelTexto .resp").children[m[2]-1].click();
+});
+
+/* ---------- Selector, bucle y controles ---------- */
+cocina.pasos=["<b>🧠 Retos:</b> entre pedidos saldrán preguntas que dan premio.",
+  "<b>Meta:</b> preparar 3 pedidos por nivel antes de que se acabe el tiempo.",
+  "Muévete con las <b>flechas o WASD</b>. Usa una estación con <b>ESPACIO</b> (en celular: ACCIÓN).",
+  "Ve a <b>LLAVE sudo</b> y pulsa ESPACIO para tomar un pedido.",
+  "Sigue la <b>flecha verde</b>: cada estación hace un paso de la receta.",
+  "En DESPENSA y HORNILLA deja la bandeja, espera la barra y pulsa otra vez para recogerla.",
+  "Al final, entrega en <b>MESA del cliente</b>."];
+reparto.pasos=["<b>🧠 Retos:</b> tras cada entrega hay una pregunta con premio.",
+  "<b>Meta:</b> entregar 6 paquetes en 150 segundos.",
+  "Conduce con las <b>flechas o WASD</b>. Entrega o pregunta con <b>ESPACIO</b> (en celular: ACCIÓN).",
+  "La <b>flecha verde</b> marca a dónde ir.",
+  "Si el pedido tiene un <b>nombre</b>, pregunta primero en <b>DNS</b>.",
+  "Si la casa está <b>sin IP</b>, recoge una en <b>DHCP</b>.",
+  "Para llegar a las casas rojas cruza el puente: es el <b>Gateway</b>."];
+defensa.pasos=["<b>🧠 Retos:</b> al terminar cada oleada, responde y gana monedas.",
+  "<b>Meta:</b> que los intrusos no lleguen al SERVIDOR en 5 oleadas.",
+  "Elige una defensa con las <b>teclas 1 a 4</b> o tocando su tarjeta.",
+  "Toca un <b>hexágono</b> para colocarla (o flechas y ESPACIO). Dispara sola.",
+  "Usa el <b>mismo color</b> del intruso: rojo ufw, azul contraseña, verde chmod, amarillo sudo.",
+  "Ganas monedas al detener intrusos. Toca una defensa puesta para mejorarla."];
+const lista={cocina:["Cocina Root",cocina],reparto:["Reparto en la isla",reparto],defensa:["Defiende el servidor",defensa]};
+let actual="cocina";
+function dibujarTodo(){
+  g.setTransform(cv.width/W,0,0,cv.height/H,0,0);
+  g.fillStyle="#141f36";g.fillRect(0,0,W,H);
+  g.save();
+  if(temblor>0&&!quieto)g.translate((Math.random()-.5)*16*temblor,(Math.random()-.5)*16*temblor);
+  juego.dibujar();
+  g.restore();
+  for(const p of chispas){g.fillStyle=p.c;g.globalAlpha=Math.max(0,p.t/.7);g.beginPath();g.moveTo(p.x,p.y-6);g.lineTo(p.x+5,p.y+4);g.lineTo(p.x-5,p.y+4);g.fill()}
+  g.globalAlpha=1;
+  if(jugando){
+    let pista="";
+    if(juego===cocina&&cocina.mano){const paso=cocina.siguiente(cocina.mano)[1],k=Object.keys(porque).find(k=>paso.startsWith(k));if(k)pista="  💡 "+porque[k]}
+    guiar(juego.guia()+pista);
+  }
+  if(performance.now()<aviso.hasta){panel(130,H-46,700,38);texto(aviso.t,W/2,H-27,16,aviso.c)}
+}
+function bucle(t){
+  if(!jugando)return;
+  const dt=Math.min(.05,(t-antes)/1000||0);antes=t;
+  const r=cv.getBoundingClientRect();
+  temblor=Math.max(0,temblor-dt);
+  chispas=chispas.filter(p=>(p.t-=dt)>0);chispas.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=320*dt});
+  if(r.bottom>0&&r.top<innerHeight){
+    juego.actualizar(dt);if(jugando)dibujarTodo();
+    if(jugando&&progreso()>visto){visto=progreso();lanzarReto()}
+  }
+  if(jugando)raf=requestAnimationFrame(bucle);
+}
+function guiar(txt){const o=$("#objetivo");if(o.textContent!==txt)o.textContent=txt}
+function terminar(gano,titulo,puntos){
+  jugando=false;cancelAnimationFrame(raf);pausado=false;
+  const notas=gano?[523,659,784,1047]:[392,330,262];notas.fin=true;sonar(notas);
+  const nuevo=puntos>leerRecord();if(nuevo){try{localStorage.setItem("record-"+actual,puntos)}catch{}}
+  mostrarRecord();
+  $("#cartel").hidden=false;
+  $("#cartelTitulo").textContent=titulo;
+  $("#cartelTexto").textContent=`${puntos} puntos. ${gano?"¡Buen trabajo!":"Inténtalo otra vez."}${nuevo?" 🏆 ¡Nuevo récord!":""}`;
+  enReto=false;$("#jugar").hidden=false;
+  if(aprendido.length){
+    const ul=document.createElement("ul");
+    ul.append(...aprendido.map(x=>Object.assign(document.createElement("li"),{textContent:x})));
+    $("#cartelTexto").append(Object.assign(document.createElement("b"),{textContent:" Hoy repasaste:"}),ul);
+  }
+  $("#jugar").textContent="Jugar otra vez";
+}
+let pausado=false;
+function leerRecord(){try{return +localStorage.getItem("record-"+actual)||0}catch{return 0}}
+function mostrarRecord(){$("#record").textContent="🏆 Récord: "+leerRecord()}
+function pausar(){
+  if(!jugando)return;
+  jugando=false;pausado=true;cancelAnimationFrame(raf);for(const k in teclas)teclas[k]=false;
+  $("#cartel").hidden=false;$("#cartelTitulo").textContent="Pausa";
+  $("#cartelTexto").innerHTML="<ol>"+juego.pasos.map(p=>"<li>"+p+"</li>").join("")+"</ol>";$("#jugar").textContent="Continuar";
+}
+function seguir(){pausado=false;$("#cartel").hidden=true;jugando=true;antes=performance.now();raf=requestAnimationFrame(bucle);cv.focus({preventScroll:true})}
+function ampliar(si){
+  const m=$("#marco");m.classList.toggle("completo",si);document.body.style.overflow=si?"hidden":"";
+  $("#btnCompleta").textContent=si?"✕ Salir (F)":"⛶ Pantalla completa (F)";
+}
+async function completa(){
+  const m=$("#marco"),si=!m.classList.contains("completo");
+  ampliar(si); // si el navegador no permite la API, la clase basta para llenar la ventana
+  try{if(si)await m.requestFullscreen();else if(document.fullscreenElement)await document.exitFullscreen()}catch{}
+}
+document.addEventListener("fullscreenchange",()=>{if(!document.fullscreenElement)ampliar(false)});
+document.addEventListener("visibilitychange",()=>{if(document.hidden)pausar()});
+$("#btnCompleta").onclick=completa;
+$("#btnPausa").onclick=()=>pausado?seguir():pausar();
+$("#btnSonido").onclick=()=>{conSonido=!conSonido;$("#btnSonido").textContent=conSonido?"🔊 Sonido":"🔇 Sin sonido";$("#btnSonido").setAttribute("aria-pressed",conSonido)};
+addEventListener("keydown",e=>{
+  if(e.repeat||e.ctrlKey||e.altKey||e.metaKey)return;
+  if(e.code==="KeyF")completa();
+  else if(e.code==="KeyP")pausado?seguir():pausar();
+  else if(e.code==="Escape"&&$("#marco").classList.contains("completo"))completa();
+});
+function elegir(id){
+  actual=id;pausado=false;reiniciarRetos();chispas=[];temblor=0;mostrarRecord();juego=lista[id][1];jugando=false;cancelAnimationFrame(raf);
+  [...$("#selector").children].forEach(b=>{b.classList.toggle("on",b.dataset.id===id);b.setAttribute("aria-pressed",b.dataset.id===id)});
+    juego.iniciar();aviso.hasta=0;dibujarTodo();
+  $("#cartel").hidden=false;$("#cartelTitulo").textContent=lista[id][0];$("#cartelTexto").innerHTML="<ol>"+juego.pasos.map(p=>"<li>"+p+"</li>").join("")+"</ol>";$("#jugar").textContent="¡Entendido, jugar!";guiar("Lee los pasos y pulsa jugar.");
+}
+function empezar(){
+  pausado=false;chispas=[];temblor=0;reiniciarRetos();
+  for(const k in teclas)teclas[k]=false;
+  juego.iniciar();$("#cartel").hidden=true;jugando=true;antes=performance.now();dibujarTodo();
+  cancelAnimationFrame(raf);raf=requestAnimationFrame(bucle);
+  cv.focus({preventScroll:true});$(".ahora").scrollIntoView({block:"start"});
+}
+for(const id in lista){const b=document.createElement("button");b.textContent=lista[id][0];b.dataset.id=id;b.onclick=()=>elegir(id);$("#selector").append(b)}
+$("#jugar").onclick=()=>pausado?seguir():empezar();
+const mapaTeclas={ArrowLeft:"izq",KeyA:"izq",ArrowRight:"der",KeyD:"der",ArrowUp:"arr",KeyW:"arr",ArrowDown:"aba",KeyS:"aba",Space:"ok",KeyE:"ok"};
+addEventListener("keydown",e=>{
+  if(!jugando||e.ctrlKey||e.altKey||e.metaKey)return;
+  const n=/^(Digit|Numpad)[1-4]$/.test(e.code)?+e.code.at(-1):0,k=mapaTeclas[e.code];
+  if(n&&juego.tecla){juego.tecla(n);e.preventDefault()}
+  if(!k)return;
+  e.preventDefault();
+  if(k==="ok"){if(!e.repeat)juego.accion()}
+  else if(juego.tecla){if(!e.repeat)juego.tecla(k)}
+  else teclas[k]=true;
+});
+addEventListener("keyup",e=>{const k=mapaTeclas[e.code];if(k)teclas[k]=false});
+addEventListener("blur",()=>{for(const k in teclas)teclas[k]=false});
+document.querySelectorAll("#mando button").forEach(b=>{
+  const k=b.dataset.k;
+  b.onpointerdown=e=>{
+    e.preventDefault();if(!jugando)return;
+    if(k==="ok")juego.accion();else if(juego.tecla)juego.tecla(k);else teclas[k]=true;
+  };
+  b.onpointerup=b.onpointerleave=b.onpointercancel=()=>teclas[k]=false;
+  b.oncontextmenu=e=>e.preventDefault();
+});
+cv.onclick=e=>{
+  if(!jugando||!juego.clic)return;
+  const r=cv.getBoundingClientRect();
+  juego.clic((e.clientX-r.left)*W/r.width,(e.clientY-r.top)*H/r.height);
+};
+elegir("cocina");
+</script>
+</body>
+</html>
