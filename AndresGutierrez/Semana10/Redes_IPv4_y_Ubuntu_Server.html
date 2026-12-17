@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Guía interactiva de IPv4, máscaras, DHCP y servicios en Ubuntu Server para la Semana 10.">
+  <title>IPv4 y servicios en Ubuntu Server · Semana 10</title>
+  <style>
+    :root { color-scheme: light; font-family: system-ui, sans-serif; color: #182033; background: #f2f4f8; --navy: #181d39; --blue: #2e418d; --ink: #47536b; --line: #d8deeb; --paper: #fff; --accent: #e9fb9d; }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; }
+    .wrap { width: min(calc(100% - 2rem), 69rem); margin-inline: auto; }
+    .hero { background: var(--navy); color: var(--paper); }
+    .top { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-block: 1rem; border-bottom: 1px solid #ffffff35; }
+    .top p { margin: 0; font-weight: 690; }
+    nav { display: flex; gap: .9rem; flex-wrap: wrap; }
+    nav a { color: #eff0ff; text-underline-offset: .22em; font-size: .91rem; }
+    .hero-body { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: clamp(1rem, 5vw, 4rem); align-items: center; padding-block: clamp(2rem, 6vw, 4rem); }
+    h1 { font-size: clamp(2.5rem, 6vw, 4.9rem); max-width: 12ch; letter-spacing: -.058em; line-height: 1; margin: 0; }
+    .hero .lead { color: #d3dbf6; max-width: 49ch; margin: 1rem 0 0; }
+    .hero aside { background: #242d55; border: 1px solid #a8bbff65; padding: clamp(1rem, 3vw, 1.65rem); border-radius: .8rem; }
+    .hero aside p { margin: .6rem 0 0; color: #d3dbf6; }
+    .hero aside strong { color: var(--accent); font-weight: 650; font-size: .92rem; }
+    .hero aside b { display: block; font: 700 clamp(1.35rem, 4vw, 2.4rem)/1.2 ui-monospace, Consolas, monospace; margin-top: .5rem; }
+    main { padding-block: 1.35rem 2.5rem; display: grid; gap: 1rem; }
+    section, .panel { background: var(--paper); border: 1px solid var(--line); border-radius: .85rem; padding: clamp(1rem, 3vw, 1.65rem); }
+    h2, h3 { line-height: 1.16; margin: 0 0 .6rem; letter-spacing: -.022em; }
+    h2 { font-size: clamp(1.55rem, 4vw, 2.3rem); }
+    h3 { font-size: 1.15rem; }
+    p { line-height: 1.55; margin: .55rem 0 .9rem; }
+    code { font: .95em ui-monospace, Consolas, monospace; color: #283979; overflow-wrap: anywhere; }
+    .terms, .flow, .subnet-map, .stats { display: grid; gap: .6rem; padding: 0; margin-block: .9rem 1.25rem; }
+    .terms, .stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .terms div, .stats div, .subnet-map li, .flow li { border: 1px solid #dce3f1; padding: .8rem; border-radius: .6rem; background: #f5f7fc; }
+    dt, .subnet-map strong, .flow strong { display: block; font-weight: 740; margin-bottom: .3rem; }
+    dd { margin: 0; color: var(--ink); line-height: 1.45; font-size: .93rem; }
+    .subnet-map { grid-template-columns: 1fr 1.65fr 1fr; list-style: none; }
+    .subnet-map li { border-top: 4px solid #6379bf; }
+    .subnet-map li:nth-child(2) { border-top-color: #527e42; background: #f3f9e9; }
+    .subnet-map li:nth-child(3) { border-top-color: #a25b2f; }
+    .flow { grid-template-columns: 1fr auto 1fr auto 1fr; align-items: center; list-style: none; }
+    .flow .arrow { padding: 0; border: 0; background: none; font-weight: 750; color: var(--blue); }
+    figure { margin: 1rem 0; }
+    figcaption { color: var(--ink); line-height: 1.45; margin-top: .55rem; font-size: .92rem; }
+    details { border-top: 1px solid var(--line); padding: .8rem 0; }
+    details:last-child { padding-bottom: .12rem; }
+    details > :last-child { margin-bottom: 0; }
+    summary { cursor: pointer; font-weight: 720; color: #263876; }
+    code.example, pre { background: #edf0fa; border-radius: .45rem; padding: .65rem; }
+    pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+    label { display: grid; gap: .38rem; font-weight: 650; }
+    input, select, button { font: inherit; border: 1px solid #b3bfda; border-radius: .45rem; }
+    input, select { min-width: 0; width: 100%; padding: .56rem .6rem; color: inherit; background: white; }
+    button { background: #edf1fb; color: #253675; padding: .55rem .78rem; cursor: pointer; font-weight: 680; }
+    button:hover:not(:disabled) { background: #e1e9fb; }
+    button.primary { background: #2e418d; border-color: #2e418d; color: white; }
+    button.primary:hover:not(:disabled) { background: #253571; }
+    button:disabled { cursor: default; }
+    :focus-visible { outline: 3px solid #4c64c5; outline-offset: 3px; }
+    .hero :focus-visible { outline-color: var(--accent); }
+    .inputs { display: grid; grid-template-columns: minmax(0,1fr) 7rem minmax(0,1fr) auto; gap: .7rem; align-items: end; }
+    #calc-results { margin-top: 1.15rem; }
+    .octets { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: .38rem; }
+    .octet { display: grid; grid-template-columns: repeat(8,minmax(0,1fr)); border: 1px solid #c3cfe6; border-radius: .4rem; overflow: hidden; }
+    .octet span { text-align: center; padding-block: .35rem; font: 650 clamp(.62rem, 2.05vw, 1rem)/1.25 ui-monospace, Consolas, monospace; }
+    .net-bit { color: #fff; background: #384b98; }
+    .host-bit { color: #193d26; background: #ddefbd; }
+    .key { display: flex; flex-wrap: wrap; gap: .55rem; margin-top: .5rem; font-size: .85rem; }
+    .key span { border-radius: .3rem; padding: .2rem .5rem; }
+    .stats { grid-template-columns: repeat(3,minmax(0,1fr)); margin-bottom: .55rem; }
+    .stats dd { overflow-wrap: anywhere; }
+    .games { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .75rem; }
+    .games .panel { border-top: 4px solid #5b6eb3; }
+    .progress { font-size: .88rem; color: var(--ink); margin: .4rem 0; }
+    .question { font-weight: 750; }
+    .choices { display: grid; gap: .4rem; }
+    .choices button { text-align: left; }
+    .choices button.correct, .feedback.good { color: #214e2f; background: #e7f4db; border-color: #85ac89; }
+    .choices button.incorrect, .feedback.bad { color: #8a2b35; background: #fbe9ec; border-color: #c5929a; }
+    .feedback:not(:empty) { padding: .4rem .65rem; border-radius: .4rem; }
+    .feedback { line-height: 1.45; }
+    .actions { display: flex; flex-wrap: wrap; gap: .55rem; }
+    footer { padding-bottom: 2rem; color: var(--ink); font-size: .89rem; }
+    footer a { color: var(--blue); }
+    @media (max-width: 48rem) { .terms { grid-template-columns: repeat(2,minmax(0,1fr)); } .inputs { grid-template-columns: 1fr 7rem; } .stats { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+    @media (max-width: 36rem) { .top { align-items: flex-start; flex-direction: column; gap: .45rem; } .hero-body, .games, .subnet-map, .flow { grid-template-columns: 1fr; } .flow .arrow { justify-self: center; transform: rotate(90deg); } }
+    @media (max-width: 23rem) { .terms, .stats { grid-template-columns: 1fr; } .octets { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="wrap top">
+      <p>Sistemas Operativos · Semana 10</p>
+      <nav aria-label="Secciones"><a href="#informacion">Información</a><a href="#diagramas">Diagramas</a><a href="#simulador">Simulador</a><a href="#juegos">Juegos</a></nav>
+    </div>
+    <div class="wrap hero-body">
+      <div><h1>IPv4 en Ubuntu Server</h1><p class="lead">Identifica la red de un equipo, calcula su máscara y descubre qué datos entrega DHCP.</p></div>
+      <aside aria-label="Ejemplo de la pizarra"><strong>La red de la práctica</strong><b>192.168.10.0/24</b><p>Máscara <code style="color: var(--accent)">255.255.255.0</code></p><p>24 bits de red y 8 bits de host</p></aside>
+    </div>
+  </header>
+  <main class="wrap">
+    <section id="informacion" aria-labelledby="info-title">
+      <h2 id="info-title">Lo necesario para entender la red</h2>
+      <dl class="terms">
+        <div><dt>Dirección IPv4</dt><dd>Identifica una interfaz en la red. Tiene 32 bits repartidos en cuatro octetos.</dd></div>
+        <div><dt>Máscara y prefijo</dt><dd>Marcan los bits comunes de la subred. <code>/24</code> equivale a <code>255.255.255.0</code>.</dd></div>
+        <div><dt>Gateway</dt><dd>Router al que se envía el tráfico destinado a otras redes. En el ejemplo se usa <code>192.168.10.1</code>.</dd></div>
+        <div><dt>DNS</dt><dd>Resuelve nombres como <code>servidor.aula</code> a direcciones IP, cuando esos nombres están configurados.</dd></div>
+      </dl>
+      <p>Con <code>/24</code> quedan <strong>2<sup>8</sup> = 256</strong> direcciones. En esta subred, la primera identifica la red y la última se reserva para difusión. Quedan <strong>254 direcciones asignables</strong>.</p>
+      <details><summary>IP fija y automática</summary><p>Una IP fija facilita localizar el servidor. DHCP puede asignar temporalmente una IP del rango configurado y entregar la máscara, el gateway y DNS. También puede reservar una IP para un equipo si se configura esa reserva.</p></details>
+      <details><summary>Terminal y servicios en Ubuntu</summary><p><code>ip addr</code> muestra direcciones y prefijos. <code>ip route</code> muestra rutas y, si existe, la ruta predeterminada. <code>pwd</code>, <code>ls</code>, <code>cd</code> y <code>mkdir</code> sirven para ubicarse, listar, cambiar de carpeta y crear directorios.</p><p><code>apt</code> gestiona paquetes, <code>systemctl</code> controla servicios y <code>nano</code> edita archivos. <code>sudo</code> eleva permisos para la orden que lo requiere. El símbolo <code>$</code> del prompt se omite al escribir comandos.</p></details>
+      <details><summary>Usuarios, grupos y permisos</summary><p><code>adduser</code> crea cuentas y <code>groupadd</code> crea grupos. <code>sudo usermod -aG soporte ana</code> agrega a Ana al grupo suplementario sin reemplazar sus otras membresías. Comprueba el resultado con <code>groups ana</code>.</p><p><code>ls -l</code> muestra tipo, permisos, dueño y grupo. <code>r</code> permite leer, <code>w</code> escribir y <code>x</code> ejecutar un archivo o atravesar un directorio. En <code>-rwxrwx---</code>, el dueño y el grupo tienen los tres permisos.</p></details>
+      <details><summary>Apache y MariaDB</summary><p>Apache atiende solicitudes web. En una aplicación que usa MariaDB, el servidor web entrega contenido y la aplicación consulta el motor SQL. MariaDB organiza datos en tablas con filas y columnas.</p><p>En el ejemplo de clase, <code>sudo mariadb</code> abre la consola SQL. <code>CREATE DATABASE</code> crea la base, <code>CREATE USER</code> define la cuenta y <code>GRANT</code> le otorga permisos sobre la base correspondiente.</p></details>
+    </section>
+    <section id="diagramas" aria-labelledby="diagram-title">
+      <h2 id="diagram-title">De la IP al servicio</h2>
+      <figure>
+        <h3>Mapa de direcciones de <code>192.168.10.0/24</code></h3>
+        <ul class="subnet-map">
+          <li><strong>Dirección de red</strong><code>192.168.10.0</code></li>
+          <li><strong>Direcciones para equipos</strong><code>192.168.10.1 – 192.168.10.254</code></li>
+          <li><strong>Difusión (broadcast)</strong><code>192.168.10.255</code></li>
+        </ul>
+        <figcaption>El rango DHCP de la clase, <code>192.168.10.100 – 192.168.10.200</code>, ocupa 101 direcciones dentro del bloque asignable.</figcaption>
+      </figure>
+      <figure>
+        <h3>Una petición web dentro de la subred</h3>
+        <ol class="flow">
+          <li><strong>Cliente</strong><code>192.168.10.101/24</code></li>
+          <li class="arrow" aria-hidden="true">→</li>
+          <li><strong>Red local</strong><code>192.168.10.0/24</code></li>
+          <li class="arrow" aria-hidden="true">→</li>
+          <li><strong>Ubuntu Server</strong><code>192.168.10.10/24</code> · Apache</li>
+        </ol>
+        <figcaption>En este ejemplo, ambos están en el mismo segmento y comparten la subred. El gateway se usa para alcanzar otras redes. Para abrir la web mediante la IP, el servicio debe estar activo y el acceso permitido.</figcaption>
+      </figure>
+      <details><summary>Lee la configuración de DHCP de la clase</summary>
+        <pre><code>INTERFACESv4="enp0s8"
+
+subnet 192.168.10.0 netmask 255.255.255.0 {
+  range 192.168.10.100 192.168.10.200;
+}</code></pre>
+        <p>La primera línea selecciona la interfaz del ejemplo. Las demás describen la subred y el rango de concesiones. El gateway y DNS son opciones adicionales. Usa <code>ip addr</code> para identificar la interfaz real.</p>
+      </details>
+    </section>
+    <section id="simulador" aria-labelledby="sim-title">
+      <h2 id="sim-title">Simulador de subredes</h2>
+      <p>Cambia la IP o el prefijo y compara dos equipos. Ambos usan el prefijo seleccionado.</p>
+      <form id="calculator" class="inputs" novalidate>
+        <label for="address">IPv4 de origen <input id="address" value="192.168.10.10" inputmode="decimal" maxlength="15" spellcheck="false" autocomplete="off"></label>
+        <label for="prefix">Prefijo <select id="prefix" aria-label="Prefijo"></select></label>
+        <label for="peer">IPv4 a comparar <input id="peer" value="192.168.10.150" inputmode="decimal" maxlength="15" spellcheck="false" autocomplete="off"></label>
+        <button class="primary">Calcular</button>
+      </form>
+      <p id="calc-error" class="feedback bad" role="alert"></p>
+      <div id="calc-results">
+        <figure>
+          <h3>Los 32 bits de la máscara</h3>
+          <div id="mask-bits" class="octets" role="img"></div>
+          <div class="key"><span class="net-bit">1 · Red</span><span class="host-bit">0 · Host</span></div>
+        </figure>
+        <dl class="stats">
+          <div><dt>Máscara</dt><dd><code id="mask"></code></dd></div>
+          <div><dt>Dirección de red</dt><dd><code id="network"></code></dd></div>
+          <div><dt>Difusión</dt><dd><code id="broadcast"></code></dd></div>
+          <div><dt>Primera asignable</dt><dd><code id="first-host"></code></dd></div>
+          <div><dt>Última asignable</dt><dd><code id="last-host"></code></dd></div>
+          <div><dt>Direcciones asignables</dt><dd><code id="host-count"></code></dd></div>
+        </dl>
+        <p id="comparison" role="status"></p>
+      </div>
+    </section>
+    <section id="juegos" aria-labelledby="game-title">
+      <h2 id="game-title">Juegos de evaluación</h2>
+      <div class="games">
+        <article class="panel quiz" id="addresses"><h3>Clasifica la dirección</h3><p class="progress"></p><p class="question" tabindex="-1"></p><div class="choices"></div><p class="feedback" role="status"></p><div class="actions"><button type="button" class="next primary" hidden>Siguiente</button><button type="button" class="reset">Reiniciar juego</button></div></article>
+        <article class="panel quiz" id="services"><h3>Elige el servicio o comando</h3><p class="progress"></p><p class="question" tabindex="-1"></p><div class="choices"></div><p class="feedback" role="status"></p><div class="actions"><button type="button" class="next primary" hidden>Siguiente</button><button type="button" class="reset">Reiniciar juego</button></div></article>
+      </div>
+      <noscript><p>Habilita JavaScript para usar el simulador y los juegos.</p></noscript>
+    </section>
+  </main>
+  <footer class="wrap"><p>Andrés Gutiérrez · Guía basada en la pizarra y la presentación del docente Joaquín Pérez. <a href="https://eva.sudamericano.edu.ec/course/view.php?id=244&amp;section=10#tabs-tree-start">Semana 10 en el EVA</a> · <a href="https://www.rfc-editor.org/rfc/rfc4632.html#section-3.1">Referencia CIDR</a> · <a href="https://www.rfc-editor.org/rfc/rfc1918.html#section-3">Direcciones privadas</a></p></footer>
+  <script>
+    const byId = id => document.getElementById(id);
+    const prefix = byId('prefix');
+    for (let n = 16; n <= 30; n++) prefix.add(new Option(`/${n}`, n, n === 24, n === 24));
+
+    function parseIP(value) {
+      const parts = value.trim().split('.');
+      if (parts.length !== 4 || parts.some(part => !/^(0|[1-9]\d{0,2})$/.test(part) || Number(part) > 255)) return null;
+      return parts.reduce((address, part) => address * 256 + Number(part), 0);
+    }
+
+    const formatIP = n => [24, 16, 8, 0].map(shift => (n >>> shift) & 255).join('.');
+
+    function showBits(mask) {
+      const target = byId('mask-bits');
+      const octets = mask.toString(2).padStart(32, '0').match(/.{8}/g);
+      target.setAttribute('aria-label', `Máscara binaria ${octets.join(' ')}`);
+      target.replaceChildren(...octets.map(byte => {
+        const group = document.createElement('div');
+        group.className = 'octet';
+        for (const bit of byte) {
+          const element = document.createElement('span');
+          element.className = bit === '1' ? 'net-bit' : 'host-bit';
+          element.textContent = bit;
+          group.append(element);
+        }
+        return group;
+      }));
+    }
+
+    function calculate() {
+      const origin = byId('address');
+      const peer = byId('peer');
+      const a = parseIP(origin.value);
+      const b = peer.value.trim() ? parseIP(peer.value) : undefined;
+      origin.setAttribute('aria-invalid', String(a === null));
+      peer.setAttribute('aria-invalid', String(b === null));
+      byId('calc-results').hidden = a === null || b === null;
+      const error = byId('calc-error');
+      if (a === null || b === null) {
+        error.textContent = 'Escribe una IPv4 con cuatro números de 0 a 255 sin ceros iniciales.';
+        (a === null ? origin : peer).focus();
+        return;
+      }
+      error.textContent = '';
+      const length = Number(prefix.value);
+      const size = 2 ** (32 - length);
+      const start = Math.floor(a / size) * size;
+      const stop = start + size - 1;
+      const mask = 2 ** 32 - size;
+      showBits(mask);
+      byId('mask').textContent = formatIP(mask);
+      byId('network').textContent = `${formatIP(start)}/${length}`;
+      byId('broadcast').textContent = formatIP(stop);
+      byId('first-host').textContent = formatIP(start + 1);
+      byId('last-host').textContent = formatIP(stop - 1);
+      byId('host-count').textContent = (size - 2).toLocaleString('es-EC');
+      const destination = b === undefined ? '' : `${formatIP(b)} pertenece a ${formatIP(Math.floor(b / size) * size)}/${length}. `;
+      const same = b === undefined ? '' : b >= start && b <= stop ? 'Las dos direcciones están en la misma subred.' : 'Las dos direcciones están en subredes distintas.';
+      const special = a === start || a === stop || (b !== undefined && (b % size === 0 || b % size === size - 1));
+      byId('comparison').textContent = [destination + same, special ? 'La dirección de red y la de difusión están reservadas en cada subred.' : ''].filter(Boolean).join(' ');
+    }
+
+    byId('calculator').addEventListener('submit', event => { event.preventDefault(); calculate(); });
+    prefix.addEventListener('change', calculate);
+    calculate();
+
+    const networkQuestions = [
+      ['¿Qué representa 192.168.10.0 dentro de 192.168.10.0/24?', ['Dirección de red', 'Dirección disponible', 'Difusión'], 0, 'Todos los bits de host son 0.'],
+      ['¿Cuál es la máscara equivalente a /24?', ['255.255.0.0', '255.255.255.0', '255.255.255.128'], 1, 'Los tres primeros octetos tienen ocho unos cada uno.'],
+      ['¿Qué papel tiene 192.168.10.255 en esta /24?', ['Gateway reservado', 'Primer host', 'Difusión'], 2, 'Todos los bits de host son 1.'],
+      ['¿Qué IP puede entregar el DHCP del ejemplo?', ['192.168.10.150', '192.168.10.50', '192.168.10.255'], 0, 'El rango configurado va de .100 a .200, inclusive.'],
+      ['¿Cuántas direcciones son asignables en 192.168.10.0/24?', ['256', '254', '255'], 1, 'De las 256 direcciones, dos se reservan para red y difusión.'],
+      ['¿.10 y .150 están en la misma subred si ambas usan /25?', ['Sí, porque empiezan por 192.168.10', 'Sí, si ambas usan DHCP', 'No, una cae en .0/25 y la otra en .128/25'], 2, 'Con /25 el cuarto octeto se divide en los bloques 0–127 y 128–255.']
+    ];
+
+    const serviceQuestions = [
+      ['Un equipo necesita recibir IP y máscara al conectarse. ¿Qué servicio las entrega?', ['DNS', 'DHCP', 'MariaDB'], 1, 'DHCP puede entregar IP y máscara, junto con gateway y DNS, según la configuración.'],
+      ['Quieres resolver servidor.aula a una dirección IP. ¿Qué servicio interviene?', ['DNS', 'Apache', 'DHCP'], 0, 'DNS traduce nombres configurados a direcciones IP.'],
+      ['¿Qué comando permite consultar la IP y el prefijo de una interfaz?', ['pwd', 'groups ana', 'ip addr'], 2, 'ip addr muestra las direcciones configuradas en cada interfaz.'],
+      ['¿Qué comando añade a Ana a soporte y conserva sus grupos suplementarios?', ['sudo usermod -aG soporte ana', 'sudo usermod -G soporte ana', 'sudo groupadd soporte ana'], 0, 'La opción -a conserva las membresías al agregar el grupo indicado con -G.'],
+      ['¿Con qué herramienta revisas si Apache está activo?', ['nano', 'systemctl', 'apt'], 1, 'systemctl status apache2 consulta el estado del servicio.'],
+      ['La aplicación necesita guardar datos en tablas y hacer consultas SQL. ¿Qué componente cumple esa función?', ['Apache', 'DNS', 'MariaDB'], 2, 'MariaDB administra la base de datos; Apache atiende las peticiones web.']
+    ];
+
+    function setUpQuiz(element, questions) {
+      const progress = element.querySelector('.progress');
+      const prompt = element.querySelector('.question');
+      const choices = element.querySelector('.choices');
+      const feedback = element.querySelector('.feedback');
+      const next = element.querySelector('.next');
+      let index = 0;
+      let score = 0;
+
+      function showQuestion(focus = true) {
+        const [question, options, answer, explanation] = questions[index];
+        progress.textContent = `Pregunta ${index + 1} de ${questions.length}`;
+        prompt.textContent = question;
+        feedback.textContent = '';
+        feedback.className = 'feedback';
+        next.hidden = true;
+        const buttons = options.map((option, choice) => {
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.textContent = option;
+          button.addEventListener('click', () => {
+            const correct = choice === answer;
+            if (correct) score++;
+            buttons.forEach(control => { control.disabled = true; });
+            buttons[answer].classList.add('correct');
+            if (!correct) button.classList.add('incorrect');
+            feedback.className = `feedback ${correct ? 'good' : 'bad'}`;
+            feedback.textContent = `${correct ? 'Correcto.' : `Respuesta correcta: ${options[answer]}.`} ${explanation}`;
+            next.textContent = index + 1 === questions.length ? 'Ver resultado' : 'Siguiente';
+            next.hidden = false;
+            next.focus();
+          }, {once: true});
+          return button;
+        });
+        choices.replaceChildren(...buttons);
+        if (focus) prompt.focus();
+      }
+
+      next.addEventListener('click', () => {
+        index++;
+        if (index < questions.length) { showQuestion(); return; }
+        progress.textContent = 'Resultado final';
+        choices.replaceChildren();
+        prompt.textContent = `${score} de ${questions.length} respuestas correctas`;
+        feedback.textContent = '';
+        next.hidden = true;
+        prompt.focus();
+      });
+      element.querySelector('.reset').addEventListener('click', () => { index = 0; score = 0; showQuestion(); });
+      showQuestion(false);
+    }
+
+    setUpQuiz(byId('addresses'), networkQuestions);
+    setUpQuiz(byId('services'), serviceQuestions);
+  </script>
+</body>
+</html>
