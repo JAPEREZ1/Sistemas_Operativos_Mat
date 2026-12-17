@@ -1,44 +1,47 @@
-"""Retos privados. Este archivo nunca se sirve al navegador."""
+"""Retos privados: Flask valida las soluciones y reproduce los movimientos."""
 
 ROOMS = [
     {
-        "title": "El bosque de permisos", "icon": "🔐", "kind": "permissions",
-        "prompt": "Abre el cofre: dueño con todo, grupo con lectura y ejecución, otros sin acceso.",
-        "hint": "r vale 4, w vale 2 y x vale 1. Suma por cada grupo.",
-        "answers": {"750"}, "explanation": "rwx = 7; r-x = 5; --- = 0. El permiso es 750.",
+        "title": "CPU Express", "icon": "🚂", "kind": "cpu",
+        "prompt": "Todos llegan a la vez. Arma el tren SJF: del trabajo más corto al más largo.",
+        "jobs": [{"id": "A", "seconds": 6}, {"id": "C", "seconds": 4}, {"id": "B", "seconds": 2}, {"id": "D", "seconds": 1}],
+        "hint": "SJF ejecuta primero el trabajo con menor duración. Compara los segundos de los vagones.",
+        "answers": {"D,B,C,A"},
+        "explanation": "D → B → C → A. Con todos listos al inicio, SJF elige primero el trabajo más corto.",
     },
     {
-        "title": "El fantasma de los procesos", "icon": "👻", "kind": "process",
-        "prompt": "El proceso zombi necesita a su padre. Elige el PID del padre del proceso en estado Z.",
-        "table": [["PID", "PPID", "ESTADO", "PROCESO"], ["210", "1", "S", "nginx"], ["307", "1", "S", "guardian"], ["412", "307", "Z", "fantasma"], ["533", "210", "S", "mensajero"]],
-        "options": ["210", "307", "412", "533"],
-        "hint": "Busca la fila Z. PPID indica el PID de su proceso padre.",
-        "answers": {"307"}, "explanation": "El zombi es PID 412. Su PPID es 307: ese es su padre.",
+        "title": "Cablemanía", "icon": "🔌", "kind": "wires",
+        "prompt": "Conecta cada origen con quien recibe su petición. Toca un lado y después el otro.",
+        "sources": [{"id": "c", "label": "🌍 Navegador"}, {"id": "n", "label": "🚪 Nginx"}, {"id": "g", "label": "⚙ Gunicorn"}, {"id": "f", "label": "🐍 Flask"}],
+        "targets": [{"id": "s", "label": "🗄 SQLite"}, {"id": "f", "label": "🐍 Flask"}, {"id": "n", "label": "🚪 Nginx"}, {"id": "g", "label": "⚙ Gunicorn"}],
+        "hint": "El navegador llega a Nginx. Nginx pasa a Gunicorn, que ejecuta Flask; Flask consulta SQLite.",
+        "answers": {"c>n,n>g,g>f,f>s"},
+        "explanation": "Navegador → Nginx → Gunicorn → Flask → SQLite: así viaja una petición de esta aplicación.",
     },
     {
-        "title": "El puente de la red", "icon": "🌐", "kind": "network",
-        "prompt": "DHCP ofrece una IP libre. Red 192.168.10.0/24; rango de entrega .100 a .200.",
-        "options": ["192.168.10.0", "192.168.10.101", "192.168.10.255"],
-        "hint": "En esta red /24, .0 es red y .255 es broadcast. Revisa también el rango.",
-        "answers": {"192.168.10.101"}, "explanation": ".101 está dentro del rango y puede asignarse si está libre.",
+        "title": "Aduana de paquetes", "icon": "🛡", "kind": "firewall",
+        "prompt": "Solo SSH y HTTP salen al público. Clasifica cada paquete en su zona.",
+        "packets": [{"port": 8010, "name": "⚙ App interna"}, {"port": 22, "name": "🔑 SSH"}, {"port": 3306, "name": "🗄 MariaDB"}, {"port": 80, "name": "🌐 HTTP"}],
+        "hint": "SSH usa 22 y HTTP usa 80. El puerto de la aplicación y el de la base de datos quedan internos.",
+        "answers": {"public=22,80|private=3306,8010"},
+        "explanation": "Al exterior: 22 y 80. Los servicios internos no necesitan quedar expuestos a los jugadores.",
     },
     {
-        "title": "La torre de los servicios", "icon": "🏰", "kind": "command",
-        "prompt": "La puerta web no responde. Forma el comando para reiniciar nginx con systemctl.",
-        "tokens": ["sudo", "systemctl", "restart", "nginx", "status", "stop"],
-        "hint": "Acción: restart. Servicio: nginx. La orden comienza con sudo systemctl.",
-        "answers": {"sudo systemctl restart nginx", "systemctl restart nginx"},
-        "explanation": "systemctl restart nginx reinicia el servicio; sudo aporta los privilegios necesarios.",
+        "title": "Ruta del respaldo", "icon": "💾", "kind": "pipes",
+        "prompt": "Lleva la copia desde SQLite hasta otro disco. Toca las cuatro tuberías para girarlas.",
+        "pipes": [5, 3, 0, 0, 12, 5],
+        "hint": "La ruta sale a la derecha desde la fila superior, baja por el centro y termina en la fila inferior.",
+        "answers": {"10,12,0,0,3,10"},
+        "explanation": "La copia llega a otro disco. Un respaldo fuera del disco original permite recuperar los datos si ese disco falla.",
     },
     {
-        "title": "El núcleo de memoria", "icon": "💎", "kind": "memory",
-        "prompt": "Último candado: página lógica 2, desplazamiento 12, tamaño de página 64. ¿Dirección física?",
-        "table": [["PÁGINA", "MARCO"], ["0", "3"], ["1", "7"], ["2", "5"]],
-        "hint": "Busca el marco de la página 2. Dirección física = marco × 64 + desplazamiento.",
-        "answers": {"332"}, "explanation": "La página 2 está en el marco 5. 5 × 64 + 12 = 332. ¡Escapaste!",
+        "title": "Rompe el bloqueo", "icon": "🔓", "kind": "deadlock",
+        "prompt": "A tiene el disco y B la red. Ambos necesitan los dos. Libera recursos y termina ambos procesos.",
+        "hint": "Pausa uno para liberar su recurso. Entrégalo al otro, ejecútalo y reutiliza los dos recursos para terminar el que falta.",
+        "answers": {"rB,nA,xA,dB,nB,xB", "rA,dB,xB,dA,nA,xA"},
+        "explanation": "Al liberar un recurso rompiste la espera circular: un proceso terminó, devolvió los recursos y dejó continuar al otro.",
     },
 ]
-
 
 def public_room(index):
     if index >= len(ROOMS):
@@ -46,6 +49,39 @@ def public_room(index):
     room = ROOMS[index]
     return {"index": index, **{k: v for k, v in room.items() if k not in {"answers", "hint", "explanation"}}}
 
+def _deadlock_resolved(answer):
+    owners = {"d": "A", "n": "B"}
+    finished = set()
+    actions = answer.split(",")
+    if not 1 <= len(actions) <= 32:
+        return False
+    for action in actions:
+        if len(action) != 2 or action[1] not in {"A", "B"}:
+            return False
+        operation, process = action
+        if process in finished:
+            return False
+        if operation == "r":
+            for resource, owner in owners.items():
+                if owner == process:
+                    owners[resource] = None
+        elif operation in owners:
+            if owners[operation] is not None:
+                return False
+            owners[operation] = process
+        elif operation == "x":
+            if not all(owner == process for owner in owners.values()):
+                return False
+            finished.add(process)
+            owners = {"d": None, "n": None}
+        else:
+            return False
+    return finished == {"A", "B"}
 
 def check_answer(index, answer):
-    return " ".join(answer.strip().split()) in ROOMS[index]["answers"]
+    if not isinstance(answer, str) or not 0 <= index < len(ROOMS):
+        return False
+    answer = " ".join(answer.strip().split())
+    if ROOMS[index]["kind"] == "deadlock":
+        return _deadlock_resolved(answer)
+    return answer in ROOMS[index]["answers"]
