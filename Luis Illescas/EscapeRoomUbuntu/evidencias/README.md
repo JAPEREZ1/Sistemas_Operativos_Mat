@@ -41,3 +41,19 @@ Reemplacé todos los retos anteriores. Completé las cinco salas en el navegador
 ### Liberación de recursos bloqueados
 
 ![Tablero nuevo de Tuxito](https://github.com/user-attachments/assets/a7442d7f-899a-4d39-aa28-0bf994038e5c)
+
+
+## Actualización comprobada en Ubuntu Server
+
+Actualicé el código desde GitHub y volví a ejecutar el instalador. El servicio y Nginx quedaron activos, la salud respondió correctamente y el firewall conservó SSH y HTTP. Las diez pruebas de los juegos nuevos finalizaron con OK dentro de Ubuntu, incluida la simulación de diez jugadores concurrentes.
+
+Desde Windows abrí el nuevo tren CPU en http://192.168.1.2, superé la primera sala y recargué. La partida UbuntuNuevosLuis conservó 1 de 5 salas y 1000 puntos.
+
+### Juegos nuevos servidos por Ubuntu
+
+![Comprobación real de Ubuntu](https://github.com/user-attachments/assets/fadbe296-964d-46b0-bd88-c583694db72c)
+
+
+### Diez pruebas de la versión nueva en Ubuntu
+
+![Comprobación real de Ubuntu](https://github.com/user-attachments/assets/f384b39a-493b-48cd-8f5c-11e86deb5c4a)
