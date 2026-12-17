@@ -2,7 +2,7 @@
 
 **Luis Anthony Illescas Montalván · Sistemas Operativos**
 
-Esta guía contiene los comandos preparados para la práctica. La aplicación ya se comprobó localmente; las capturas de Ubuntu y la prueba después del reinicio se incorporarán tras ejecutarlas en el servidor.
+El juego se instaló y se comprobó en Ubuntu Server. Las capturas reales están en [evidencias/README.md](evidencias/README.md). Después de recuperar un error de VirtualBox, se comprobó el arranque automático y la persistencia de la partida. Falta la IP fija autorizada o una reserva DHCP.
 
 ## 1. Revisar Ubuntu y la red
 
@@ -66,12 +66,14 @@ git clone --filter=blob:none --sparse --depth 1 --branch luis-tuxito-escape-room
 git -C tuxito-live sparse-checkout set "Luis Illescas/EscapeRoomUbuntu"
 cd "$HOME/tuxito-live/Luis Illescas/EscapeRoomUbuntu"
 bash -n deploy/deploy.sh
-sudo bash deploy/deploy.sh
+sudo SKIP_PACKAGES=1 bash deploy/deploy.sh
 ```
 
 Durante la instalación, APT indicó que los repositorios todavía no eran válidos porque la fecha de la VM estaba atrasada. Revisé `timedatectl` y `chronyc tracking`. Como la sincronización seguía dejando una fecha anterior, desactivé temporalmente NTP y ajusté el reloj a la fecha UTC real de la práctica. Después APT aceptó los repositorios y continuó la descarga. La sincronización automática queda pendiente de revisar con una fuente que entregue la fecha correcta.
 
-El script instala paquetes, crea el usuario de servicio, copia el proyecto a `/opt/tuxito-escape`, prepara el entorno virtual y pide la clave del panel sin mostrarla. Crea `/etc/tuxito-escape.env` como root con permiso `600` y genera una clave de sesión aleatoria.
+En esta VM las herramientas necesarias ya estaban instaladas y una actualización automática ocupaba APT. Usé `SKIP_PACKAGES=1`; el script comprueba las dependencias antes de continuar. En una instalación nueva se ejecuta sin esa opción para instalar los paquetes.
+
+El script crea el usuario de servicio, copia el proyecto a `/opt/tuxito-escape`, prepara el entorno virtual y pide la clave del panel sin mostrarla. Crea `/etc/tuxito-escape.env` como root con permiso `600` y genera una clave de sesión aleatoria.
 
 La aplicación usa por defecto el puerto interno `127.0.0.1:8000`. Si ya lo utiliza el gestor de tareas de la práctica anterior, el instalador elige `127.0.0.1:8010` cuando está libre. Ambos son internos: los jugadores siempre entran por `http://IP`, puerto 80.
 
@@ -156,3 +158,21 @@ sudo sqlite3 /var/lib/tuxito-escape/juego.db ".backup '/var/backups/tuxito-escap
 ```
 
 La actualización del código con el instalador conserva la base de datos y el archivo de entorno existentes.
+
+## Resultado observado el 17 de diciembre
+
+- El servicio `tuxito-escape` y Nginx mostraron `active`. El juego respondió en `http://192.168.1.2` por el puerto 80.
+- UFW mostró estado activo y reglas de SSH y HTTP.
+- Las ocho pruebas se ejecutaron con el Python del entorno virtual de producción y finalizaron con `OK`.
+- La partida `PruebaServidorLuis` conservó la primera sala completada al recargar desde Windows.
+- Netplan mantiene `dhcp4: true` y `dhcp6: true` en `00-installer-config.yaml`; falta una IP autorizada fuera del rango DHCP o una reserva en el router.
+- Se guardó la fecha corregida en el reloj de la VM con `sudo hwclock --systohc --utc`.
+- El primer reinicio esperó una actualización automática y VirtualBox presentó un error de memoria. Después de cerrar el error y volver a arrancar la misma VM, el juego inició automáticamente sin entrar a la consola. Conservó la sala completada, los 1000 puntos y el vencimiento de la partida.
+
+[Ver las cuatro capturas reales](evidencias/README.md).
+
+## Datos conservados después del nuevo arranque
+
+La partida de prueba mantuvo 1 de 5 salas y 1000 puntos. Como la espera superó sus 40 minutos, el servidor la mostró vencida sin perder el resultado.
+
+![Datos conservados después del arranque](https://github.com/user-attachments/assets/cc4303ae-cd04-4224-b8f9-ab5d21df00bc)
