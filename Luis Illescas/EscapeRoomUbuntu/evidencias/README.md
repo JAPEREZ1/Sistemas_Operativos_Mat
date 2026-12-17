@@ -27,3 +27,17 @@ Las capturas corresponden al servidor real de la práctica. La IP actual todaví
 ## Juego desde Windows en la red
 
 ![Juego desde Windows en la red](https://github.com/user-attachments/assets/3c9c5b4c-b9f8-410b-b57b-f6b3f395d87b)
+
+
+## Cinco juegos nuevos: comprobación local
+
+Reemplacé todos los retos anteriores. Completé las cinco salas en el navegador con 1000 puntos, cero errores y cero pistas. Pasaron diez pruebas locales, incluida la simulación de diez jugadores simultáneos. Estas capturas son de la revisión local; las anteriores muestran el despliegue en Ubuntu.
+
+### Tren de procesos SJF
+
+![Tablero nuevo de Tuxito](https://github.com/user-attachments/assets/5cad1b48-ba17-4b9e-a1ea-a26cbc551451)
+
+
+### Liberación de recursos bloqueados
+
+![Tablero nuevo de Tuxito](https://github.com/user-attachments/assets/a7442d7f-899a-4d39-aa28-0bf994038e5c)
