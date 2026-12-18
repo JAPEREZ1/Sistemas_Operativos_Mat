@@ -2,7 +2,7 @@
 
 **Luis Anthony Illescas Montalván · Sistemas Operativos**
 
-El juego se instaló y se comprobó en Ubuntu Server. Las capturas reales están en [evidencias/README.md](evidencias/README.md). Después de recuperar un error de VirtualBox, se comprobó el arranque automático y la persistencia de la partida. La IPv4 fija se aplicó por Netplan y el juego volvió a funcionar solo después de reiniciar. El rango DHCP del router sigue sin verificarse.
+El juego está instalado en Ubuntu Server. La dirección fija actual para presentar desde esta laptop es **http://192.168.56.10/**, mediante la segunda tarjeta de VirtualBox, solo anfitrión. El adaptador puente sigue disponible con DHCP. Las capturas distinguen esta configuración del 18 de diciembre de las pruebas anteriores en casa.
 
 ## 1. Revisar Ubuntu y la red
 
@@ -19,47 +19,52 @@ Debe ser Ubuntu Server 22.04 LTS o posterior. La VM debe usar adaptador puente p
 
 La dirección observada durante la preparación fue `192.168.1.2`. Ese dato no demuestra por sí solo que la IP sea fija; hay que revisar Netplan o la reserva DHCP y comprobarla después de reiniciar.
 
-## 2. IP fija aplicada en esta VM
+## 2. IP fija actual para presentar en esta laptop
 
-La interfaz es `enp0s3`. Conservé `192.168.1.2/24`, que ya estaba asignada a la VM, con puerta de enlace `192.168.1.1`. Primero guardé un respaldo:
+En VirtualBox conservé el adaptador 1 en puente y añadí el adaptador 2 como **Adaptador solo anfitrión**, con `VirtualBox Host-Only Ethernet Adapter`. La laptop tiene `192.168.56.1/24`. En Windows comprobé el DHCP de esa red:
 
-```bash
-sudo cp -a /etc/netplan /home/luis/netplan-respaldo-tuxito-ip
-sudo tee /etc/netplan/90-tuxito-static.yaml
+```powershell
+& 'C:\Program Files\Oracle\VirtualBox\VBoxManage.exe' list dhcpservers
 ```
 
-Con `tee` escribí este contenido y cerré la entrada con Ctrl+D:
+El servidor DHCP es `192.168.56.100` y su rango es `192.168.56.101–192.168.56.254`. Elegí `192.168.56.10`, fuera del rango. En Ubuntu la segunda tarjeta es `enp0s8`. Primero comprobé que no respondiera otra máquina y guardé el respaldo:
+
+```bash
+sudo cp -a /etc/netplan /home/luis/netplan-respaldo-local
+sudo arping -D -I enp0s8 -c 3 192.168.56.10
+sudo cat /etc/netplan/00-installer-config.yaml
+sudo mv /etc/netplan/90-tuxito-static.yaml /etc/netplan/90-tuxito-static.yaml.casa
+sudo tee /etc/netplan/99-tuxito-local.yaml
+```
+
+ARP no recibió respuestas. El archivo original `00-installer-config.yaml` ya tenía `dhcp4: true` y `dhcp6: true` para `enp0s3`; al desactivar la configuración antigua de casa, el puente volvió a DHCP. En `tee` escribí lo siguiente y terminé con Ctrl+D:
 
 ```yaml
 network:
   version: 2
   ethernets:
-    enp0s3:
+    enp0s8:
       dhcp4: false
+      dhcp6: false
       addresses:
-        - 192.168.1.2/24
-      routes:
-        - to: default
-          via: 192.168.1.1
-      nameservers:
-        addresses:
-          - 1.1.1.1
-          - 8.8.8.8
+        - 192.168.56.10/24
+      optional: true
 ```
 
-Este archivo complementa `00-installer-config.yaml`; se conservaron la identificación de la tarjeta y DHCP de IPv6. Después ejecuté:
+Esta tarjeta privada no lleva puerta de enlace ni DNS. La conexión puente conserva la salida a Internet.
 
 ```bash
-sudo chmod 600 /etc/netplan/90-tuxito-static.yaml
+sudo chmod 600 /etc/netplan/99-tuxito-local.yaml
 sudo netplan generate
 sudo netplan try --timeout 90
-sudo netplan get ethernets.enp0s3
-ip -4 a show enp0s3
+ip -br a
+ip -4 a show enp0s8
+systemctl is-active tuxito-escape nginx
 ```
 
-Mientras `netplan try` esperaba, recargué el juego desde Windows. Como respondió, confirmé con Enter. La configuración mostró `dhcp4: false`, la dirección fija y duración `forever`.
+Abrí `http://192.168.56.10/` desde Windows durante la prueba y confirmé con Enter. La IP mostró `valid_lft forever` y los servicios estaban activos. El puente obtuvo `192.168.21.133/23` por DHCP en el instituto.
 
-No se modificó el router Nokia. No pude revisar su rango DHCP: queda pendiente confirmar que esta dirección esté excluida de sus asignaciones o reservarla. Para usar la VM en el instituto se revisarán la IP y la puerta de enlace de esa otra red.
+**Alcance:** la IP fija privada permite jugar desde la propia laptop sin conocer la clave del router. El enunciado pide puente para acceso desde otros equipos; ese adaptador se mantiene, pero una IP fija de la red del instituto requiere sus datos autorizados. No se ha comprobado acceso desde otra computadora del instituto. La configuración antigua `192.168.1.2` ya no está activa.
 
 ## 3. Copiar el proyecto y desplegar
 
@@ -163,7 +168,7 @@ sudo sqlite3 /var/lib/tuxito-escape/juego.db ".backup '/var/backups/tuxito-escap
 
 La actualización del código con el instalador conserva la base de datos y el archivo de entorno existentes.
 
-## Resultado observado el 17 de diciembre
+## Pruebas anteriores en casa · 17 de diciembre
 
 - El servicio `tuxito-escape` y Nginx mostraron `active`. El juego respondió en `http://192.168.1.2` por el puerto 80.
 - UFW mostró estado activo y reglas de SSH y HTTP.
@@ -171,7 +176,7 @@ La actualización del código con el instalador conserva la base de datos y el a
 - Las diez pruebas de la actualización se ejecutaron con el Python del entorno virtual de producción y finalizaron con `OK`, incluida la simulación de diez jugadores concurrentes.
 - Desde Windows abrí el nuevo tren CPU, superé la sala y recargué: la partida `UbuntuNuevosLuis` conservó una sala completada y 1000 puntos.
 - La partida `PruebaServidorLuis` conservó la primera sala completada al recargar desde Windows.
-- Netplan combina el archivo original con `90-tuxito-static.yaml`: IPv4 fija `192.168.1.2/24`, `dhcp4: false` y la configuración IPv6 anterior conservada. La exclusión del rango DHCP del router sigue sin verificarse.
+- Netplan combina el archivo original con `90-tuxito-static.yaml`: IPv4 fija `192.168.1.2/24`, `dhcp4: false` y la configuración IPv6 anterior conservada. Esta configuración de casa fue sustituida el 18 de diciembre por la red privada descrita arriba.
 - Se guardó la fecha corregida en el reloj de la VM con `sudo hwclock --systohc --utc`.
 - El primer reinicio esperó una actualización automática y VirtualBox presentó un error de memoria. Después de cerrar el error y volver a arrancar la misma VM, el juego inició automáticamente sin entrar a la consola. Conservó la sala completada, los 1000 puntos y el vencimiento de la partida.
 
@@ -184,10 +189,15 @@ La partida de prueba mantuvo 1 de 5 salas y 1000 puntos. Como la espera superó 
 ![Datos conservados después del arranque](https://github.com/user-attachments/assets/cc4303ae-cd04-4224-b8f9-ab5d21df00bc)
 
 
-## Comprobación después de fijar la IP
+## Reinicio anterior con la IP de casa
 
 Una actualización automática llevaba tiempo bloqueada en una descarga HTTP. Se solicitó detener el proceso de actualización y se terminó su descargador; no estaba ejecutando dpkg. `systemctl list-jobs` quedó sin trabajos y `sudo dpkg --audit` no mostró incidencias. No se desactivó el temporizador de actualizaciones.
 
 El reinicio se programó con `sudo shutdown -r +1`. Cerré el teclado virtual de VirtualBox antes de que comenzara. Ubuntu volvió a su pantalla de inicio de sesión sin el error anterior de VirtualBox. Desde Windows abrí `http://192.168.1.2`: el juego respondió sin iniciar manualmente el servicio. El apodo UbuntuNuevosLuis seguía registrado.
 
 Para comprobar una partida nueva, entré como EntregaLuisFinal, superé el tren CPU y recargué la página: conservó una sala y 1000 puntos. Las capturas están en [evidencias/README.md](evidencias/README.md).
+
+
+## Comprobación actual del 18 de diciembre
+
+Después de configurar la segunda tarjeta, la partida DemoInstitutoLuis superó CPU Express con 1000 puntos. El reinicio se programó con `sudo shutdown -r +1`, cerrando antes el teclado software. Ubuntu volvió a su consola y el juego respondió de nuevo en `http://192.168.56.10/` sin iniciar manualmente el servicio. El apodo seguía registrado, pero el navegador volvió a la bienvenida: queda pendiente diagnosticar el reloj/sesión antes de considerar comprobada la recuperación completa de esa partida. No se ha probado acceso desde otra computadora del instituto.
