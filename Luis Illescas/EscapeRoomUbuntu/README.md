@@ -39,13 +39,13 @@ Las sesiones están firmadas; las operaciones de escritura verifican un token CS
 
 ## Estado comprobado
 
-Desplegué el juego en Ubuntu Server con Gunicorn en `127.0.0.1:8010`, Nginx en el puerto 80 y el servicio `tuxito-escape` activo y habilitado. UFW quedó activo permitiendo SSH y HTTP. Desde Windows abrí `http://192.168.1.2`, superé la primera sala y comprobé que el avance seguía después de recargar.
+El juego está desplegado en Ubuntu Server con Gunicorn en `127.0.0.1:8010`, Nginx en el puerto 80 y `tuxito-escape` activo y habilitado. UFW permite SSH y HTTP. Pasaron diez pruebas locales y las mismas diez en Ubuntu, incluida la simulación de diez jugadores concurrentes.
 
-Las diez pruebas de la actualización pasaron dentro de Ubuntu: retos nuevos, diez jugadores concurrentes, reloj, persistencia, pistas y administración. Las [capturas reales](evidencias/README.md) muestran el despliegue y la comprobación de los juegos nuevos.
+**Acceso fijo desde esta laptop: http://192.168.56.10/**. El 18 de diciembre añadí una segunda tarjeta de VirtualBox, solo anfitrión, con IPv4 fija `192.168.56.10/24` en `enp0s8`. Windows usa `192.168.56.1`. Verifiqué el DHCP de VirtualBox: reparte de `.101` a `.254`, por lo que `.10` queda fuera. Una prueba ARP tampoco detectó otro equipo usando esa dirección. Netplan validó el archivo; confirmé `netplan try` después de abrir el juego. La dirección mostró duración permanente y los dos servicios estaban activos.
 
-Configuré la IPv4 fija `192.168.1.2/24` por Netplan, conservando la dirección que ya usaba la VM. El archivo `90-tuxito-static.yaml` tiene permiso 600; `netplan get` muestra `dhcp4: false` y `ip -4 a` muestra duración permanente. Apliqué el cambio con `netplan try`, comprobé el juego desde Windows y lo confirmé. No se modificó el router; su rango DHCP sigue sin verificarse, por lo que falta confirmar la exclusión o reserva de esta dirección para evitar que se asigne a otro equipo.
+El adaptador 1 sigue en puente. Restauré su IPv4 por DHCP: en el instituto obtuvo `192.168.21.133/23`. La configuración antigua de casa quedó respaldada y desactivada; no se modificó ningún router. La dirección fija privada sirve para presentar en la propia laptop. **Otros equipos del instituto no pueden usar 192.168.56.10**: para eso hace falta una dirección autorizada en la red puente y comprobar el acceso desde esos equipos.
 
-El arranque automático y la persistencia se comprobaron antes de este cambio de red: después de recuperar un error de VirtualBox, Ubuntu volvió a arrancar y el juego se inició solo. La partida conservó una sala y los 1000 puntos; el servidor marcó el tiempo agotado tras los 40 minutos. El reinicio con la IP fija también se comprobó: Ubuntu volvió a la pantalla de inicio de sesión y el juego abrió desde Windows en la misma dirección, sin arrancar manualmente la aplicación. El apodo anterior siguió registrado. Después creé EntregaLuisFinal, superé CPU Express y recargué: se conservaron 1 de 5 salas y 1000 puntos.
+Las [capturas reales](evidencias/README.md) distinguen las comprobaciones anteriores en casa de la configuración actual.
 
 ## Ejecutar las pruebas
 
