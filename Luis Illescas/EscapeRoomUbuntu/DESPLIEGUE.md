@@ -198,6 +198,20 @@ El reinicio se programó con `sudo shutdown -r +1`. Cerré el teclado virtual de
 Para comprobar una partida nueva, entré como EntregaLuisFinal, superé el tren CPU y recargué la página: conservó una sala y 1000 puntos. Las capturas están en [evidencias/README.md](evidencias/README.md).
 
 
-## Comprobación actual del 18 de diciembre
+## Comprobación final del 18 de diciembre
 
-Después de configurar la segunda tarjeta, la partida DemoInstitutoLuis superó CPU Express con 1000 puntos. El reinicio se programó con `sudo shutdown -r +1`, cerrando antes el teclado software. Ubuntu volvió a su consola y el juego respondió de nuevo en `http://192.168.56.10/` sin iniciar manualmente el servicio. El apodo seguía registrado, pero el navegador volvió a la bienvenida: queda pendiente diagnosticar el reloj/sesión antes de considerar comprobada la recuperación completa de esa partida. No se ha probado acceso desde otra computadora del instituto.
+El primer arranque con la red privada respondió en la IP fija y conservó el apodo, pero el navegador perdió su sesión. Al revisar `date -u` y `timedatectl` detecté unos 12 minutos de atraso, con NTP inactivo. Ajusté la hora UTC tomando como referencia el reloj de Windows y ejecuté:
+
+```bash
+sudo hwclock --systohc --utc
+timedatectl
+ip -br a
+systemctl is-active tuxito-escape nginx
+sudo shutdown -r +1
+```
+
+La hora UTC del sistema y del RTC quedó corregida. La sincronización automática NTP sigue inactiva; esta prueba utiliza la hora guardada en la VM. Cerré el teclado software antes del reinicio.
+
+Después de corregir la hora y guardarla en el RTC, reinicié Ubuntu otra vez. Sin entrar a la consola ni iniciar manualmente la aplicación, recargué http://192.168.56.10/ en el mismo navegador. La partida RelojFinalLuis conservó CPU Express completada, 1000 puntos y el reloj en marcha (37:30). Quedó comprobado el arranque automático con la IP fija y la recuperación de la sesión después de este reinicio.
+
+No se ha comprobado el acceso desde otra computadora del instituto. La IP fija 192.168.56.10 pertenece a la red privada de la laptop; el adaptador puente se conserva con DHCP.
