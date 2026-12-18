@@ -90,7 +90,7 @@ Después creé EntregaLuisFinal, superé CPU Express y recargué. Se conservaron
 
 El adaptador 1 conserva el puente y obtiene 192.168.21.133/23 por DHCP. El adaptador 2 es solo anfitrión, con 192.168.56.10/24 fija en enp0s8. Windows usa 192.168.56.1/24. El DHCP de VirtualBox reparte de 192.168.56.101 a 192.168.56.254, por lo que la IP elegida queda fuera. ARP no detectó otro equipo usando .10. Netplan validó el archivo, confirmé netplan try después de abrir el juego y la IP mostró duración permanente. Ambos servicios estaban activos.
 
-La partida DemoInstitutoLuis superó CPU Express con 1000 puntos. Después programé un reinicio con sudo shutdown -r +1 y cerré el teclado software. Ubuntu volvió a su consola y el juego respondió en la misma IP sin iniciar manualmente el servicio. El apodo siguió registrado, pero la sesión del navegador no se recuperó; esa incidencia queda pendiente de diagnóstico del reloj/sesión. No se presenta como una prueba de recuperación completa de la partida tras ese reinicio.
+La partida DemoInstitutoLuis superó CPU Express con 1000 puntos. Después programé un reinicio con sudo shutdown -r +1 y cerré el teclado software. Ubuntu volvió a su consola y el juego respondió en la misma IP sin iniciar manualmente el servicio. El apodo siguió registrado, pero la sesión del navegador no se recuperó; esa primera prueba no recuperó la sesión. Se corrigió el reloj y se repitió la comprobación con éxito, como se muestra al final.
 
 Esta IP sirve para jugar desde la propia laptop. El acceso desde otra computadora del instituto requiere una dirección autorizada de la red puente y su propia comprobación.
 
@@ -101,3 +101,19 @@ Esta IP sirve para jugar desde la propia laptop. El acceso desde otra computador
 ### Ubuntu tras reiniciar con la nueva IP
 
 ![Ubuntu después del reinicio](https://github.com/user-attachments/assets/60822833-62ff-4df7-ae61-8ff7e098e2eb)
+
+
+## Corrección del reloj y comprobación de sesión
+
+El 18 de diciembre detecté unos 12 minutos de atraso en Ubuntu con NTP inactivo. Ajusté la hora UTC tomando como referencia el reloj de Windows y la guardé con `sudo hwclock --systohc --utc`. `timedatectl` mostró la hora corregida en el sistema y en el RTC. La red y ambos servicios seguían activos. La partida nueva RelojFinalLuis conservó la primera sala y 1000 puntos al recargar.
+
+### Reloj corregido, red y servicios
+
+![Reloj corregido, red privada y servicios activos](https://github.com/user-attachments/assets/74aed013-f9fa-4ede-b62c-41beea3fbf24)
+
+
+### Partida conservada después del reinicio final
+
+Después de corregir la hora y guardarla en el RTC, reinicié Ubuntu otra vez. Sin entrar a la consola ni iniciar manualmente la aplicación, recargué http://192.168.56.10/ en el mismo navegador. La partida RelojFinalLuis conservó CPU Express completada, 1000 puntos y el reloj en marcha (37:30). Quedó comprobado el arranque automático con la IP fija y la recuperación de la sesión después de este reinicio.
+
+![Partida conservada tras el reinicio final](https://github.com/user-attachments/assets/83acbff7-6b1e-458e-a413-9003462ca222)
