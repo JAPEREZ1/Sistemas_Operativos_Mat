@@ -1,0 +1,64 @@
+### ip a (enp0s3)
+2: enp0s3: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc pfifo_fast state UP group default qlen 1000
+    altname enx080027ea68ce
+    inet 192.168.1.155/24 brd 192.168.1.255 scope global enp0s3
+       valid_lft forever preferred_lft forever
+
+### ip route
+default via 192.168.1.1 dev enp0s3 proto static 
+
+### systemctl status kernelpanic
+● kernelpanic.service - Kernel Panic - juego de comandos Linux
+     Loaded: loaded (/etc/systemd/system/kernelpanic.service; enabled; preset: enabled)
+     Active: active (running) since Thu 2026-12-10 20:04:46 UTC; 2min 4s ago
+ Invocation: 3707e4bde2a94921a7802faabb637933
+   Main PID: 5243 (node)
+      Tasks: 11 (limit: 1888)
+     Memory: 19.1M (peak: 20.4M)
+        CPU: 540ms
+     CGroup: /system.slice/kernelpanic.service
+             └─5243 /usr/bin/node /opt/kernelpanic/server.js
+
+dic 10 20:04:46 server-Alexander systemd[1]: Started kernelpanic.service - Kernel Panic - juego de comandos Linux.
+dic 10 20:04:47 server-Alexander node[5243]: (node:5243) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+dic 10 20:04:47 server-Alexander node[5243]: (Use `node --trace-warnings ...` to show where the warning was created)
+
+### systemctl status nginx
+● nginx.service - A high performance web server and a reverse proxy server
+     Loaded: loaded (/usr/lib/systemd/system/nginx.service; enabled; preset: enabled)
+     Active: active (running) since Thu 2026-12-10 15:35:25 UTC; 4h 31min ago
+ Invocation: 7d0b1642f42b4ceba70b651995405aed
+       Docs: man:nginx(8)
+   Main PID: 1120 (nginx)
+      Tasks: 3 (limit: 1888)
+     Memory: 4.9M (peak: 7.7M)
+
+### ufw status
+Status: active
+
+To                         Action      From
+--                         ------      ----
+22/tcp                     ALLOW       Anywhere                  
+80/tcp                     ALLOW       Anywhere                  
+OpenSSH                    ALLOW       Anywhere                  
+8080/tcp                   ALLOW       Anywhere                  
+22/tcp (v6)                ALLOW       Anywhere (v6)             
+80/tcp (v6)                ALLOW       Anywhere (v6)             
+OpenSSH (v6)               ALLOW       Anywhere (v6)             
+8080/tcp (v6)              ALLOW       Anywhere (v6)             
+
+
+### permisos del archivo de entorno
+-rw------- 1 root root 177 Dec 10 20:04 /etc/kernelpanic.env
+
+### usuario del servicio
+USER         PID CMD
+kernelp+    5243 /usr/bin/node /opt/kernelpanic/server.js
+
+### puertos en escucha
+LISTEN 0      511        127.0.0.1:8001      0.0.0.0:*    users:(("node",pid=5243,fd=24))                                                         
+LISTEN 0      511          0.0.0.0:8080      0.0.0.0:*    users:(("nginx",pid=5250,fd=8),("nginx",pid=5248,fd=8),("nginx",pid=1120,fd=8))         
+LISTEN 0      4096         0.0.0.0:22        0.0.0.0:*    users:(("sshd",pid=1186,fd=3),("systemd",pid=1,fd=264))                                 
+LISTEN 0      511          0.0.0.0:80        0.0.0.0:*    users:(("nginx",pid=5250,fd=5),("nginx",pid=5248,fd=5),("nginx",pid=1120,fd=5))         
+LISTEN 0      4096            [::]:22           [::]:*    users:(("sshd",pid=1186,fd=4),("systemd",pid=1,fd=269))                                 
+LISTEN 0      511             [::]:80           [::]:*    users:(("nginx",pid=5250,fd=12),("nginx",pid=5248,fd=12),("nginx",pid=1120,fd=12))      

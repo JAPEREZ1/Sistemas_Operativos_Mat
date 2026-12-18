@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Kernel Panic: Duelo de Procesos</title>
+<link rel="stylesheet" href="/css/xp.css">
+<script type="importmap">{"imports":{"three":"/vendor/three/three.module.js","three/addons/":"/vendor/three/addons/"}}</script>
+</head>
+<body>
+<canvas id="lienzo"></canvas>
+<div id="velo"></div>
+
+<!-- Carga -->
+<div id="pantalla-carga" class="pantalla">
+  <div class="ventana centro" style="width:min(86vw,420px)">
+    <div class="titulo"><span>Kernel Panic</span><i class="x">×</i></div>
+    <div class="cuerpo">
+      <p class="logo-chico">Cargando el escritorio...</p>
+      <div class="barra-xp"><div id="carga-barra"></div></div>
+      <p id="carga-txt" class="chico">Preparando modelos 3D</p>
+    </div>
+  </div>
+</div>
+
+<!-- Título -->
+<div id="pantalla-titulo" class="pantalla oculta" style="align-items:flex-end;padding-bottom:56px">
+  <div class="logo">
+    <h1>Kernel <em>Panic</em></h1>
+    <h2>Duelo de Procesos</h2>
+  </div>
+  <div class="ventana centro" style="width:min(90vw,380px);margin:0 auto">
+    <div class="titulo"><span>Iniciar sesión</span><i class="x">×</i></div>
+    <div class="cuerpo">
+      <label for="apodo">Escribe tu apodo de usuario:</label>
+      <input id="apodo" maxlength="14" autocomplete="off" placeholder="Tu apodo">
+      <p id="titulo-error" class="error"></p>
+      <div class="fila">
+        <button id="btn-iniciar" class="btn-verde">▶ Jugar</button>
+        <button id="btn-comojugar" class="btn">Cómo jugar</button>
+        <button id="btn-ranking" class="btn">Ranking</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- HUD de combate -->
+<div id="hud" class="oculta">
+  <div class="hud-arriba">
+    <div class="ventana hud-j">
+      <div class="titulo"><span id="hud-apodo">Jugador</span><span id="hud-puntaje">0 pts</span></div>
+      <div class="cuerpo">
+        <div class="barra-vida jugador"><div id="vida-j"></div><b id="vida-j-n">100</b></div>
+        <div class="sub" id="hud-combo">Racha: 0</div>
+      </div>
+    </div>
+    <div class="hud-centro">
+      <div id="reloj-ronda" class="reloj">6</div>
+      <div id="letras" class="letras"></div>
+    </div>
+    <div class="ventana hud-b">
+      <div class="titulo"><span id="hud-jefe">Jefe</span><span id="hud-ronda">Ronda 1</span></div>
+      <div class="cuerpo">
+        <div class="barra-vida jefe"><div id="vida-b"></div><b id="vida-b-n">60</b></div>
+        <div class="sub" id="hud-sub"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="terminal" class="terminal"><span id="tell-texto">&gt; _</span></div>
+  <div id="banner" class="banner oculta"></div>
+  <div id="numeros"></div>
+
+  <div class="hud-abajo">
+    <div class="barra-tiempo" id="caja-barra"><div id="barra-ronda"></div></div>
+
+    <!-- Pregunta (Quiz-pelea y Duelo) -->
+    <div id="panel-quiz" class="ventana panel-v oculta">
+      <div class="titulo"><span id="q-titulo">Pregunta</span><span id="q-tema"></span></div>
+      <div class="cuerpo">
+        <pre id="q-texto"></pre>
+        <div id="q-opciones"></div>
+        <div id="q-res"></div>
+      </div>
+    </div>
+
+    <div class="botones-extra"><button class="btn" id="btn-pista">💡 Pista −15 <kbd>H</kbd></button></div>
+  </div>
+</div>
+
+<!-- Mensajes -->
+<div id="ventana-msg" class="pantalla oculta">
+  <div class="ventana centro" style="width:min(94vw,500px)">
+    <div class="titulo"><span id="msg-titulo">Aviso</span><i class="x" id="msg-x">×</i></div>
+    <div class="cuerpo">
+      <div id="msg-cuerpo"></div>
+      <div class="fila der"><button id="msg-ok" class="btn-verde">Aceptar</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- Contraseña final -->
+<div id="ventana-final" class="pantalla oculta">
+  <div class="ventana centro" style="width:min(94vw,440px)">
+    <div class="titulo"><span>🔐 Acceso root</span><i class="x">×</i></div>
+    <div class="cuerpo">
+      <p>Los 5 jefes soltaron una letra cada uno. Júntalas en orden y escribe la contraseña:</p>
+      <div id="final-letras" class="letras grande"></div>
+      <input id="final-clave" maxlength="5" autocomplete="off" placeholder="_ _ _ _ _" style="text-align:center;letter-spacing:.4em;font-size:22px;text-transform:uppercase">
+      <p id="final-error" class="error"></p>
+      <div class="fila der"><button id="final-ok" class="btn-verde">Entrar como root</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- Ranking -->
+<div id="ventana-ranking" class="pantalla oculta">
+  <div class="ventana centro" style="width:min(96vw,560px)">
+    <div class="titulo"><span>🏆 Tabla de clasificación</span><i class="x" id="rank-x">×</i></div>
+    <div class="cuerpo">
+      <div id="rank-cuerpo"></div>
+      <div class="fila der"><button id="rank-ok" class="btn">Cerrar</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- Barra de tareas -->
+<div id="tareas">
+  <button id="t-inicio" class="inicio"><i></i>inicio</button>
+  <div class="t-ventana" id="t-ventana">Kernel Panic</div>
+  <div class="t-bandeja">
+    <button id="t-estilo" title="Cambiar calidad de imagen">Retro</button>
+    <button id="t-mute" title="Sonido">🔊</button>
+    <span id="t-reloj">--:--</span>
+  </div>
+</div>
+
+<script type="module" src="/js/main.js"></script>
+</body>
+</html>

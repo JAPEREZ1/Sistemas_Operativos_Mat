@@ -1,0 +1,20 @@
+[Unit]
+Description=Kernel Panic - juego de comandos Linux
+After=network.target
+
+[Service]
+Type=simple
+User=kernelpanic
+Group=kernelpanic
+WorkingDirectory=/opt/kernelpanic
+EnvironmentFile=/etc/kernelpanic.env
+ExecStart=/usr/bin/node /opt/kernelpanic/server.js
+Restart=always
+RestartSec=3
+StateDirectory=kernelpanic
+NoNewPrivileges=true
+ProtectSystem=full
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
