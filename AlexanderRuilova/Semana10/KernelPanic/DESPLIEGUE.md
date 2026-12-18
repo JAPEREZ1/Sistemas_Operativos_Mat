@@ -151,3 +151,11 @@ LISTEN 0      511             [::]:80           [::]:*    users:(("nginx",pid=52
 Resultado: IP fija `192.168.1.155` (ruta `proto static`), servicio activo y habilitado, ejecutándose como usuario `kernelpanic` (no root), `/etc/kernelpanic.env` con `-rw-------`, ufw solo con SSH, 80 y 8080.
 
 Pendiente: captura del juego abierto desde el celular y prueba de `sudo reboot`.
+
+## 7. Cambio de red (llevar el servidor al instituto)
+La IP fija solo sirve en el rango de la red donde se configuró. En otra red hay que cambiarla:
+1. En la consola del servidor, con un cable o wifi conectado a la nueva red, mirar el rango: `ip route` (si no hay red, ver `ip a`).
+2. Opción rápida, tomar IP automática: editar `/etc/netplan/00-installer-config.yaml` y dejar `dhcp4: true` (quitar `addresses`, `routes` y `nameservers`), luego `sudo netplan apply` y `hostname -I`.
+3. Opción con IP fija: usar una IP libre de ese rango (pedirla al docente), con su puerta de enlace, y repetir `sudo netplan apply`.
+4. Si el servidor es una máquina virtual de VirtualBox, el adaptador debe estar en **Adaptador puente** (Bridged) sobre la interfaz que tenga conexión a esa red.
+5. Abrir `http://NUEVA_IP/` desde otro equipo para comprobar. El servicio arranca solo; no hay que reinstalar nada.
