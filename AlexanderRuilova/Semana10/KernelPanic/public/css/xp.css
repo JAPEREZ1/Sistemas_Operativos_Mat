@@ -1,0 +1,188 @@
+/* Kernel Panic - estilo Windows XP (Luna) + brillo de gel */
+:root{
+  --azul:#0a50d8; --azul2:#3d95ff; --beige:#ece9d8; --borde:#0831d9; --verde:#3c9a2e; --texto:#111;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#5aa0ee;font-family:Tahoma,"Trebuchet MS",Verdana,sans-serif;color:var(--texto);user-select:none;touch-action:manipulation}
+#lienzo{position:fixed;inset:0;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges;display:block}
+#lienzo.nitido{image-rendering:auto}
+#velo{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 55%,rgba(0,20,80,.35));z-index:1}
+#velo.flash{animation:flash .35s ease-out}
+@keyframes flash{from{background:rgba(255,255,255,.7)}to{background:radial-gradient(ellipse at center,transparent 55%,rgba(0,20,80,.35))}}
+.oculta{display:none!important}
+
+/* Ventanas */
+.pantalla{position:fixed;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;pointer-events:none}
+.pantalla>*{pointer-events:auto}
+.pantalla.fondo{background:rgba(0,30,90,.35)}
+.ventana{background:var(--beige);border:1px solid var(--borde);border-radius:9px 9px 3px 3px;box-shadow:3px 4px 14px rgba(0,20,80,.5),inset 0 0 0 2px #0a50d8;overflow:hidden}
+.ventana.centro{margin:auto}
+.titulo{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 6px 4px 9px;color:#fff;font-weight:bold;font-size:13px;text-shadow:1px 1px 0 #0a246a;
+  background:linear-gradient(#3d95ff 0%,#0a5be0 12%,#0a50d8 55%,#0a46c0 88%,#093aa0 100%);border-radius:7px 7px 0 0}
+.titulo .x{font-style:normal;display:inline-flex;align-items:center;justify-content:center;width:21px;height:21px;border:1px solid #fff;border-radius:3px;font-size:16px;line-height:1;cursor:pointer;
+  background:radial-gradient(circle at 30% 25%,#f6a592,#d3441a 70%);box-shadow:inset 0 0 2px rgba(255,255,255,.6)}
+.cuerpo{padding:12px 14px}
+.cuerpo p{margin:.4em 0}
+.chico{font-size:12px;color:#444}
+.error{color:#b00020;min-height:1.2em;font-size:13px;font-weight:bold}
+label{display:block;font-size:13px;margin-bottom:4px}
+input{width:100%;padding:7px 8px;border:1px solid #7f9db9;border-radius:2px;font:15px Tahoma,sans-serif;user-select:text;background:#fff}
+input:focus{outline:2px solid #3d95ff}
+.fila{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.fila.der{justify-content:flex-end}
+
+/* Botones */
+.btn,.btn-verde{font:13px Tahoma,sans-serif;border-radius:4px;padding:7px 14px;cursor:pointer;color:#000;border:1px solid #003c74;
+  background:linear-gradient(#fff 0%,#ecebe5 60%,#d6d0c5 100%);box-shadow:inset 0 0 0 1px #fff}
+.btn:hover{box-shadow:inset 0 0 0 2px #f9be4f}
+.btn:active{background:linear-gradient(#cdc9bd,#e7e5db)}
+.btn:disabled,.btn-verde:disabled,.gel:disabled{opacity:.45;cursor:not-allowed;filter:grayscale(.6)}
+.btn-verde{color:#fff;font-weight:bold;font-style:italic;text-shadow:1px 1px 1px #1d5a10;border-color:#1d6a12;
+  background:linear-gradient(#6fcf55 0%,#3ca52b 50%,#2c8a1d 51%,#3aa42a 100%);box-shadow:inset 0 1px 1px rgba(255,255,255,.7)}
+.btn-verde:hover{filter:brightness(1.1)}
+kbd{font:10px monospace;background:rgba(0,0,0,.12);border-radius:3px;padding:0 4px;margin-left:4px}
+
+/* Logo de título */
+.logo{position:fixed;top:7vh;left:0;right:0;text-align:center;z-index:11;pointer-events:none}
+.logo h1{margin:0;font:italic bold clamp(40px,9vw,84px) "Trebuchet MS",Tahoma,sans-serif;color:#fff;letter-spacing:-1px;
+  text-shadow:0 0 12px #3d95ff,0 4px 0 #0a50d8,0 6px 10px rgba(0,30,120,.6)}
+.logo h1 em{color:#ffe14a;text-shadow:0 0 12px #ff9a1a,0 4px 0 #c96a00,0 6px 10px rgba(120,50,0,.6)}
+.logo h2{margin:2px 0 0;font:bold clamp(15px,3vw,24px) Tahoma,sans-serif;color:#fff;letter-spacing:.35em;text-shadow:0 2px 4px #0a246a}
+.logo-chico{font:italic bold 18px "Trebuchet MS",sans-serif;color:#0a50d8;margin:4px 0 10px}
+
+/* Barra de progreso XP */
+.barra-xp{height:18px;border:1px solid #686868;border-radius:4px;padding:2px;background:#fff}
+.barra-xp div{height:100%;width:0;border-radius:2px;
+  background:repeating-linear-gradient(90deg,#37d332 0 9px,transparent 9px 11px)}
+
+/* HUD */
+#hud{position:fixed;inset:0;z-index:5;pointer-events:none}
+#hud>*{pointer-events:none}
+.hud-arriba{position:absolute;top:8px;left:8px;right:8px;display:flex;gap:8px;align-items:flex-start;justify-content:space-between}
+.hud-j,.hud-b{width:min(36vw,330px)}
+.hud-j .titulo,.hud-b .titulo{font-size:12px}
+.hud-centro{text-align:center;flex:0 0 auto}
+.reloj{font:bold 34px "Trebuchet MS",sans-serif;color:#fff;text-shadow:0 0 8px #0a50d8,0 2px 0 #0a246a,0 0 3px #000;min-width:60px}
+.reloj.urgente{color:#ffd84a;animation:pulso .5s infinite alternate}
+@keyframes pulso{to{transform:scale(1.15)}}
+.letras{display:flex;gap:4px;justify-content:center}
+.letras span{width:22px;height:26px;display:inline-flex;align-items:center;justify-content:center;border:1px solid #003c74;border-radius:3px;background:#fff;font:bold 15px monospace;color:#0a50d8}
+.letras span.vacia{background:#c9d4ea;color:#7f8fb0}
+.letras.grande span{width:44px;height:52px;font-size:28px}
+.barra-vida{position:relative;height:20px;border:1px solid #1b3f8a;border-radius:10px;background:#cfd8ec;overflow:hidden;box-shadow:inset 0 2px 3px rgba(0,0,0,.3)}
+.barra-vida>div{height:100%;width:100%;border-radius:10px;transition:width .5s ease-out}
+.barra-vida.jugador>div{background:linear-gradient(#9fe6ff 0%,#2fa4ff 45%,#0a6ae0 55%,#28d0ff 100%)}
+.barra-vida.jefe>div{background:linear-gradient(#ffb0b0 0%,#ff4a4a 45%,#c80d0d 55%,#ff6a3a 100%)}
+.barra-vida b{position:absolute;inset:0;text-align:center;font:bold 12px Tahoma;line-height:18px;color:#fff;text-shadow:0 1px 2px #000}
+.energia{display:flex;align-items:center;gap:5px;margin-top:6px}
+.energia i{width:18px;height:18px;border-radius:50%;border:1px solid #4a2a8a;background:#d6cdee}
+.energia i.on{background:radial-gradient(circle at 35% 30%,#fff,#c58bff 40%,#7a2fe0);box-shadow:0 0 8px #b06bff}
+.energia span{font-size:11px;color:#4a2a8a;font-weight:bold}
+.sub{font-size:11px;color:#555;margin-top:5px}
+
+.terminal{position:absolute;left:50%;top:calc(8px + 118px);transform:translateX(-50%);max-width:min(92vw,520px);background:rgba(0,0,0,.82);color:#7dff7d;border:1px solid #7dff7d;border-radius:4px;
+  padding:5px 12px;font:13px "Lucida Console",monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.banner{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);text-align:center;font:italic bold clamp(22px,5vw,46px) "Trebuchet MS",sans-serif;color:#fff;
+  text-shadow:0 0 14px #3d95ff,0 3px 0 #0a50d8,0 5px 8px rgba(0,0,0,.5);white-space:pre-line;animation:aparece .35s ease-out;width:94vw}
+.banner small{display:block;font:bold clamp(13px,2.4vw,20px) Tahoma;color:#ffe14a;text-shadow:0 2px 3px #000}
+@keyframes aparece{from{transform:translate(-50%,-50%) scale(.4);opacity:0}to{transform:translate(-50%,-50%) scale(1);opacity:1}}
+#numeros{position:absolute;inset:0;overflow:hidden}
+.num{position:absolute;font:bold 30px "Trebuchet MS",sans-serif;color:#fff;text-shadow:0 0 6px #000,2px 2px 0 #000;animation:sube 1.1s ease-out forwards;transform:translate(-50%,-50%)}
+.num.malo{color:#ff5a4a}.num.bueno{color:#ffe14a}
+@keyframes sube{from{opacity:1;margin-top:0}to{opacity:0;margin-top:-70px}}
+
+.hud-abajo{position:absolute;left:0;right:0;bottom:34px;padding:0 8px 6px;display:flex;flex-direction:column;gap:6px;align-items:center;pointer-events:none}
+.hud-abajo>*{pointer-events:auto}
+.barra-tiempo{width:min(96vw,720px);height:12px;border:1px solid #1b3f8a;border-radius:7px;background:rgba(255,255,255,.55);overflow:hidden}
+.barra-tiempo.chica{width:100%;margin-top:10px}
+.barra-tiempo div{height:100%;width:100%;background:linear-gradient(#ffe98a,#ffb400)}
+.botones-mov{display:flex;gap:7px;width:min(96vw,720px)}
+.botones-extra{display:flex;gap:7px;width:min(96vw,720px);justify-content:center}
+
+/* Botones de gel (como el avatar azul) */
+.gel{position:relative;flex:1;border:1px solid rgba(0,20,80,.7);border-radius:14px;padding:8px 4px 7px;cursor:pointer;color:#fff;font-family:Tahoma,sans-serif;overflow:hidden;
+  text-shadow:0 1px 2px rgba(0,0,0,.6);display:flex;flex-direction:column;align-items:center;gap:1px;transition:transform .08s,filter .15s}
+.gel b{font:italic bold 17px "Trebuchet MS",sans-serif;letter-spacing:.5px}
+.gel small{font-size:9.5px;opacity:.95;line-height:1.1;text-align:center}
+.gel kbd{position:absolute;top:3px;right:5px;color:#fff;background:rgba(0,0,0,.25)}
+.gel::before{content:"";position:absolute;left:6%;right:6%;top:2px;height:46%;border-radius:12px 12px 40% 40%;background:linear-gradient(rgba(255,255,255,.75),rgba(255,255,255,.12))}
+.gel.azul{background:linear-gradient(#5fb4ff,#1f6fe6 55%,#2fd0ff)}
+.gel.naranja{background:linear-gradient(#ffc36a,#f07410 55%,#ffd23a)}
+.gel.verde{background:linear-gradient(#8be88a,#27a82c 55%,#7aff9a)}
+.gel.violeta{background:linear-gradient(#cf9bff,#7b32de 55%,#ff8bf0)}
+.gel:hover:not(:disabled){filter:brightness(1.12);transform:translateY(-2px)}
+.gel.elegido{outline:3px solid #fff;box-shadow:0 0 0 5px #ffe14a,0 0 22px #ffe14a;transform:translateY(-4px) scale(1.03)}
+.gel.listo{animation:latido .5s infinite alternate}
+@keyframes latido{to{box-shadow:0 0 0 4px #fff,0 0 28px #fff}}
+
+/* Overclock */
+#oc-texto{font:14px "Lucida Console",Consolas,monospace;white-space:pre-wrap;background:#fff;border:1px solid #7f9db9;padding:8px;margin:0 0 10px;max-height:34vh;overflow:auto;user-select:text}
+#oc-opciones{display:flex;flex-direction:column;gap:6px}
+#oc-opciones button{text-align:left;font:14px Tahoma,sans-serif;padding:8px 10px}
+#oc-opciones button.bien{background:linear-gradient(#b8f5b0,#58c24a);border-color:#1d6a12}
+#oc-opciones button.mal{background:linear-gradient(#ffc0b8,#e0503a);border-color:#8a1a0a}
+#oc-resultado{margin-top:8px;font-size:13px;min-height:20px}
+#oc-resultado .ok{color:#1d7a12;font-weight:bold}#oc-resultado .no{color:#b00020;font-weight:bold}
+
+/* Ranking */
+table.rank{width:100%;border-collapse:collapse;font-size:13px;background:#fff}
+table.rank th{background:linear-gradient(#fff,#dcd8c8);border:1px solid #aca899;padding:4px 6px;text-align:left}
+table.rank td{border:1px solid #d8d4c6;padding:4px 6px}
+table.rank tr.yo td{background:#fff3b0;font-weight:bold}
+table.rank td.n{text-align:right}
+.medalla{font-size:15px}
+.desglose{font-size:13px;line-height:1.5}
+.desglose b{color:#0a50d8}
+.grande-letra{font:italic bold 72px "Trebuchet MS";text-align:center;color:#0a50d8;text-shadow:0 0 12px #3d95ff,0 3px 0 #082f7a}
+
+/* Barra de tareas */
+#tareas{position:fixed;left:0;right:0;bottom:0;height:30px;z-index:20;display:flex;align-items:stretch;gap:6px;
+  background:linear-gradient(#3a82f4 0%,#245edb 8%,#245edb 85%,#1941a5 100%);border-top:1px solid #0c3aa6}
+#tareas .inicio{display:flex;align-items:center;gap:6px;border:0;border-radius:0 12px 12px 0;padding:0 18px 0 10px;cursor:pointer;color:#fff;font:italic bold 18px "Trebuchet MS",sans-serif;text-shadow:1px 1px 2px #1d5a10;
+  background:linear-gradient(#5fc958 0%,#3ba02f 50%,#2e8a22 100%);box-shadow:inset 0 1px 2px rgba(255,255,255,.6),2px 0 4px rgba(0,0,0,.4)}
+#tareas .inicio i{width:15px;height:15px;border-radius:3px;background:conic-gradient(#f25022 0 25%,#7fba00 0 50%,#00a4ef 0 75%,#ffb900 0);transform:skewX(-8deg)}
+.t-ventana{align-self:center;color:#fff;font-size:12px;padding:3px 24px 3px 10px;border-radius:3px;background:rgba(0,0,0,.25);box-shadow:inset 0 1px 2px rgba(0,0,0,.4)}
+.t-bandeja{margin-left:auto;display:flex;align-items:center;gap:8px;padding:0 10px;color:#fff;font-size:12px;background:linear-gradient(#18b5f2,#0f8fe0 40%,#0b79d0);border-left:1px solid #0b2e86}
+.t-bandeja button{background:none;border:0;color:#fff;cursor:pointer;font:12px Tahoma}
+
+@media (max-width:640px){
+  .gel b{font-size:14px}.gel small{display:none}.gel kbd{display:none}
+  .hud-j,.hud-b{width:38vw}.hud-j .titulo span:last-child,.hud-b .titulo span:last-child{display:none}
+  .terminal{top:calc(8px + 100px);font-size:11px}
+  .sub{display:none}
+  .t-ventana{display:none}
+}
+@media (max-height:520px){.hud-abajo{bottom:30px}.gel small{display:none}.logo{top:2vh}}
+
+/* ---- Paneles de los 3 minijuegos ---- */
+.panel-v{width:min(96vw,700px);pointer-events:auto}
+.panel-v .titulo{font-size:12px}
+.panel-v .cuerpo{padding:8px 10px}
+.tm-barra{display:flex;justify-content:space-between;font-size:12px;margin-bottom:5px}
+.tm-scroll{max-height:min(34vh,300px);min-height:120px;overflow-y:auto;background:#fff;border:1px solid #7f9db9}
+.tm-tabla{width:100%;border-collapse:collapse;font:12px Tahoma,sans-serif}
+.tm-tabla th{position:sticky;top:0;background:linear-gradient(#fff,#dcd8c8);border-bottom:1px solid #aca899;border-right:1px solid #d8d4c6;padding:3px 6px;text-align:left;font-weight:normal}
+.tm-tabla td{padding:3px 6px;white-space:nowrap;border-bottom:1px solid #f0efe6}
+.tm-tabla td.n{text-align:right}
+.proc{cursor:pointer;animation:entra-fila .35s ease-out}
+.proc:hover{background:#316ac5;color:#fff}
+.proc.muriendo{pointer-events:none;animation:sale-fila .45s ease-in forwards}
+.proc.bien{background:#b8f5b0!important;color:#0a4a0a}
+.proc.mal{background:#ffc0b8!important;color:#7a0a0a}
+.proc.pista{outline:2px dashed #e08a00;outline-offset:-2px;animation:parpadeo .5s infinite alternate}
+@keyframes entra-fila{from{background:#ffe98a;transform:translateX(-12px);opacity:0}to{transform:none;opacity:1}}
+@keyframes sale-fila{to{opacity:0;transform:scale(.96)}}
+@keyframes parpadeo{to{background:#fff0b8}}
+#q-texto{font:14px "Lucida Console",Consolas,monospace;white-space:pre-wrap;background:#fff;border:1px solid #7f9db9;padding:7px;margin:0 0 7px;max-height:22vh;overflow:auto;user-select:text}
+#q-opciones{display:flex;flex-direction:column;gap:5px}
+#q-opciones button{text-align:left;font:14px Tahoma,sans-serif;padding:7px 10px}
+#q-opciones button.bien{background:linear-gradient(#b8f5b0,#58c24a);border-color:#1d6a12}
+#q-opciones button.mal{background:linear-gradient(#ffc0b8,#e0503a);border-color:#8a1a0a}
+#q-opciones button.tachada{opacity:.35;text-decoration:line-through}
+#q-res,#a-res{margin-top:6px;font-size:13px;min-height:18px}
+#q-res .ok{color:#1d7a12;font-weight:bold}#q-res .no{color:#b00020;font-weight:bold}
+#panel-accion .botones-mov{width:100%}
+#panel-accion .gel{padding:14px 6px}
+#panel-accion .gel b{font-size:22px}
+.hud-abajo{max-height:62vh}
+@media (max-width:640px){.tm-tabla{font-size:11px}.tm-tabla th:nth-child(3),.tm-tabla td:nth-child(3){display:none}#panel-accion .gel small{display:block}}
