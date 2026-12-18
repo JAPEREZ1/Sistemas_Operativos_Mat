@@ -45,6 +45,8 @@ El juego está desplegado en Ubuntu Server con Gunicorn en `127.0.0.1:8010`, Ngi
 
 El adaptador 1 sigue en puente. Restauré su IPv4 por DHCP: en el instituto obtuvo `192.168.21.133/23`. La configuración antigua de casa quedó respaldada y desactivada; no se modificó ningún router. La dirección fija privada sirve para presentar en la propia laptop. **Otros equipos del instituto no pueden usar 192.168.56.10**: para eso hace falta una dirección autorizada en la red puente y comprobar el acceso desde esos equipos.
 
+Corregí un atraso de unos 12 minutos en el reloj de Ubuntu y guardé la hora en el RTC. Después de corregir la hora y guardarla en el RTC, reinicié Ubuntu otra vez. Sin entrar a la consola ni iniciar manualmente la aplicación, recargué http://192.168.56.10/ en el mismo navegador. La partida RelojFinalLuis conservó CPU Express completada, 1000 puntos y el reloj en marcha (37:30). Quedó comprobado el arranque automático con la IP fija y la recuperación de la sesión después de este reinicio.
+
 Las [capturas reales](evidencias/README.md) distinguen las comprobaciones anteriores en casa de la configuración actual.
 
 ## Ejecutar las pruebas
