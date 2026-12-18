@@ -1,13 +1,13 @@
 # Evidencias del despliegue
 
-Luis Anthony Illescas Montalván · Sistemas Operativos · 17 de diciembre de 2026.
+Luis Anthony Illescas Montalván · Sistemas Operativos · Comprobaciones del 17 y 18 de diciembre de 2026.
 
 - `01-systemd.png`: servicio tuxito-escape activo y habilitado para arrancar automáticamente.
 - `02-ufw.png`: firewall activo con SSH y HTTP.
 - `03-pruebas-ubuntu.png`: ocho pruebas aprobadas dentro de Ubuntu, incluidos diez jugadores concurrentes.
 - `04-juego-en-red.jpg`: partida abierta desde Windows en http://192.168.1.2; la primera sala quedó guardada después de recargar.
 
-Las capturas corresponden al servidor real de la práctica. La IP actual todavía proviene de DHCP; falta una dirección autorizada fuera del rango del router o una reserva DHCP.
+Las primeras capturas corresponden a las pruebas en casa del 17 de diciembre. La configuración actual del 18 de diciembre usa 192.168.56.10/24 fija en una segunda tarjeta solo anfitrión. El puente usa DHCP en la red del instituto. El acceso desde otras computadoras del instituto no está comprobado.
 
 ## Servicio activo
 
@@ -59,18 +59,18 @@ Desde Windows abrí el nuevo tren CPU en http://192.168.1.2, superé la primera 
 ![Comprobación real de Ubuntu](https://github.com/user-attachments/assets/f384b39a-493b-48cd-8f5c-11e86deb5c4a)
 
 
-## IP fija mediante Netplan
+## Prueba anterior de IP fija en casa · 17 de diciembre
 
 Guardé la configuración anterior en /home/luis/netplan-respaldo-tuxito-ip y añadí /etc/netplan/90-tuxito-static.yaml con permiso 600. Conservé 192.168.1.2/24, que era la dirección asignada a esta VM, y la puerta de enlace 192.168.1.1.
 
 Netplan generate validó el archivo. Apliqué netplan try, abrí de nuevo el juego desde Windows y confirmé la configuración. Netplan get mostró dhcp4: false y la dirección fija; ip -4 a mostró valid_lft forever y preferred_lft forever.
 
-No se modificó el router Nokia. El rango DHCP no pudo comprobarse: queda pendiente confirmar que esta dirección se excluya de sus asignaciones o reservarla en el router. Al llevar la VM al instituto, se revisará la dirección y la puerta de enlace de esa otra red.
+Esta configuración de casa fue desactivada el 18 de diciembre. No se modificó el router Nokia; se sustituyó ese acceso por la red privada descrita al final.
 
 ![IP fija en Netplan y dirección permanente](https://github.com/user-attachments/assets/ece8f564-85a3-4aad-b724-b650929331f2)
 
 
-## Reinicio final con la IP fija
+## Reinicio anterior con la IP de casa
 
 El reinicio terminó correctamente y Ubuntu volvió a la pantalla de inicio de sesión. Sin entrar a la consola ni ejecutar la aplicación, abrí el juego desde Windows en la misma dirección http://192.168.1.2. El apodo anterior UbuntuNuevosLuis seguía registrado.
 
@@ -84,3 +84,20 @@ Después creé EntregaLuisFinal, superé CPU Express y recargué. Se conservaron
 ### Juego funcionando y partida conservada al recargar
 
 ![Comprobación final después del reinicio](https://github.com/user-attachments/assets/cab86a36-e513-450f-984b-d1c0c15e0540)
+
+
+## Configuración actual · 18 de diciembre, instituto
+
+El adaptador 1 conserva el puente y obtiene 192.168.21.133/23 por DHCP. El adaptador 2 es solo anfitrión, con 192.168.56.10/24 fija en enp0s8. Windows usa 192.168.56.1/24. El DHCP de VirtualBox reparte de 192.168.56.101 a 192.168.56.254, por lo que la IP elegida queda fuera. ARP no detectó otro equipo usando .10. Netplan validó el archivo, confirmé netplan try después de abrir el juego y la IP mostró duración permanente. Ambos servicios estaban activos.
+
+La partida DemoInstitutoLuis superó CPU Express con 1000 puntos. Después programé un reinicio con sudo shutdown -r +1 y cerré el teclado software. Ubuntu volvió a su consola y el juego respondió en la misma IP sin iniciar manualmente el servicio. El apodo siguió registrado, pero la sesión del navegador no se recuperó; esa incidencia queda pendiente de diagnóstico del reloj/sesión. No se presenta como una prueba de recuperación completa de la partida tras ese reinicio.
+
+Esta IP sirve para jugar desde la propia laptop. El acceso desde otra computadora del instituto requiere una dirección autorizada de la red puente y su propia comprobación.
+
+### IP fija permanente y servicios activos
+![IP fija y servicios activos en Ubuntu](https://github.com/user-attachments/assets/3c745233-5524-41f5-9edb-27460f1c6d4f)
+
+
+### Ubuntu tras reiniciar con la nueva IP
+
+![Ubuntu después del reinicio](https://github.com/user-attachments/assets/60822833-62ff-4df7-ae61-8ff7e098e2eb)
