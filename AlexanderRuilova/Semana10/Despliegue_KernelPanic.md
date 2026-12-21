@@ -151,15 +151,34 @@ LISTEN 0      511             [::]:80           [::]:*    users:(("nginx",pid=52
 
 Resultado: IP fija `192.168.1.155` (ruta `proto static`), servicio activo y habilitado, ejecutándose como usuario `kernelpanic` (no root), `/etc/kernelpanic.env` con `-rw-------`, ufw solo con SSH, 80 y 8080.
 
-Pendiente: captura del juego abierto desde el celular y prueba de `sudo reboot`.
+Pendiente: captura del juego abierto desde el celular y prueba de `sudo reboot`. Las evidencias de la sección 6 se tomaron en la red de casa (192.168.1.155); la sección 7 documenta el cambio al instituto.
 
-## 7. Cambio de red (llevar el servidor al instituto)
-La IP fija solo sirve en el rango de la red donde se configuró. En otra red hay que cambiarla:
-1. En la consola del servidor, con un cable o wifi conectado a la nueva red, mirar el rango: `ip route` (si no hay red, ver `ip a`).
-2. Opción rápida, tomar IP automática: editar `/etc/netplan/00-installer-config.yaml` y dejar `dhcp4: true` (quitar `addresses`, `routes` y `nameservers`), luego `sudo netplan apply` y `hostname -I`.
-3. Opción con IP fija: usar una IP libre de ese rango (pedirla al docente), con su puerta de enlace, y repetir `sudo netplan apply`.
-4. Si el servidor es una máquina virtual de VirtualBox, el adaptador debe estar en **Adaptador puente** (Bridged) sobre la interfaz que tenga conexión a esa red.
-5. Abrir `http://NUEVA_IP/` desde otro equipo para comprobar. El servicio arranca solo; no hay que reinstalar nada.
+## 7. Red del instituto (IP fija actual)
+El servidor se llevó al instituto y se fijó su IP en esa red (verificado el 18/12/2026). Datos de la red: máscara /23, puerta de enlace `192.168.20.1`.
+
+| | Casa | Instituto (actual) |
+|---|---|---|
+| IP del servidor | 192.168.1.155/24 | **192.168.20.29/23** |
+| Puerta de enlace | 192.168.1.1 | 192.168.20.1 |
+
+Pasos realizados:
+1. En VirtualBox, el adaptador de red de la máquina virtual está en **Adaptador puente** sobre la tarjeta wifi del equipo.
+2. Se pasó a IP automática para tomar una del instituto (`dhcp4: true`) y se comprobó con `hostname -I`.
+3. Se fijó esa IP con netplan usando el script `fijar-ip-instituto.sh` (ver anexo), con respaldo de la configuración anterior en `/root/`.
+
+Comprobación posterior al cambio:
+```
+inet 192.168.20.29/23 brd 192.168.21.255 scope global enp0s3
+default via 192.168.20.1 dev enp0s3 proto static
+kernelpanic: active | nginx: active
+```
+La ruta por defecto pasó de `proto dhcp` a `proto static`, y desde otro equipo de la red el juego respondió con código 200 en `http://192.168.20.29/`.
+
+Acceso para probar el juego: `http://192.168.20.29/` (panel de admin en `/admin`).
+
+Nota: la IP fija se tomó del rango entregado por el DHCP del instituto; si otro equipo recibiera esa misma IP habría un conflicto. La solución es pedir una IP reservada o fuera del rango del DHCP y repetir el paso 3 con ella.
+
+Para volver a otra red: dejar `dhcp4: true` en `/etc/netplan/00-installer-config.yaml`, ejecutar `sudo netplan apply` y ver la IP con `hostname -I`.
 
 ## Anexo. Archivos de configuración usados
 
@@ -341,4 +360,33 @@ OUT=/home/alexander/capturas.txt
 } > "$OUT" 2>&1
 chown alexander:alexander "$OUT"
 echo "Listo: IP fija aplicada y evidencias en $OUT"
+```
+
+### deploy/fijar-ip-instituto.sh
+```bash
+#!/usr/bin/env bash
+# Fija 192.168.20.29/23 en la red del instituto. Uso: sudo bash fijar-ip-instituto.sh
+set -euo pipefail
+[ "$(id -u)" -eq 0 ] || { echo "Ejecuta con sudo"; exit 1; }
+F=/etc/netplan/00-installer-config.yaml
+cp -a "$F" "/root/netplan.casa.bak.$(date +%s)"
+cat > "$F" <<YAML
+network:
+  version: 2
+  ethernets:
+    enp0s3:
+      dhcp4: false
+      addresses: [192.168.20.29/23]
+      routes:
+        - to: default
+          via: 192.168.20.1
+      nameservers:
+        addresses: [9.9.9.9, 1.1.1.2, 8.8.4.4]
+YAML
+chmod 600 "$F"
+netplan generate
+netplan apply
+sleep 3
+ip -4 a show enp0s3 | grep inet
+ip route | grep default
 ```
