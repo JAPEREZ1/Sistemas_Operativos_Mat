@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kernel Panic — Panel administrativo</title>
+<link rel="stylesheet" href="/css/xp.css">
+<style>
+  body{overflow:auto;background:#5a7edc linear-gradient(#5a9bf0,#2f6fd6)}
+  .envoltura{max-width:900px;margin:24px auto 60px;padding:0 10px}
+  .ventana{margin-bottom:16px}
+  .cuerpo input{max-width:320px}
+  .acciones{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;align-items:center}
+  table.rank td,table.rank th{font-size:13px}
+  button.rojo{color:#8a1a0a}
+  #total{margin-left:auto;font-size:13px}
+</style>
+</head>
+<body>
+<div class="envoltura">
+  <div class="ventana" id="v-login">
+    <div class="titulo"><span>🔒 Panel administrativo — Kernel Panic</span><i class="x">×</i></div>
+    <div class="cuerpo">
+      <label for="clave">Clave de administrador:</label>
+      <input id="clave" type="password" autocomplete="off" placeholder="Clave">
+      <p id="error" class="error"></p>
+      <button id="entrar" class="btn-verde">Entrar</button>
+    </div>
+  </div>
+
+  <div class="ventana" id="v-panel" style="display:none">
+    <div class="titulo"><span>🏆 Ranking de jugadores</span><i class="x" id="salir">×</i></div>
+    <div class="cuerpo">
+      <div class="acciones">
+        <button class="btn" id="refrescar">⟳ Actualizar</button>
+        <button class="btn" id="csv">⬇ Descargar CSV</button>
+        <button class="btn rojo" id="borrar-todo">🗑 Borrar todas las partidas</button>
+        <span id="total"></span>
+      </div>
+      <div id="tabla"></div>
+    </div>
+  </div>
+</div>
+<script>
+const $ = (id) => document.getElementById(id);
+let clave = sessionStorage.getItem('kp_admin') || '';
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const fmt = (s) => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+async function api(ruta, metodo = 'GET', cuerpo) {
+  const r = await fetch('/api/admin/' + ruta, { method: metodo, headers: { 'X-Admin': clave, 'Content-Type': 'application/json' }, body: cuerpo ? JSON.stringify(cuerpo) : undefined });
+  if (r.status === 401) { const e = new Error('Clave incorrecta'); e.status = 401; throw e; }
+  return r;
+}
+async function cargar() {
+  const d = await (await api('ranking')).json();
+  $('total').textContent = d.total + ' partida(s)';
+  const est = { jugando: '▶ jugando', final: '▶ final', ganado: '✔ ganó', perdido: '✘ perdió', tiempo: '⏱ tiempo' };
+  $('tabla').innerHTML = d.ranking.length ? `<table class="rank"><tr><th>#</th><th>Jugador</th><th class="n">Puntos</th><th>Jefe</th><th class="n">Tiempo</th><th class="n">Errores</th><th class="n">Pistas</th><th>Estado</th><th></th></tr>` +
+    d.ranking.map((f) => `<tr><td>${f.pos}</td><td>${esc(f.apodo)}</td><td class="n">${f.puntaje}</td><td>${f.jefe}/5</td><td class="n">${fmt(f.segundos)}</td><td class="n">${f.errores}</td><td class="n">${f.pistas}</td><td>${est[f.estado] || f.estado}</td><td><button class="btn rojo" data-b="${esc(f.apodo)}">Borrar</button></td></tr>`).join('') + '</table>' : '<p>Todavía no hay partidas.</p>';
+  document.querySelectorAll('[data-b]').forEach((b) => b.onclick = async () => {
+    if (!confirm('¿Borrar la partida de ' + b.dataset.b + '?')) return;
+    await api('borrar', 'POST', { apodo: b.dataset.b }); cargar();
+  });
+}
+async function entrar() {
+  clave = $('clave').value || clave;
+  try { await cargar(); sessionStorage.setItem('kp_admin', clave); $('v-login').style.display = 'none'; $('v-panel').style.display = ''; }
+  catch (e) { $('error').textContent = e.message; sessionStorage.removeItem('kp_admin'); }
+}
+$('entrar').onclick = entrar; $('clave').addEventListener('keydown', (e) => { if (e.key === 'Enter') entrar(); });
+$('refrescar').onclick = cargar;
+$('salir').onclick = () => { sessionStorage.removeItem('kp_admin'); location.reload(); };
+$('csv').onclick = async () => {
+  const r = await api('csv'); const b = await r.blob(); const a = document.createElement('a');
+  a.href = URL.createObjectURL(b); a.download = 'resultados.csv'; a.click(); URL.revokeObjectURL(a.href);
+};
+$('borrar-todo').onclick = async () => {
+  if (!confirm('Esto borra TODAS las partidas y no se puede deshacer. ¿Continuar?')) return;
+  await api('borrar', 'POST', { todos: true }); cargar();
+};
+if (clave) entrar();
+setInterval(() => { if ($('v-panel').style.display !== 'none') cargar().catch(() => {}); }, 8000);
+</script>
+</body>
+</html>
