@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="ESCAPE OS: sala de juego. Resuelve los cinco desafíos antes de que se agote el tiempo.">
+  <meta name="theme-color" content="#050716">
+  <title>Partida en curso · ESCAPE OS</title>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='img/favicon.svg') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/game.css') }}">
+</head>
+<body class="page-game">
+  <div class="bg-fx" aria-hidden="true">
+    <div class="grid"></div>
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+    <div class="scan"></div>
+    <div class="vignette"></div>
+  </div>
+
+  <!-- ============================ HUD ============================ -->
+  <header class="hud">
+    <a class="brand brand-small" href="/" aria-label="ESCAPE OS, volver al inicio">
+      <img class="brand-logo" src="{{ url_for('static', filename='img/logo.svg') }}" alt="">
+      <span class="brand-text">ESCAPE<em>OS</em></span>
+    </a>
+    <div class="hud-chips">
+      <div class="chip chip-player" title="Agente">
+        <span class="chip-label">Agente</span>
+        <strong id="hud-nick">—</strong>
+      </div>
+      <div class="chip chip-timer" id="hud-timer-chip" title="Tiempo restante">
+        <span class="chip-label">Tiempo</span>
+        <strong id="hud-timer">40:00</strong>
+      </div>
+      <div class="chip chip-score" title="Puntuación">
+        <span class="chip-label">Puntos</span>
+        <strong id="hud-score">0</strong>
+      </div>
+      <div class="chip chip-hint" id="hud-hint-chip" title="Pistas utilizadas">
+        <span class="chip-label">Pistas</span>
+        <strong id="hud-hints">0</strong>
+      </div>
+      <div class="chip chip-error" id="hud-error-chip" title="Errores cometidos">
+        <span class="chip-label">Errores</span>
+        <strong id="hud-errors">0</strong>
+      </div>
+    </div>
+  </header>
+
+  <!-- ============================ PROGRESO ============================ -->
+  <section class="progress-wrap" aria-label="Progreso de las salas">
+    <div class="progress-head">
+      <span class="eyebrow">Progreso del sistema</span>
+      <span class="progress-count" id="progress-text">0 / 5 salas</span>
+    </div>
+    <ol class="progress-track" id="progress-track"></ol>
+  </section>
+
+  <!-- ============================ JUEGO ============================ -->
+  <main class="game-layout">
+    <section class="room-panel" id="room-panel" aria-live="polite" aria-label="Sala actual"></section>
+
+    <aside class="game-side" aria-label="Información de la partida">
+      <div class="card side-card">
+        <h2 class="side-title">Mapa de salas</h2>
+        <ol class="room-map" id="room-map"></ol>
+      </div>
+      <div class="card side-card">
+        <h2 class="side-title">Registro del sistema</h2>
+        <ul class="game-log" id="game-log"></ul>
+      </div>
+    </aside>
+  </main>
+
+  <!-- Pantalla de carga -->
+  <div id="loading-screen" class="loading-screen" role="status">
+    <div class="loader" aria-hidden="true"></div>
+    <p>Estableciendo conexión con el núcleo...</p>
+  </div>
+
+  <!-- Modales (sala superada / tiempo agotado) -->
+  <div id="modal-root" class="modal-root" hidden></div>
+
+  <script src="{{ url_for('static', filename='js/common.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='js/game.js') }}" defer></script>
+</body>
+</html>

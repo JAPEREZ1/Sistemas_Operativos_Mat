@@ -1,0 +1,244 @@
+/* ==========================================================================
+   ESCAPE OS — pantalla de victoria
+   ========================================================================== */
+.page-victory main {
+  position: relative;
+  z-index: 1;
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 0 clamp(0.9rem, 3vw, 2rem) 3rem;
+}
+
+#confetti {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.victory-hero {
+  padding: clamp(2.2rem, 6vw, 4rem) 0 1.6rem;
+  text-align: center;
+  animation: fadeUp 0.7s ease both;
+}
+
+.victory-title {
+  margin-top: 0.9rem;
+  font-size: clamp(2.4rem, 7vw, 4.5rem);
+  font-weight: 900;
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+  text-shadow: 0 0 50px rgba(96, 140, 255, 0.4);
+}
+
+.victory-title .gradient-text {
+  filter: drop-shadow(0 0 26px rgba(110, 120, 255, 0.5));
+}
+
+.victory-sub {
+  margin: 0.9rem auto 0;
+  max-width: 56ch;
+  color: var(--muted);
+  font-size: 1.04rem;
+}
+
+.victory-sub strong {
+  color: #fff;
+}
+
+.victory-stats {
+  display: grid;
+  grid-template-columns: 1.55fr 1fr 1fr;
+  gap: 0.8rem;
+  animation: fadeUp 0.7s 0.1s ease both;
+}
+
+.v-stat {
+  position: relative;
+  padding: 1.1rem 0.9rem;
+  text-align: center;
+  overflow: hidden;
+}
+
+.v-stat::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, rgba(124, 145, 255, 0.55), transparent);
+}
+
+.v-stat.main {
+  border-color: rgba(63, 208, 255, 0.5);
+  box-shadow: 0 0 40px rgba(63, 160, 255, 0.2), var(--shadow-card);
+}
+
+.v-stat.main::after {
+  background: var(--grad);
+}
+
+.v-label {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--dim);
+}
+
+.v-value {
+  display: block;
+  margin-top: 0.35rem;
+  font-family: var(--font-mono);
+  font-size: clamp(1.5rem, 2.7vw, 2rem);
+  font-weight: 800;
+  line-height: 1.15;
+  color: #fff;
+  white-space: nowrap;
+}
+
+.v-value small {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--dim);
+  margin-left: 0.2rem;
+}
+
+.v-stat.main .v-value {
+  font-size: clamp(2.1rem, 4vw, 2.7rem);
+  background: var(--grad);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.v-stat.main .v-value small {
+  -webkit-text-fill-color: var(--dim);
+}
+
+.v-stat.rank .v-value {
+  color: #ffd76a;
+  text-shadow: 0 0 26px rgba(255, 215, 106, 0.35);
+}
+
+/* Desglose */
+.victory-breakdown {
+  margin-top: 1.2rem;
+  padding: clamp(1.1rem, 3vw, 1.6rem);
+  animation: fadeUp 0.7s 0.2s ease both;
+}
+
+.victory-breakdown h2 {
+  font-size: 1.15rem;
+  font-weight: 800;
+}
+
+.v-rooms {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+.v-room {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 0.8rem;
+  align-items: center;
+  padding: 0.7rem 0.85rem;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: rgba(8, 12, 30, 0.55);
+}
+
+.v-room-num {
+  display: inline-grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  border: 1px solid rgba(46, 230, 168, 0.45);
+  background: rgba(46, 230, 168, 0.1);
+  color: var(--ok);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.v-room-info {
+  min-width: 0;
+}
+
+.v-room-info strong {
+  display: block;
+  font-size: 0.94rem;
+  font-weight: 700;
+  color: #eef2ff;
+  overflow-wrap: anywhere;
+}
+
+.v-room-info span {
+  display: block;
+  margin-top: 0.15rem;
+  color: var(--dim);
+  font-size: 0.76rem;
+}
+
+.v-room-pts {
+  font-family: var(--font-mono);
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: #a7f5db;
+  white-space: nowrap;
+}
+
+.victory-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.7rem;
+  margin-top: 1.7rem;
+  animation: fadeUp 0.7s 0.3s ease both;
+}
+
+.victory-loading {
+  padding: 4rem 1rem;
+  text-align: center;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.86rem;
+}
+
+@media (max-width: 860px) {
+  .victory-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .victory-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .v-stat.main {
+    grid-column: span 2;
+  }
+
+  .victory-actions {
+    flex-direction: column;
+  }
+
+  .victory-actions .btn {
+    width: 100%;
+  }
+
+  .v-room {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .v-room-pts {
+    grid-column: 2;
+  }
+}

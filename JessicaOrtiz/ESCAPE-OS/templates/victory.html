@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="ESCAPE OS: misión completada. Consulta tu puntuación final.">
+  <meta name="theme-color" content="#050716">
+  <title>Misión completada · ESCAPE OS</title>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='img/favicon.svg') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/victory.css') }}">
+</head>
+<body class="page-victory">
+  <div class="bg-fx" aria-hidden="true">
+    <div class="grid"></div>
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+    <div class="scan"></div>
+    <div class="vignette"></div>
+  </div>
+
+  <canvas id="confetti" aria-hidden="true"></canvas>
+
+  <header class="site-nav">
+    <a class="brand" href="/" aria-label="ESCAPE OS, inicio">
+      <img class="brand-logo" src="{{ url_for('static', filename='img/logo.svg') }}" alt="">
+      <span class="brand-text">ESCAPE<em>OS</em></span>
+    </a>
+    <a class="btn btn-ghost btn-small" href="/">Volver al inicio</a>
+  </header>
+
+  <main>
+    <div id="victory-loading" class="victory-loading">Cargando resultados de la misión...</div>
+
+    <div id="victory-content" hidden>
+      <section class="victory-hero" aria-labelledby="victory-title">
+        <span class="eyebrow">Acceso concedido · Compuerta abierta</span>
+        <h1 class="victory-title" id="victory-title">MISIÓN <span class="gradient-text">COMPLETADA</span></h1>
+        <p class="victory-sub">
+          Has escapado de ESCAPE OS, agente <strong id="v-nick">—</strong>.
+          El núcleo vuelve a estar bajo control.
+        </p>
+      </section>
+
+      <section class="victory-stats" aria-label="Resultados de la partida">
+        <div class="v-stat card main">
+          <span class="v-label">Puntuación final</span>
+          <span class="v-value"><span id="v-score">0</span><small id="v-max">/ 600</small></span>
+        </div>
+        <div class="v-stat card rank">
+          <span class="v-label">Posición en el ranking</span>
+          <span class="v-value">#<span id="v-rank">—</span></span>
+        </div>
+        <div class="v-stat card">
+          <span class="v-label">Tiempo empleado</span>
+          <span class="v-value" id="v-time">—</span>
+        </div>
+        <div class="v-stat card">
+          <span class="v-label">Salas superadas</span>
+          <span class="v-value" id="v-rooms-count">—</span>
+        </div>
+        <div class="v-stat card">
+          <span class="v-label">Pistas usadas</span>
+          <span class="v-value" id="v-hints">0</span>
+        </div>
+        <div class="v-stat card">
+          <span class="v-label">Errores cometidos</span>
+          <span class="v-value" id="v-errors">0</span>
+        </div>
+      </section>
+
+      <section class="victory-breakdown card" aria-labelledby="breakdown-title">
+        <h2 id="breakdown-title">Desglose por sala</h2>
+        <div class="v-rooms" id="v-rooms-list"></div>
+      </section>
+
+      <div class="victory-actions">
+        <a class="btn btn-primary" href="/">Volver al inicio</a>
+        <a class="btn btn-ghost" href="/#ranking">Ver ranking</a>
+        <button class="btn btn-ghost" id="v-again" type="button">Jugar otra vez</button>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <span><strong>ESCAPE OS</strong> · El desafío del sistema</span>
+    <span class="mono">Misión completada</span>
+  </footer>
+
+  <script src="{{ url_for('static', filename='js/common.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='js/victory.js') }}" defer></script>
+</body>
+</html>
