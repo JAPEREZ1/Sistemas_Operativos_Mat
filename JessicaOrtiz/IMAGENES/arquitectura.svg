@@ -1,0 +1,120 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="860" viewBox="0 0 1400 860" font-family="Segoe UI, Arial, sans-serif">
+  <rect width="1400" height="860" fill="#f8fafc"/>
+  <text x="50" y="58" font-size="30" font-weight="700" fill="#0f172a">ESCAPE OS · Arquitectura del sistema</text>
+  <text x="50" y="88" font-size="16" fill="#475569">Despliegue previsto en Ubuntu Server 22.04 LTS o posterior · Flask + Gunicorn + Nginx + SQLite + systemd</text>
+
+  <!-- Cliente -->
+  <rect x="50" y="180" width="290" height="290" rx="16" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>
+  <text x="195" y="218" text-anchor="middle" font-size="20" font-weight="700" fill="#1e3a8a">Cliente / Navegador</text>
+  <rect x="72" y="240" width="246" height="64" rx="10" fill="#eff6ff" stroke="#bfdbfe"/>
+  <text x="195" y="266" text-anchor="middle" font-size="15" font-weight="700" fill="#1e40af">Jugador</text>
+  <text x="195" y="287" text-anchor="middle" font-size="13" fill="#334155">Apodo único · partida · ranking</text>
+  <rect x="72" y="318" width="246" height="64" rx="10" fill="#f5f3ff" stroke="#ddd6fe"/>
+  <text x="195" y="344" text-anchor="middle" font-size="15" font-weight="700" fill="#5b21b6">Administrador</text>
+  <text x="195" y="365" text-anchor="middle" font-size="13" fill="#334155">Panel /admin · contraseña · CSRF</text>
+  <text x="195" y="410" text-anchor="middle" font-size="13" fill="#475569">HTML5 · CSS3 · JavaScript propio</text>
+  <text x="195" y="432" text-anchor="middle" font-size="13" fill="#475569">Cookies de sesión HttpOnly</text>
+  <text x="195" y="454" text-anchor="middle" font-size="13" fill="#475569">Sin frameworks externos</text>
+
+  <!-- Nginx -->
+  <rect x="410" y="170" width="270" height="310" rx="16" fill="#ffffff" stroke="#16a34a" stroke-width="2"/>
+  <text x="545" y="208" text-anchor="middle" font-size="20" font-weight="700" fill="#166534">Nginx · puerto 80</text>
+  <text x="545" y="242" text-anchor="middle" font-size="14" fill="#334155">Proxy inverso HTTP</text>
+  <text x="545" y="270" text-anchor="middle" font-size="14" fill="#334155">Sirve /opt/escape-os/static/</text>
+  <text x="545" y="298" text-anchor="middle" font-size="14" fill="#334155">Fija X-Forwarded-For</text>
+  <text x="545" y="326" text-anchor="middle" font-size="14" fill="#334155">con la IP real del cliente</text>
+  <rect x="434" y="352" width="222" height="90" rx="10" fill="#f0fdf4" stroke="#bbf7d0"/>
+  <text x="545" y="378" text-anchor="middle" font-size="13" font-weight="700" fill="#166534">Red pública de la práctica</text>
+  <text x="545" y="400" text-anchor="middle" font-size="13" fill="#334155">http://IP_DEL_SERVIDOR</text>
+  <text x="545" y="422" text-anchor="middle" font-size="13" fill="#334155">HTTP :80 (red local)</text>
+
+  <!-- Gunicorn + Flask -->
+  <rect x="760" y="150" width="310" height="350" rx="16" fill="#ffffff" stroke="#7c3aed" stroke-width="2"/>
+  <text x="915" y="188" text-anchor="middle" font-size="20" font-weight="700" fill="#5b21b6">Gunicorn + Flask</text>
+  <text x="915" y="214" text-anchor="middle" font-size="14" font-weight="700" fill="#334155">127.0.0.1:8000 (solo local)</text>
+  <text x="915" y="242" text-anchor="middle" font-size="13" fill="#334155">2 workers gthread × 4 hilos</text>
+  <rect x="784" y="262" width="262" height="112" rx="10" fill="#f5f3ff" stroke="#ddd6fe"/>
+  <text x="915" y="286" text-anchor="middle" font-size="13" font-weight="700" fill="#5b21b6">Aplicación</text>
+  <text x="915" y="308" text-anchor="middle" font-size="13" fill="#334155">app.py · wsgi.py · config.py</text>
+  <text x="915" y="329" text-anchor="middle" font-size="13" fill="#334155">services/rooms.py · game_service.py</text>
+  <text x="915" y="350" text-anchor="middle" font-size="13" fill="#334155">admin_service.py · security.py</text>
+  <text x="915" y="366" text-anchor="middle" font-size="12" fill="#64748b">database.py · models.py</text>
+  <text x="915" y="410" text-anchor="middle" font-size="13" fill="#475569">Validación de respuestas en servidor</text>
+  <text x="915" y="432" text-anchor="middle" font-size="13" fill="#475569">ProxyFix(x_for=1, x_proto=1)</text>
+  <text x="915" y="454" text-anchor="middle" font-size="13" fill="#475569">Cabeceras CSP y de seguridad</text>
+  <text x="915" y="476" text-anchor="middle" font-size="13" fill="#475569">Usuario del servicio: escapeos</text>
+
+  <!-- SQLite -->
+  <rect x="1130" y="200" width="220" height="260" rx="16" fill="#ffffff" stroke="#ea580c" stroke-width="2"/>
+  <text x="1240" y="238" text-anchor="middle" font-size="20" font-weight="700" fill="#9a3412">SQLite</text>
+  <text x="1240" y="264" text-anchor="middle" font-size="13" fill="#334155">/var/lib/escapeos/</text>
+  <text x="1240" y="284" text-anchor="middle" font-size="13" fill="#334155">escapeos.db</text>
+  <rect x="1150" y="304" width="180" height="128" rx="10" fill="#fff7ed" stroke="#fed7aa"/>
+  <text x="1240" y="328" text-anchor="middle" font-size="13" font-weight="700" fill="#9a3412">Tablas</text>
+  <text x="1240" y="352" text-anchor="middle" font-size="13" fill="#334155">players</text>
+  <text x="1240" y="374" text-anchor="middle" font-size="13" fill="#334155">games</text>
+  <text x="1240" y="396" text-anchor="middle" font-size="13" fill="#334155">room_progress</text>
+  <text x="1240" y="418" text-anchor="middle" font-size="12" fill="#64748b">Claves foráneas activas</text>
+  <text x="1240" y="486" text-anchor="middle" font-size="13" fill="#475569">Modo WAL</text>
+  <text x="1240" y="508" text-anchor="middle" font-size="13" fill="#475569">busy_timeout = 15 s</text>
+
+  <!-- Flechas principales -->
+  <line x1="340" y1="325" x2="404" y2="325" stroke="#2563eb" stroke-width="3"/>
+  <polygon points="404,317 420,325 404,333" fill="#2563eb"/>
+  <text x="372" y="311" text-anchor="middle" font-size="13" font-weight="700" fill="#1d4ed8">HTTP</text>
+
+  <line x1="680" y1="325" x2="754" y2="325" stroke="#16a34a" stroke-width="3"/>
+  <polygon points="754,317 770,325 754,333" fill="#16a34a"/>
+  <text x="722" y="311" text-anchor="middle" font-size="13" font-weight="700" fill="#166534">proxy</text>
+  <text x="722" y="347" text-anchor="middle" font-size="12" fill="#475569">127.0.0.1:8000</text>
+
+  <line x1="1070" y1="300" x2="1124" y2="300" stroke="#ea580c" stroke-width="3"/>
+  <polygon points="1124,292 1140,300 1124,308" fill="#ea580c"/>
+  <text x="1101" y="286" text-anchor="middle" font-size="13" font-weight="700" fill="#9a3412">SQL</text>
+  <text x="1101" y="325" text-anchor="middle" font-size="12" fill="#475569">consulta</text>
+  <text x="1101" y="340" text-anchor="middle" font-size="12" fill="#475569">parametrizada</text>
+
+  <!-- systemd -->
+  <rect x="410" y="610" width="290" height="150" rx="16" fill="#ffffff" stroke="#475569" stroke-width="2"/>
+  <text x="555" y="646" text-anchor="middle" font-size="18" font-weight="700" fill="#0f172a">systemd</text>
+  <text x="555" y="670" text-anchor="middle" font-size="13" fill="#334155">escape-os.service</text>
+  <text x="555" y="692" text-anchor="middle" font-size="13" fill="#334155">User=escapeos · Restart=always</text>
+  <text x="555" y="714" text-anchor="middle" font-size="13" fill="#334155">Arranque automático al reiniciar</text>
+  <text x="555" y="736" text-anchor="middle" font-size="13" fill="#334155">ExecStart: gunicorn.conf.py wsgi:app</text>
+
+  <!-- env -->
+  <rect x="760" y="610" width="310" height="150" rx="16" fill="#ffffff" stroke="#475569" stroke-width="2"/>
+  <text x="915" y="646" text-anchor="middle" font-size="18" font-weight="700" fill="#0f172a">/etc/escape-os/escapeos.env</text>
+  <text x="915" y="670" text-anchor="middle" font-size="13" fill="#334155">Permisos 600 · root:root</text>
+  <text x="915" y="692" text-anchor="middle" font-size="13" fill="#334155">SECRET_KEY</text>
+  <text x="915" y="714" text-anchor="middle" font-size="13" fill="#334155">ADMIN_PASSWORD_HASH (PBKDF2-SHA256)</text>
+  <text x="915" y="736" text-anchor="middle" font-size="13" fill="#334155">GAME_DURATION_MINUTES · DATABASE_PATH</text>
+
+  <!-- UFW / Netplan -->
+  <rect x="1130" y="610" width="220" height="150" rx="16" fill="#ffffff" stroke="#dc2626" stroke-width="2"/>
+  <text x="1240" y="646" text-anchor="middle" font-size="18" font-weight="700" fill="#991b1b">UFW y Netplan</text>
+  <text x="1240" y="670" text-anchor="middle" font-size="13" fill="#334155">Entrada: denegar</text>
+  <text x="1240" y="692" text-anchor="middle" font-size="13" fill="#334155">Permitir 22/SSH y 80/tcp</text>
+  <text x="1240" y="714" text-anchor="middle" font-size="13" fill="#334155">IP fija con Netplan</text>
+  <text x="1240" y="736" text-anchor="middle" font-size="13" fill="#334155">(deploy/netplan-example.yaml)</text>
+
+  <!-- Flechas inferiores -->
+  <path d="M555 610 L555 575 L820 575 L820 506" fill="none" stroke="#475569" stroke-width="2.5" stroke-dasharray="7 5"/>
+  <polygon points="812,502 820,486 828,502" fill="#475569"/>
+  <text x="690" y="565" text-anchor="middle" font-size="12" font-weight="700" fill="#334155">ejecuta y supervisa</text>
+
+  <line x1="915" y1="610" x2="915" y2="506" stroke="#475569" stroke-width="2.5" stroke-dasharray="7 5"/>
+  <polygon points="907,502 915,486 923,502" fill="#475569"/>
+  <text x="963" y="560" text-anchor="middle" font-size="12" font-weight="700" fill="#334155">EnvironmentFile</text>
+
+  <!-- Nota despliegue -->
+  <rect x="50" y="610" width="290" height="150" rx="16" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="195" y="646" text-anchor="middle" font-size="18" font-weight="700" fill="#0f172a">Despliegue</text>
+  <text x="195" y="670" text-anchor="middle" font-size="13" fill="#334155">scripts/setup_ubuntu.sh</text>
+  <text x="195" y="692" text-anchor="middle" font-size="13" fill="#334155">deploy/DEPLOY_UBUNTU.md</text>
+  <text x="195" y="714" text-anchor="middle" font-size="13" fill="#334155">deploy/nginx-escape-os.conf</text>
+  <text x="195" y="736" text-anchor="middle" font-size="13" fill="#334155">EVIDENCIAS.md (capturas pendientes)</text>
+
+  <!-- Nota -->
+  <text x="50" y="820" font-size="13" fill="#64748b">En el entorno local Windows se usa el servidor de desarrollo de Flask en lugar de Gunicorn y Nginx. Las pruebas en Ubuntu Server están pendientes.</text>
+</svg>

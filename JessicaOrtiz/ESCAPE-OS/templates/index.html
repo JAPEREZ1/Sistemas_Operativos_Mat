@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="ESCAPE OS: El desafío del sistema. Escape room tecnológico sobre ciberseguridad, sistemas operativos y Linux. Cinco salas, cuarenta minutos, un núcleo a punto de colapsar.">
+  <meta name="theme-color" content="#050716">
+  <title>ESCAPE OS · El desafío del sistema</title>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='img/favicon.svg') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/index.css') }}">
+</head>
+<body class="page-index">
+  <div class="bg-fx" aria-hidden="true">
+    <div class="grid"></div>
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+    <div class="scan"></div>
+    <div class="vignette"></div>
+  </div>
+
+  <header class="site-nav">
+    <a class="brand" href="/" aria-label="ESCAPE OS, inicio">
+      <img class="brand-logo" src="{{ url_for('static', filename='img/logo.svg') }}" alt="">
+      <span class="brand-text">ESCAPE<em>OS</em></span>
+    </a>
+    <nav class="nav-links" aria-label="Navegación principal">
+      <a href="#salas">Salas</a>
+      <a href="#como-funciona">Cómo jugar</a>
+      <a href="#ranking">Ranking</a>
+    </nav>
+    <a class="btn btn-ghost btn-small" href="/admin">Panel admin</a>
+  </header>
+
+  <main>
+    <!-- ============================ HERO ============================ -->
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <span class="eyebrow">Sistema comprometido · Nivel 05</span>
+        <h1 class="hero-title" id="hero-title">
+          <span class="hero-title-main">ESCAPE</span><span class="hero-title-os">OS</span>
+        </h1>
+        <p class="hero-subtitle">El desafío del sistema</p>
+        <p class="hero-desc">
+          Cinco salas. Cuarenta minutos. Un núcleo a punto de colapsar. Resuelve los fallos de
+          procesos, memoria, interbloqueos, permisos y servicios de Linux para escapar antes
+          de que el temporizador llegue a cero.
+        </p>
+
+        <form id="start-form" class="start-form" autocomplete="off" novalidate>
+          <label class="sr-only" for="nickname">Apodo de jugador</label>
+          <div class="start-row">
+            <input
+              id="nickname"
+              name="nickname"
+              class="input input-nick"
+              type="text"
+              maxlength="16"
+              minlength="3"
+              placeholder="Elige tu apodo (3 a 16 caracteres)"
+              aria-describedby="start-error"
+              required>
+            <button type="submit" class="btn btn-primary start-btn" id="start-btn">
+              Iniciar misión <span aria-hidden="true">→</span>
+            </button>
+          </div>
+          <p class="form-hint">Sin registro. Tu apodo es único y tu progreso se guarda automáticamente.</p>
+          <p id="start-error" class="form-error" role="alert" hidden></p>
+        </form>
+
+        <button id="continue-btn" class="btn btn-ghost continue-btn" type="button" hidden>
+          Continuar mi partida en curso
+        </button>
+
+        <ul class="hero-stats" aria-label="Datos del juego">
+          <li><strong>05</strong><span>salas</span></li>
+          <li><strong>40</strong><span>minutos</span></li>
+          <li><strong>600</strong><span>puntos máx.</span></li>
+        </ul>
+      </div>
+
+      <div class="hero-visual">
+        <div class="core" aria-hidden="true">
+          <span class="ring ring-3"></span>
+          <span class="ring ring-1"></span>
+          <span class="ring ring-2"></span>
+          <span class="core-orb"></span>
+        </div>
+        <div class="terminal hero-terminal" aria-hidden="true">
+          <div class="terminal-head">
+            <div class="terminal-dots"><i></i><i></i><i></i></div>
+            <span class="terminal-title">escape@os: ~ — consola de emergencia</span>
+          </div>
+          <pre class="terminal-body" id="hero-terminal"></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================ SALAS ============================ -->
+    <section id="salas" class="section" aria-labelledby="salas-title">
+      <div class="section-head">
+        <span class="eyebrow">Mapa de la instalación</span>
+        <h2 id="salas-title">Cinco salas, <span class="gradient-text">cinco fallos</span></h2>
+        <p>Cada sala superada desbloquea la siguiente. Cada error queda registrado. Cada pista cuesta puntos.</p>
+      </div>
+
+      <div class="room-grid">
+        <article class="room-card card room-1">
+          <div class="room-card-top">
+            <span class="room-num mono">SALA 01</span>
+            <span class="room-points mono">+100 pts</span>
+          </div>
+          <div class="room-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="6" y="6" width="12" height="12" rx="2"/>
+              <rect x="9.5" y="9.5" width="5" height="5" rx="1"/>
+              <path d="M9 3v3M15 3v3M9 18v3M15 18v3M3 9h3M3 15h3M18 9h3M18 15h3"/>
+            </svg>
+          </div>
+          <h3>El proceso perdido</h3>
+          <span class="room-theme">Procesos de Linux</span>
+          <p>Un proceso intruso devora la CPU y bloquea la salida. Encuentra su PID y termínalo con la señal correcta.</p>
+          <div class="room-card-foot">
+            <span>PS · KILL</span>
+            <span>Pista −25 pts</span>
+          </div>
+        </article>
+
+        <article class="room-card card room-2">
+          <div class="room-card-top">
+            <span class="room-num mono">SALA 02</span>
+            <span class="room-points mono">+120 pts</span>
+          </div>
+          <div class="room-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="4" y="4" width="16" height="5" rx="1.5"/>
+              <rect x="4" y="10.5" width="16" height="5" rx="1.5"/>
+              <path d="M7 18.5h10"/>
+              <path d="M7 6.5h.01M7 13h.01"/>
+            </svg>
+          </div>
+          <h3>La memoria oculta</h3>
+          <span class="room-theme">Administración de memoria</span>
+          <p>La MMU exige una dirección física exacta. Divide la dirección lógica, consulta la tabla de páginas y calcúlala.</p>
+          <div class="room-card-foot">
+            <span>PAGINACIÓN</span>
+            <span>Pista −30 pts</span>
+          </div>
+        </article>
+
+        <article class="room-card card room-3">
+          <div class="room-card-top">
+            <span class="room-num mono">SALA 03</span>
+            <span class="room-points mono">+140 pts</span>
+          </div>
+          <div class="room-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M7.5 8.5A4.5 4.5 0 1 1 4 15"/>
+              <path d="M16.5 15.5A4.5 4.5 0 1 1 20 9"/>
+              <path d="M4.5 11.5 4 15l3.4-.8M19.5 12.5 20 9l-3.4.8"/>
+            </svg>
+          </div>
+          <h3>El bloqueo del sistema</h3>
+          <span class="room-theme">Interbloqueos</span>
+          <p>Cinco procesos se disputan los recursos. Aplica el algoritmo del banquero y entrega una secuencia segura.</p>
+          <div class="room-card-foot">
+            <span>BANQUERO</span>
+            <span>Pista −35 pts</span>
+          </div>
+        </article>
+
+        <article class="room-card card room-4">
+          <div class="room-card-top">
+            <span class="room-num mono">SALA 04</span>
+            <span class="room-points mono">+110 pts</span>
+          </div>
+          <div class="room-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="5" y="10.5" width="14" height="9.5" rx="2"/>
+              <path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/>
+              <circle cx="12" cy="15" r="1.4"/>
+              <path d="M12 16.4v1.8"/>
+            </svg>
+          </div>
+          <h3>Los permisos secretos</h3>
+          <span class="room-theme">Permisos de archivos Linux</span>
+          <p>El script de salida está protegido. Configura rwxr-x--- en el panel y descubre su equivalente octal.</p>
+          <div class="room-card-foot">
+            <span>RWX · OCTAL</span>
+            <span>Pista −30 pts</span>
+          </div>
+        </article>
+
+        <article class="room-card card room-5">
+          <div class="room-card-top">
+            <span class="room-num mono">SALA 05</span>
+            <span class="room-points mono">+130 pts</span>
+          </div>
+          <div class="room-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3.2"/>
+              <path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/>
+              <circle cx="12" cy="12" r="7.2" stroke-dasharray="1.5 3"/>
+            </svg>
+          </div>
+          <h3>El núcleo del sistema</h3>
+          <span class="room-theme">Servicios de Linux</span>
+          <p>La compuerta depende de escape-gate. Arráncalo ahora y habilítalo para que sobreviva a un reinicio.</p>
+          <div class="room-card-foot">
+            <span>SYSTEMCTL</span>
+            <span>Pista −35 pts</span>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ============================ CÓMO FUNCIONA ============================ -->
+    <section id="como-funciona" class="section" aria-labelledby="como-title">
+      <div class="section-head">
+        <span class="eyebrow">Protocolo de escape</span>
+        <h2 id="como-title">Cómo se juega</h2>
+      </div>
+      <div class="steps-grid">
+        <article class="step-card card">
+          <span class="step-num mono">01</span>
+          <h3>Elige tu apodo</h3>
+          <p>No necesitas registrarte. Tu apodo es único y te identifica en el ranking y en el panel administrativo.</p>
+        </article>
+        <article class="step-card card">
+          <span class="step-num mono">02</span>
+          <h3>Resuelve cada sala</h3>
+          <p>Lee la historia, analiza la consola o la tabla y escribe la respuesta. El servidor la valida y desbloquea la siguiente sala.</p>
+        </article>
+        <article class="step-card card">
+          <span class="step-num mono">03</span>
+          <h3>Controla el reloj</h3>
+          <p>Tienes 40 minutos. Si recargas la página tu progreso sigue ahí. Cada error queda registrado y cada pista resta puntos.</p>
+        </article>
+        <article class="step-card card">
+          <span class="step-num mono">04</span>
+          <h3>Escapa y entra al ranking</h3>
+          <p>Supera las cinco salas para ver tu puntuación final, tu tiempo y tu posición entre todos los agentes.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- ============================ RANKING ============================ -->
+    <section id="ranking" class="section" aria-labelledby="ranking-title">
+      <div class="section-head">
+        <span class="eyebrow">Mejores agentes</span>
+        <h2 id="ranking-title">Ranking de <span class="gradient-text">escape</span></h2>
+        <p>Top 10 de jugadores con la partida completada. Se ordena por puntuación y, en caso de empate, por menor tiempo.</p>
+      </div>
+      <div class="ranking-wrap card">
+        <table class="ranking-table" id="ranking-table" hidden>
+          <thead>
+            <tr>
+              <th scope="col">#</th>
+              <th scope="col">Agente</th>
+              <th scope="col" class="col-optional">Salas</th>
+              <th scope="col">Tiempo</th>
+              <th scope="col" class="col-optional">Pistas</th>
+              <th scope="col" class="col-optional">Errores</th>
+              <th scope="col">Puntuación</th>
+            </tr>
+          </thead>
+          <tbody id="ranking-body"></tbody>
+        </table>
+        <p id="ranking-empty" class="empty-note" hidden>Cargando ranking...</p>
+        <p class="ranking-note" id="ranking-note" hidden>El ranking se actualiza en tiempo real con cada partida completada.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span><strong>ESCAPE OS</strong> · El desafío del sistema · Escape room tecnológico</span>
+    <span class="mono">Linux · Memoria · Interbloqueos · Permisos · Servicios</span>
+  </footer>
+
+  <script src="{{ url_for('static', filename='js/common.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='js/index.js') }}" defer></script>
+</body>
+</html>

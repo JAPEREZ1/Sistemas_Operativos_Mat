@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#050716">
+  <title>Acceso administrador · ESCAPE OS</title>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='img/favicon.svg') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+</head>
+<body class="page-admin">
+  <div class="bg-fx" aria-hidden="true">
+    <div class="grid"></div>
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+    <div class="scan"></div>
+    <div class="vignette"></div>
+  </div>
+
+  <!-- ============================ LOGIN ============================ -->
+  <div id="admin-login" class="admin-login" hidden>
+    <form id="login-form" class="card login-card" autocomplete="off" novalidate>
+      <img class="login-logo" src="{{ url_for('static', filename='img/logo.svg') }}" alt="ESCAPE OS">
+      <span class="eyebrow">Acceso restringido</span>
+      <h1>Panel de control</h1>
+      <p class="login-desc">
+        Introduce la contraseña de administrador para consultar jugadores, puntuaciones,
+        intentos, pistas y resultados de ESCAPE OS.
+      </p>
+      <label class="sr-only" for="admin-password">Contraseña de administrador</label>
+      <input
+        id="admin-password"
+        class="input"
+        type="password"
+        name="password"
+        placeholder="Contraseña de administrador"
+        autocomplete="current-password"
+        required>
+      <p id="login-error" class="form-error" role="alert" hidden></p>
+      <button type="submit" class="btn btn-primary btn-block" id="login-btn">Entrar al panel</button>
+      <a href="/" class="login-back">← Volver al juego</a>
+    </form>
+  </div>
+
+  <!-- ============================ PANEL ============================ -->
+  <div id="admin-app" hidden>
+    <header class="admin-top">
+      <div class="admin-top-left">
+        <a class="brand brand-small" href="/" aria-label="ESCAPE OS, ir al juego">
+          <img class="brand-logo" src="{{ url_for('static', filename='img/logo.svg') }}" alt="">
+          <span class="brand-text">ESCAPE<em>OS</em></span>
+        </a>
+        <span class="admin-tag">PANEL DE CONTROL</span>
+      </div>
+      <div class="admin-top-right">
+        <button class="btn btn-ghost btn-small" id="refresh-btn" type="button">Actualizar</button>
+        <a class="btn btn-primary btn-small" id="export-btn" href="/api/admin/export.csv" download>Descargar CSV</a>
+        <button class="btn btn-danger btn-small" id="logout-btn" type="button">Cerrar sesión</button>
+      </div>
+    </header>
+
+    <main class="admin-main">
+      <section class="admin-stats" id="admin-stats" aria-label="Estadísticas generales"></section>
+
+      <section class="card admin-table-card" aria-labelledby="games-title">
+        <div class="admin-toolbar">
+          <h2 id="games-title">Partidas y jugadores</h2>
+          <div class="toolbar-controls">
+            <label class="sr-only" for="search-input">Buscar por apodo</label>
+            <input id="search-input" class="input input-small" type="search" placeholder="Buscar por apodo o #id...">
+            <label class="sr-only" for="status-filter">Filtrar por estado</label>
+            <select id="status-filter" class="input input-small">
+              <option value="">Todos los estados</option>
+              <option value="active">En curso</option>
+              <option value="completed">Completadas</option>
+              <option value="expired">Expiradas</option>
+            </select>
+            <label class="sr-only" for="sort-select">Ordenar por</label>
+            <select id="sort-select" class="input input-small">
+              <option value="score">Ordenar: puntuación</option>
+              <option value="duration">Ordenar: tiempo</option>
+              <option value="date">Ordenar: fecha</option>
+              <option value="rooms">Ordenar: salas</option>
+              <option value="errors">Ordenar: errores</option>
+              <option value="hints">Ordenar: pistas</option>
+              <option value="nickname">Ordenar: apodo</option>
+            </select>
+            <button id="order-btn" class="btn btn-ghost btn-small" type="button" title="Cambiar dirección del orden">↓ Desc</button>
+          </div>
+        </div>
+
+        <div class="admin-table-scroll">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th scope="col">#</th>
+                <th scope="col">Apodo</th>
+                <th scope="col">Estado</th>
+                <th scope="col">Salas</th>
+                <th scope="col">Puntuación</th>
+                <th scope="col">Errores</th>
+                <th scope="col">Pistas</th>
+                <th scope="col">Tiempo</th>
+                <th scope="col">Inicio</th>
+                <th scope="col" class="th-actions">Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="admin-tbody"></tbody>
+          </table>
+        </div>
+
+        <p id="admin-empty" class="empty-note" hidden>No hay partidas que coincidan con el filtro.</p>
+        <p class="table-foot" id="admin-count"></p>
+      </section>
+    </main>
+  </div>
+
+  <!-- Modal de confirmación -->
+  <div id="admin-modal-root" class="admin-modal-root" hidden></div>
+
+  <!-- Aviso flotante -->
+  <div id="toast" class="toast" role="status" hidden></div>
+
+  <script src="{{ url_for('static', filename='js/common.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='js/admin.js') }}" defer></script>
+</body>
+</html>

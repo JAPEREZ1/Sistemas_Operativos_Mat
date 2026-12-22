@@ -1,0 +1,21 @@
+# Ejemplo de configuración de IP fija para Ubuntu Server 22.04 LTS o posterior (Netplan).
+# 1. Descubre el nombre de tu interfaz:        ip link
+# 2. Copia este archivo como /etc/netplan/00-installer-config.yaml y ajusta los valores.
+# 3. Aplica la configuración:                   sudo netplan try   (y después: sudo netplan apply)
+#
+# Sustituye "ens33" por tu interfaz, 192.168.1.50 por la IP fija que quieras usar,
+# 192.168.1.1 por la puerta de enlace de tu red y los DNS por los de tu red o proveedor.
+
+network:
+  version: 2
+  renderer: networkd
+  ethernets:
+    ens33:
+      dhcp4: no
+      addresses:
+        - 192.168.1.50/24
+      routes:
+        - to: default
+          via: 192.168.1.1
+      nameservers:
+        addresses: [8.8.8.8, 1.1.1.1]

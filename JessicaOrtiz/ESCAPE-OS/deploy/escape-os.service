@@ -1,0 +1,31 @@
+[Unit]
+Description=ESCAPE OS - El desafio del sistema (Flask + Gunicorn)
+Documentation=file:///opt/escape-os/README.md
+After=network-online.target
+Wants=network-online.target
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+User=escapeos
+Group=escapeos
+WorkingDirectory=/opt/escape-os
+EnvironmentFile=/etc/escape-os/escapeos.env
+ExecStart=/opt/escape-os/venv/bin/gunicorn --config /opt/escape-os/gunicorn.conf.py wsgi:app
+Restart=always
+RestartSec=3
+
+# Endurecimiento del servicio (usuario sin privilegios)
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+ReadWritePaths=/var/lib/escapeos
+UMask=0027
+
+[Install]
+WantedBy=multi-user.target

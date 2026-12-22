@@ -1,0 +1,28 @@
+# Entorno y secretos
+.env
+*.env
+!deploy/escapeos.env.example
+!deploy/*.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# Base de datos local
+instance/
+*.sqlite
+*.sqlite3
+*.db
+*.db-wal
+*.db-shm
+
+# Resultados de pruebas y empaquetado
+pytest_cache/
+*.zip
+
+# Sistema
+.DS_Store
+Thumbs.db
