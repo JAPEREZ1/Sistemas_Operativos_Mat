@@ -2,7 +2,7 @@
 
 **Luis Anthony Illescas Montalván · Sistemas Operativos**
 
-El juego está instalado en Ubuntu Server. La dirección fija actual para presentar desde esta laptop es **http://192.168.56.10/**, mediante la segunda tarjeta de VirtualBox, solo anfitrión. El adaptador puente sigue disponible con DHCP. Las capturas distinguen esta configuración del 18 de diciembre de las pruebas anteriores en casa.
+El juego está instalado en Ubuntu Server y se abre desde el navegador por HTTP. En la comprobación del 22 de diciembre se accedió desde Windows a **http://192.168.100.242/**, con el adaptador principal de VirtualBox en modo puente. Esta dirección fue asignada por DHCP en la red utilizada durante la prueba. Las capturas de las secciones siguientes conservan las fechas y direcciones de cada comprobación.
 
 ## 1. Revisar Ubuntu y la red
 
@@ -17,9 +17,9 @@ hostname -I
 
 Debe ser Ubuntu Server 22.04 LTS o posterior. La VM debe usar adaptador puente para que otros equipos de la red puedan entrar.
 
-La dirección observada durante la preparación fue `192.168.1.2`. Ese dato no demuestra por sí solo que la IP sea fija; hay que revisar Netplan o la reserva DHCP y comprobarla después de reiniciar.
+Para identificar la dirección de acceso del adaptador puente se usa `ip -4 -br addr show enp0s3`. En el navegador se escribe `http://` seguido de esa dirección, sin el prefijo `/24`. Al cambiar de red se consulta nuevamente la dirección asignada.
 
-## 2. IP fija actual para presentar en esta laptop
+## 2. Configuración de la red privada · prueba del 18 de diciembre
 
 En VirtualBox conservé el adaptador 1 en puente y añadí el adaptador 2 como **Adaptador solo anfitrión**, con `VirtualBox Host-Only Ethernet Adapter`. La laptop tiene `192.168.56.1/24`. En Windows comprobé el DHCP de esa red:
 
@@ -64,7 +64,7 @@ systemctl is-active tuxito-escape nginx
 
 Abrí `http://192.168.56.10/` desde Windows durante la prueba y confirmé con Enter. La IP mostró `valid_lft forever` y los servicios estaban activos. El puente obtuvo `192.168.21.133/23` por DHCP en el instituto.
 
-**Alcance:** la IP fija privada permite jugar desde la propia laptop sin conocer la clave del router. El enunciado pide puente para acceso desde otros equipos; ese adaptador se mantiene, pero una IP fija de la red del instituto requiere sus datos autorizados. No se ha comprobado acceso desde otra computadora del instituto. La configuración antigua `192.168.1.2` ya no está activa.
+La dirección `192.168.56.10` pertenece exclusivamente a la red privada entre Windows y Ubuntu. El adaptador 1 permanece en puente para el acceso por la red Wi-Fi. La configuración antigua `192.168.1.2` fue desactivada.
 
 ## 3. Copiar el proyecto y desplegar
 
@@ -214,4 +214,4 @@ La hora UTC del sistema y del RTC quedó corregida. La sincronización automáti
 
 Después de corregir la hora y guardarla en el RTC, reinicié Ubuntu otra vez. Sin entrar a la consola ni iniciar manualmente la aplicación, recargué http://192.168.56.10/ en el mismo navegador. La partida RelojFinalLuis conservó CPU Express completada, 1000 puntos y el reloj en marcha (37:30). Quedó comprobado el arranque automático con la IP fija y la recuperación de la sesión después de este reinicio.
 
-No se ha comprobado el acceso desde otra computadora del instituto. La IP fija 192.168.56.10 pertenece a la red privada de la laptop; el adaptador puente se conserva con DHCP.
+Las pruebas de reinicio del 18 de diciembre corresponden a la red privada `192.168.56.10`. La comprobación de acceso del 22 de diciembre se realizó por el adaptador puente en `http://192.168.100.242/`.
