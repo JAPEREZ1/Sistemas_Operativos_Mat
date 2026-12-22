@@ -41,13 +41,15 @@ Las sesiones están firmadas; las operaciones de escritura verifican un token CS
 
 El juego está desplegado en Ubuntu Server con Gunicorn en `127.0.0.1:8010`, Nginx en el puerto 80 y `tuxito-escape` activo y habilitado. UFW permite SSH y HTTP. Pasaron diez pruebas locales y las mismas diez en Ubuntu, incluida la simulación de diez jugadores concurrentes.
 
-**Acceso fijo desde esta laptop: http://192.168.56.10/**. El 18 de diciembre añadí una segunda tarjeta de VirtualBox, solo anfitrión, con IPv4 fija `192.168.56.10/24` en `enp0s8`. Windows usa `192.168.56.1`. Verifiqué el DHCP de VirtualBox: reparte de `.101` a `.254`, por lo que `.10` queda fuera. Una prueba ARP tampoco detectó otro equipo usando esa dirección. Netplan validó el archivo; confirmé `netplan try` después de abrir el juego. La dirección mostró duración permanente y los dos servicios estaban activos.
+**Acceso comprobado el 22 de diciembre: http://192.168.100.242/**. Abrí el juego desde Chrome en Windows con el adaptador 1 de VirtualBox en modo puente. La dirección fue asignada por DHCP en la red de esa prueba. Para abrir el juego se usa HTTP y la dirección IPv4 del servidor.
 
-El adaptador 1 sigue en puente. Restauré su IPv4 por DHCP: en el instituto obtuvo `192.168.21.133/23`. La configuración antigua de casa quedó respaldada y desactivada; no se modificó ningún router. La dirección fija privada sirve para presentar en la propia laptop. **Otros equipos del instituto no pueden usar 192.168.56.10**: para eso hace falta una dirección autorizada en la red puente y comprobar el acceso desde esos equipos.
+En la prueba del 18 de diciembre también configuré una red privada entre Windows y Ubuntu: la segunda tarjeta, solo anfitrión, utiliza `192.168.56.10/24` en `enp0s8` y Windows utiliza `192.168.56.1`. El DHCP de VirtualBox reparte de `.101` a `.254`; `.10` queda fuera de ese rango. La comprobación ARP no detectó otro equipo utilizando esa dirección. Netplan validó el archivo y confirmé `netplan try` después de abrir el juego.
 
-Corregí un atraso de unos 12 minutos en el reloj de Ubuntu y guardé la hora en el RTC. Después de corregir la hora y guardarla en el RTC, reinicié Ubuntu otra vez. Sin entrar a la consola ni iniciar manualmente la aplicación, recargué http://192.168.56.10/ en el mismo navegador. La partida RelojFinalLuis conservó CPU Express completada, 1000 puntos y el reloj en marcha (37:30). Quedó comprobado el arranque automático con la IP fija y la recuperación de la sesión después de este reinicio.
+El adaptador puente conecta Ubuntu con la red de la laptop. Para consultar su dirección se ejecuta `ip -4 -br addr show enp0s3` y se abre `http://IP` sin el prefijo `/24`. Los dispositivos que accedan por Wi-Fi deben estar en la misma red y tener comunicación entre sí. La dirección `192.168.56.10` corresponde únicamente a la red privada de VirtualBox.
 
-Las [capturas reales](evidencias/README.md) distinguen las comprobaciones anteriores en casa de la configuración actual.
+El 18 de diciembre corregí un atraso de unos 12 minutos en el reloj de Ubuntu, guardé la hora en el RTC y reinicié Ubuntu otra vez. Sin entrar a la consola ni iniciar manualmente la aplicación, recargué http://192.168.56.10/ en el mismo navegador. La partida RelojFinalLuis conservó CPU Express completada, 1000 puntos y el reloj en marcha (37:30). Quedó comprobado el arranque automático con la IP fija y la recuperación de la sesión después de este reinicio.
+
+Las [capturas reales](evidencias/README.md) conservan las fechas, direcciones y resultados de las pruebas del despliegue.
 
 ## Ejecutar las pruebas
 
