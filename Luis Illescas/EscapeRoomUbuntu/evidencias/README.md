@@ -7,7 +7,11 @@ Luis Anthony Illescas Montalván · Sistemas Operativos · Comprobaciones del 17
 - `03-pruebas-ubuntu.png`: ocho pruebas aprobadas dentro de Ubuntu, incluidos diez jugadores concurrentes.
 - `04-juego-en-red.jpg`: partida abierta desde Windows en http://192.168.1.2; la primera sala quedó guardada después de recargar.
 
-Las primeras capturas corresponden a las pruebas en casa del 17 de diciembre. La configuración actual del 18 de diciembre usa 192.168.56.10/24 fija en una segunda tarjeta solo anfitrión. El puente usa DHCP en la red del instituto. El acceso desde otras computadoras del instituto no está comprobado.
+Las capturas conservan las direcciones y fechas de las pruebas del 17 y 18 de diciembre. La red privada de VirtualBox utiliza 192.168.56.10/24 en la segunda tarjeta solo anfitrión. El adaptador principal se mantiene en modo puente.
+
+## Comprobación de acceso · 22 de diciembre
+
+Desde Chrome en Windows abrí el juego en http://192.168.100.242/ por el adaptador puente. Se mostró la pantalla de Tuxito con el acceso a las cinco salas y el enlace al panel del profesor. Esa dirección corresponde a la asignación DHCP de la red de esta comprobación.
 
 ## Servicio activo
 
@@ -86,13 +90,13 @@ Después creé EntregaLuisFinal, superé CPU Express y recargué. Se conservaron
 ![Comprobación final después del reinicio](https://github.com/user-attachments/assets/cab86a36-e513-450f-984b-d1c0c15e0540)
 
 
-## Configuración actual · 18 de diciembre, instituto
+## Configuración de la red privada · 18 de diciembre, instituto
 
 El adaptador 1 conserva el puente y obtiene 192.168.21.133/23 por DHCP. El adaptador 2 es solo anfitrión, con 192.168.56.10/24 fija en enp0s8. Windows usa 192.168.56.1/24. El DHCP de VirtualBox reparte de 192.168.56.101 a 192.168.56.254, por lo que la IP elegida queda fuera. ARP no detectó otro equipo usando .10. Netplan validó el archivo, confirmé netplan try después de abrir el juego y la IP mostró duración permanente. Ambos servicios estaban activos.
 
 La partida DemoInstitutoLuis superó CPU Express con 1000 puntos. Después programé un reinicio con sudo shutdown -r +1 y cerré el teclado software. Ubuntu volvió a su consola y el juego respondió en la misma IP sin iniciar manualmente el servicio. El apodo siguió registrado, pero la sesión del navegador no se recuperó; esa primera prueba no recuperó la sesión. Se corrigió el reloj y se repitió la comprobación con éxito, como se muestra al final.
 
-Esta IP sirve para jugar desde la propia laptop. El acceso desde otra computadora del instituto requiere una dirección autorizada de la red puente y su propia comprobación.
+La dirección 192.168.56.10 corresponde a la conexión privada entre Windows y Ubuntu. Para entrar por el Wi-Fi se utiliza la dirección del adaptador puente de la red en la que esté conectado el servidor.
 
 ### IP fija permanente y servicios activos
 ![IP fija y servicios activos en Ubuntu](https://github.com/user-attachments/assets/3c745233-5524-41f5-9edb-27460f1c6d4f)
